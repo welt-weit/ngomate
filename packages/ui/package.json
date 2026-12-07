@@ -15,7 +15,10 @@
 		"./styles.css": "./src/styles.css",
 		"./default-theme.css": "./src/default-theme.css"
 	},
-	"files": ["dist", "src"],
+	"files": [
+		"dist",
+		"src"
+	],
 	"scripts": {
 		"build": "tsc -p tsconfig.build.json",
 		"typecheck": "tsc --noEmit",
