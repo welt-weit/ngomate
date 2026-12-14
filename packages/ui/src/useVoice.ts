@@ -101,6 +101,7 @@ export function useVoice(
 	host: NgomateHost,
 	chosen: string | undefined,
 	onText: (text: string) => void,
+	language?: string,
 ) {
 	const voice = host.voice
 	const recorder: Recorder = voice?.record ? () => (voice.record as Recorder)() : webRecorder
@@ -135,7 +136,7 @@ export function useVoice(
 			const info = await voice.info()
 			const model = voiceModel(info, chosen)
 			if (!model?.installed) throw new Error('The voice model is not downloaded yet.')
-			const text = await voice.transcribe(model.id, samples)
+			const text = await voice.transcribe(model.id, samples, language)
 			if (text) onTextRef.current(text)
 			else setProblem('Nothing was heard. Speak a little closer to the microphone.')
 		} catch (err) {
@@ -143,7 +144,7 @@ export function useVoice(
 		} finally {
 			setStatus({ kind: 'idle' })
 		}
-	}, [voice, chosen])
+	}, [voice, chosen, language])
 
 	const listen = useCallback(async () => {
 		if (!voice) return

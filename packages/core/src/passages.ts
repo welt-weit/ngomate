@@ -3,7 +3,7 @@ import { wordsOf } from './toolChoice.js'
 const PASSAGE_CHARS = 900
 const OMITTED = '\n\n[…]\n\n'
 const WHOLE_WORDS =
-	/^(summar|overview|outline|gist|recap|zusammenfass|überblick|resumen|résumé|résumer|synthèse|synthesi[sz]e)/
+	/^(summar|overview|outline|gist|recap|zusammenfass|überblick|resum(o|a|ir|en|am)$|résumé|résumer|synthèse|synthesi[sz]e)/
 const WHOLE_PHRASES = /\b(main|key) points?\b/
 
 /**

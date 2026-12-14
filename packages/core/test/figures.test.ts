@@ -50,6 +50,29 @@ describe('checkFigures', () => {
 		])
 	})
 
+	it('reads the same number however a language writes it', () => {
+		for (const written of ['148,000', '148.000', '148 000', '148\u202f000', "148'000", '148000']) {
+			expect(checkFigures(`Budget: €${written}.`, ['Total | €148000']), written).toEqual([])
+		}
+		expect(checkFigures('The budget is €1,200.50.', ['Summe: 1.200,5 €'])).toEqual([])
+		expect(checkFigures('A share of 0,125.', ['0.125'])).toEqual([])
+	})
+
+	it('notices a changed figure in German, French and Spanish', () => {
+		for (const [answer, material] of [
+			['Die Kosten sind 1.250,00 €.', 'Kosten: 1.520,00 €'],
+			['Le budget est de 184 000 €.', 'Budget : 148 000 €'],
+			['Wir bauen 24 Tanks.', 'Wir bauen 20 Tanks.'],
+			['Llegamos a 14 escuelas.', 'Llegamos a 9 escuelas.'],
+		]) {
+			expect(checkFigures(answer as string, [material as string]), answer).toHaveLength(1)
+		}
+	})
+
+	it('leaves dates to the date check', () => {
+		expect(extractFigures('Am 15. März 2027 und am 15/03/2027, 3 years on.')).toHaveLength(1)
+	})
+
 	it('accepts figures that match the material, in any form of the word', () => {
 		const draft =
 			'In 2025 we built 20 rainwater tanks at 9 Schools; 41 of 62 schools lack water. The budget is €48,500 and 85% are under 12.'
@@ -66,5 +89,34 @@ describe('checkFigures', () => {
 		expect(checkFigures('Paris has about 2 million people.', [])).toEqual([
 			{ figure: '2 million people', problem: 'missing' },
 		])
+	})
+})
+
+describe('figures beside other numbers', () => {
+	const clean = (answer: string, material: string) =>
+		expect(checkFigures(answer, [material]), answer).toEqual([])
+
+	it('backs a day named without its year', () => {
+		clean('The deadline is June 12.', 'Applications close 12 June 2027.')
+	})
+
+	it('takes two numbers side by side for two', () => {
+		clean('In grade 5 200 pupils enrolled', 'Grade 5: 200 pupils')
+		clean('Answer questions 3,4 and 5.', 'Answer questions 3, 4 and 5.')
+		clean('Zwischen 1 500-2 000 €', 'Zwischen 1 500-2 000 €')
+	})
+
+	it('still flags what only looks like it is in the material', () => {
+		const flagged = (answer: string, material: string) =>
+			expect(checkFigures(answer, [material]), answer).not.toEqual([])
+		flagged('We will build 20 000 wells.', 'We will build 20 wells. Budget €5,000.')
+		flagged('5 200 households', '200 households in 5 villages')
+		flagged('We reached 250 families.', 'The budget is €1,250.')
+		flagged('15 schools', 'Due 15 March 2027.')
+		flagged('500 families', '1 500 families')
+	})
+
+	it('does not take a German verb for what is counted', () => {
+		clean('14 Familien erhielten Saatgut.', '62 Schulen erhielten Tanks. Insgesamt 14.')
 	})
 })

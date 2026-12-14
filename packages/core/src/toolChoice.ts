@@ -46,15 +46,46 @@ const STOP_WORDS = new Set(
 	),
 )
 
-/** Words meaning much the same in this work, so a person need not guess a tool's wording. */
-const RELATED_WORDS = [
-	['funding', 'fund', 'grant', 'donor', 'funder', 'money', 'call', 'opportunity', 'finance'],
-	['task', 'deliverable', 'todo', 'milestone'],
-	['note', 'memory', 'remember', 'save'],
-	['page', 'wiki', 'document', 'doc'],
-	['project', 'workspace'],
-	['search', 'find', 'look', 'lookup'],
+/**
+ * Words meaning much the same in this work, so a person need not guess a tool's wording. Tools are
+ * described in English, so the German, French, Spanish and Portuguese words stand beside it.
+ */
+const WORD_GROUPS: [english: string, others: string][] = [
+	[
+		'funding fund grant donor funder money call opportunity finance',
+		'förderung förderungen fördermittel förderprogramm förderprogramme förderaufruf zuschuss zuschüsse ausschreibung ausschreibungen antrag anträge subvencione financement subvention bailleur subvención financiación convocatoria fondo financiamento subvenção edital',
+	],
+	['task deliverable todo milestone', 'aufgabe aufgaben tâche tarea tarefa'],
+	[
+		'note memory remember save',
+		'notiz notizen merke merken speichern speichere mémoire retiens enregistrer nota recuerda guardar lembre anote salvar',
+	],
+	['page wiki document doc', 'seite seiten dokument dokumente página documento'],
+	[
+		'project workspace',
+		'projekt projekte arbeitsbereich arbeitsbereiche projet espace proyecto espacio projeto espaço',
+	],
+	[
+		'search find look lookup',
+		'suche suchen finde finden cherche chercher trouve trouver busca buscar encuentra procura procurar encontre',
+	],
+	['contact', 'kontakt kontakte contacto contato'],
+	// Writing words, kept apart from each other so that English requests choose as before.
+	['create', 'erstelle erstell erstellen anlegen lege crée créer crea crear cria criar crie'],
+	['add', 'füge hinzufügen ajoute ajouter añade añadir agrega adicione adicionar'],
+	[
+		'update',
+		'ändere ändern aktualisiere aktualisieren modifie modifier actualiza actualizar atualize atualizar',
+	],
+	[
+		'delete',
+		'lösche löschen entferne supprime supprimer elimina eliminar borra borrar apague apagar exclua excluir',
+	],
+	['send', 'sende senden schicke schicken envoie envoyer envía enviar envie'],
+	['post', 'publier publicar veröffentlichen'],
 ]
+const RELATED_WORDS = WORD_GROUPS.map(([english, others]) => `${english} ${others}`.split(' '))
+const OTHER_LANGUAGES = new Set(WORD_GROUPS.flatMap(([, others]) => others.split(' ')))
 
 /** The meaningful words of a text, with the related words of this field unless told not to. */
 export function wordsOf(text: string, withRelated = true): Set<string> {
@@ -90,7 +121,8 @@ export type ToolChoice = {
 /**
  * The tools worth sending with this request, within `maxChars`. Tool descriptions go with every message
  * and can take more room than the conversation. Nothing relevant means the wording may simply be in
- * another language, so read-only tools are offered, as far as they fit, rather than none.
+ * another language, so read-only tools are offered, as far as they fit, rather than none. A request
+ * known to be in another language gets them beside what matched, since only some of its words are known.
  */
 export function chooseTools(
 	tools: ToolDefinition[],
@@ -105,8 +137,10 @@ export function chooseTools(
 		score: relevance(tool, wanted) + (usedBefore.includes(tool.name) ? 100 : 0),
 	}))
 	const anyRelevant = scored.some((entry) => entry.score > 0)
+	const readingToo =
+		!anyRelevant || [...wordsOf(request, false)].some((word) => OTHER_LANGUAGES.has(word))
 	const candidates = scored
-		.filter((entry) => (anyRelevant ? entry.score > 0 : entry.tool.annotations?.readOnly === true))
+		.filter((entry) => entry.score > 0 || (readingToo && entry.tool.annotations?.readOnly === true))
 		.sort((a, b) => {
 			const aRead = a.tool.annotations?.readOnly === true ? 1 : 0
 			const bRead = b.tool.annotations?.readOnly === true ? 1 : 0
@@ -120,7 +154,7 @@ export function chooseTools(
 		if (chosen.length === MAX_TOOLS) break
 		const size = JSON.stringify(entry.tool).length
 		if (used + size > maxChars) {
-			if (anyRelevant) didNotFit.push(entry.tool.name)
+			if (entry.score > 0) didNotFit.push(entry.tool.name)
 			continue
 		}
 		used += size

@@ -614,11 +614,34 @@ fn voice_info<R: TauriRuntime>(app: AppHandle<R>, downloads: State<'_, Downloads
     let dir = models_dir(&app)?;
     let mut system = sysinfo::System::new();
     system.refresh_memory();
+    let mut entries = models::entries_of(catalog::VOICE_MODELS, &dir, &downloads);
+    entries.extend(models::own_voices(&dir));
     Ok(VoiceInfo {
-        models: models::entries_of(catalog::VOICE_MODELS, &dir, &downloads),
+        models: entries,
         recommended: voice::recommended(total_ram_gb(&system)),
         free_disk_bytes: models::free_disk_bytes(&dir),
     })
+}
+
+/// The file of a voice model named by the window: one of the catalog, or one the person added.
+fn voice_path(dir: &Path, id: &str) -> Result<PathBuf> {
+    catalog::find_voice(id)
+        .map(|entry| models::installed_path(dir, entry))
+        .or_else(|| models::own_voice_path(dir, id))
+        .ok_or_else(|| Error::msg(format!("Unknown voice model {id}")))
+}
+
+/// Adds a speech model the person picked from their own files, such as one trained for their language.
+/// It runs on this computer like the others. Gives its id, or nothing if they picked no file.
+#[tauri::command]
+async fn voice_add<R: TauriRuntime>(app: AppHandle<R>) -> Result<Option<String>> {
+    let picked = app.dialog().file().add_filter("Speech model", &["bin"]).blocking_pick_file();
+    let Some(path) = picked.and_then(|file| file.into_path().ok()) else { return Ok(None) };
+    let voice = app.state::<std::sync::Arc<voice::Voice>>();
+    let Ok(_adding) = voice.adding.try_lock() else { return Err(Error::msg("A speech model is already being added.")) };
+    app.state::<FolderChange>().check()?;
+    let dir = usable_models_dir(&app)?;
+    Ok(Some(models::add_own_voice(&dir, &path, voice::check_model).await?))
 }
 
 /// Loads the voice model when the microphone starts listening, so it is ready when the person stops.
@@ -628,8 +651,7 @@ async fn voice_prepare<R: TauriRuntime>(
     voice: State<'_, std::sync::Arc<voice::Voice>>,
     id: String,
 ) -> Result<()> {
-    let entry = catalog::find_voice(&id).ok_or_else(|| Error::msg(format!("Unknown voice model {id}")))?;
-    let path = models::installed_path(&usable_models_dir(&app)?, entry);
+    let path = voice_path(&usable_models_dir(&app)?, &id)?;
     voice::prepare(std::sync::Arc::clone(&voice), id, path).await
 }
 
@@ -641,22 +663,24 @@ async fn voice_transcribe<R: TauriRuntime>(
     voice: State<'_, std::sync::Arc<voice::Voice>>,
     request: tauri::ipc::Request<'_>,
 ) -> Result<String> {
+    // Percent-encoded: a person's own model keeps its name, in any script, and a header holds ASCII only.
     let id = request
         .headers()
         .get("x-voice-model")
         .and_then(|value| value.to_str().ok())
+        .and_then(|value| percent_encoding::percent_decode_str(value).decode_utf8().ok())
         .ok_or_else(|| Error::msg("No voice model was named."))?
         .to_string();
     let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
         return Err(Error::msg("The recording did not arrive as sound."));
     };
     let samples = voice::samples_from_bytes(bytes)?;
-    let entry = catalog::find_voice(&id).ok_or_else(|| Error::msg(format!("Unknown voice model {id}")))?;
-    let path = models::installed_path(&usable_models_dir(&app)?, entry);
+    let path = voice_path(&usable_models_dir(&app)?, &id)?;
     if !path.exists() {
         return Err(Error::msg("The voice model is not downloaded yet."));
     }
-    voice::transcribe(std::sync::Arc::clone(&voice), id, path, samples).await
+    let language = request.headers().get("x-voice-language").and_then(|value| value.to_str().ok()).map(str::to_string);
+    voice::transcribe(std::sync::Arc::clone(&voice), id, path, samples, language).await
 }
 
 #[tauri::command]
@@ -666,10 +690,13 @@ fn model_cancel_download(downloads: State<'_, Downloads>, id: String) {
 
 #[tauri::command]
 async fn model_remove<R: TauriRuntime>(app: AppHandle<R>, runtime: State<'_, Runtime>, id: String) -> Result<()> {
-    let entry = any_model(&id)?;
     // A voice model in use is let go first, so its file can be removed.
     app.state::<std::sync::Arc<voice::Voice>>().forget(&id);
     app.state::<FolderChange>().check()?;
+    if let Some(own) = models::own_voice_path(&models_dir(&app)?, &id) {
+        return Ok(tokio::fs::remove_file(own).await?);
+    }
+    let entry = any_model(&id)?;
     // Held to the end, so a save under way cannot write the file back and a start cannot load the model.
     let _settled = runtime.settled().await;
     if runtime.running_id().as_deref() == Some(id.as_str()) {
@@ -701,6 +728,10 @@ async fn switch_models_folder<R: TauriRuntime>(
     }
     let change = app.state::<FolderChange>();
     let _held = change.begin()?;
+    let voice = app.state::<std::sync::Arc<voice::Voice>>();
+    let Ok(_no_adding) = voice.adding.try_lock() else {
+        return Err(Error::msg("Wait until the speech model has been added."));
+    };
     // A save under way still holds the model's file, and would keep it open through the move.
     let _settled = runtime.settled().await;
     if std::env::var("NGOMATE_MODELS_DIR").is_ok() {
@@ -849,6 +880,7 @@ pub fn init<R: TauriRuntime>() -> TauriPlugin<R> {
             voice_info,
             voice_prepare,
             voice_transcribe,
+            voice_add,
             store_list,
             store_read,
             store_write,

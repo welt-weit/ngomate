@@ -136,5 +136,17 @@ pub const VOICE_MODELS: &[Model] = &[
         min_ram_gb: 4,
         search_knowledge_first: false,
     },
+    Model {
+        id: "whisper-large-turbo-q5",
+        name: "Voice, widest language",
+        vendor: "OpenAI (Whisper), converted by whisper.cpp",
+        license: "MIT",
+        url: "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo-q5_0.bin",
+        file: "ggml-large-v3-turbo-q5_0.bin",
+        sha256: "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2",
+        size_bytes: 574041195,
+        min_ram_gb: 8,
+        search_knowledge_first: false,
+    },
 ];
 

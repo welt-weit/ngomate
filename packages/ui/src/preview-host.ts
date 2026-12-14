@@ -249,6 +249,7 @@ export function memoryFiles(written: Map<string, string>): FilesHost {
 /** Voice input on made-up models: downloads finish at once, and every recording is heard as `heard`. */
 export function fakeVoice(options: { heard: string; installed?: string[] }): VoiceHost {
 	const installed = new Set(options.installed ?? [])
+	const own = new Set<string>()
 	const model = (id: string, name: string, sizeBytes: number, minRamGb: number) => ({
 		id,
 		name,
@@ -266,6 +267,7 @@ export function fakeVoice(options: { heard: string; installed?: string[] }): Voi
 				model('whisper-base-q5', 'Voice, standard', 59_707_625, 2),
 				model('whisper-tiny-q5', 'Voice, small and fast', 32_152_673, 1),
 				model('whisper-small-q5', 'Voice, most accurate', 190_085_487, 4),
+				...[...own].map((id) => model(id, 'wolof', 190_000_000, 0)),
 			],
 			recommended: 'whisper-base-q5',
 			freeDiskBytes: 50_000_000_000,
@@ -275,8 +277,18 @@ export function fakeVoice(options: { heard: string; installed?: string[] }): Voi
 			installed.add(id)
 		},
 		cancelDownload: async () => {},
-		remove: async (id) => void installed.delete(id),
-		transcribe: async () => options.heard,
+		remove: async (id) => {
+			installed.delete(id)
+			own.delete(id)
+		},
+		add: async () => {
+			const id = 'own-voice-wolof.bin'
+			own.add(id)
+			installed.add(id)
+			return id
+		},
+		transcribe: async (_id, _samples, language) =>
+			language ? `${options.heard} [${language}]` : options.heard,
 		record: async () => {
 			const started = Date.now()
 			return {

@@ -92,20 +92,82 @@ fn is_percent(format: &str) -> bool {
     })
 }
 
-/// 0.81 shown as 81% reads as 81%, so a figure in an answer can be found in the sheet.
+const CURRENCY_SIGNS: &str = "$€£¥₹₦₵₱₩₫₴₺₽฿₪";
+
+fn names_a_currency(word: &str) -> bool {
+    word.chars().any(|c| CURRENCY_SIGNS.contains(c))
+        || (word.len() == 3 && word.chars().all(|c| c.is_ascii_uppercase()))
+        || matches!(word, "kr" | "zł" | "Kč" | "Fr." | "KSh")
+}
+
+/// The currency a number format shows, and whether it stands in front of the number.
+fn currency(format: &str) -> Option<(String, bool)> {
+    let mut chars = format.chars();
+    let mut after_digits = false;
+    // Only the first part, for positive numbers: the others repeat it.
+    while let Some(c) = chars.next() {
+        let word = match c {
+            ';' => break,
+            '0' | '#' | '?' => {
+                after_digits = true;
+                continue;
+            }
+            // Space the width of, or filled with, the next character: nothing is printed.
+            '_' | '*' => {
+                chars.next();
+                continue;
+            }
+            '"' => chars.by_ref().take_while(|c| *c != '"').collect::<String>(),
+            '\\' => chars.next().map(String::from).unwrap_or_default(),
+            '[' => {
+                // [$€-407] is Excel's mark for a currency. [Red] and [$-409] are not one.
+                let inside: String = chars.by_ref().take_while(|c| *c != ']').collect();
+                match inside.strip_prefix('$').and_then(|rest| rest.split('-').next()) {
+                    Some(sign) if !sign.is_empty() => return Some((sign.to_string(), !after_digits)),
+                    _ => continue,
+                }
+            }
+            c => c.to_string(),
+        };
+        if names_a_currency(word.trim()) {
+            return Some((word.trim().to_string(), !after_digits));
+        }
+    }
+    None
+}
+
+/// The number as the sheet shows it where that changes what it means: a percentage, or an amount
+/// with its currency. A figure in an answer can then be found in the sheet.
 fn shown(value: &DataRef, styles: Option<&StyleRange>, position: (u32, u32)) -> String {
     let number = match value {
         DataRef::Float(number) => *number,
         DataRef::Int(number) => *number as f64,
         _ => return cell_text(value),
     };
-    let format = styles.and_then(|styles| styles.get(position)).and_then(|style| style.number_format.as_ref());
-    if !format.is_some_and(|format| is_percent(&format.format_code)) {
+    let Some(format) = styles.and_then(|styles| styles.get(position)).and_then(|style| style.number_format.as_ref())
+    else {
+        return cell_text(value);
+    };
+    if is_percent(&format.format_code) {
+        // Rounded, so 0.07 does not read as 7.000000000000001%.
+        let percent = (number * 100.0 * 1e8).round() / 1e8;
+        return format!("{percent}%");
+    }
+    // A built-in accounting format with no text of its own means the currency of whoever opens the
+    // file, which is not known here: a wrong sign would be worse than none.
+    if matches!(format.format_id, Some(42 | 44)) && format.format_code.starts_with("_($*") {
         return cell_text(value);
     }
-    // Rounded, so 0.07 does not read as 7.000000000000001%.
-    let percent = (number * 100.0 * 1e8).round() / 1e8;
-    format!("{percent}%")
+    let Some((sign, before)) = currency(&format.format_code) else { return cell_text(value) };
+    let amount = cell_text(value);
+    if !before {
+        return format!("{amount} {sign}");
+    }
+    let gap = if sign.ends_with(char::is_alphabetic) { " " } else { "" };
+    match amount.strip_prefix('-') {
+        Some(amount) => format!("-{sign}{gap}{amount}"),
+        None => format!("{sign}{gap}{amount}"),
+    }
 }
 
 /// Formulas are not computed: a cell reads as the value the file stored for it.
@@ -314,10 +376,10 @@ mod tests {
         let relations = format!(
             r#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="{RELS}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="{RELS}/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="{RELS}/styles" Target="styles.xml"/></Relationships>"#
         );
-        let styles = format!(r#"<styleSheet xmlns="{MAIN}"><cellXfs><xf numFmtId="0"/><xf numFmtId="14"/><xf numFmtId="9"/></cellXfs></styleSheet>"#);
+        let styles = format!(r##"<styleSheet xmlns="{MAIN}"><numFmts><numFmt numFmtId="164" formatCode="[$€-407]#,##0.00"/></numFmts><cellXfs><xf numFmtId="0"/><xf numFmtId="14"/><xf numFmtId="9"/><xf numFmtId="164"/><xf numFmtId="44"/></cellXfs></styleSheet>"##);
         let text = |at: &str, value: &str| format!(r#"<c r="{at}" t="inlineStr"><is><t>{value}</t></is></c>"#);
         let budget = format!(
-            r#"<worksheet xmlns="{MAIN}"><sheetData><row r="1">{}{}{}</row><row r="2">{}<c r="C2"><v>14</v></c><c r="D2" s="2"><v>0.07</v></c></row><row r="3"><c r="A3" s="1"><v>46447</v></c></row><row r="4"><c r="C4"><v>9</v></c></row></sheetData></worksheet>"#,
+            r#"<worksheet xmlns="{MAIN}"><sheetData><row r="1">{}{}{}</row><row r="2">{}<c r="C2"><v>14</v></c><c r="D2" s="2"><v>0.07</v></c><c r="E2" s="3"><v>-1200.5</v></c><c r="F2" s="4"><v>80</v></c></row><row r="3"><c r="A3" s="1"><v>46447</v></c></row><row r="4"><c r="C4"><v>9</v></c></row></sheetData></worksheet>"#,
             text("A1", "Item"),
             text("B1", "Note"),
             text("C1", "Tanks"),
@@ -343,7 +405,7 @@ mod tests {
     #[test]
     fn reads_sheets_as_rows_with_dates_and_columns_kept() {
         let text = xlsx_text(&workbook(), 10_000).unwrap();
-        assert!(text.starts_with("## Sheet: Budget\nItem | Note | Tanks\nWater & schools |  | 14 | 7%\n2027-03-01\n |  | 9\n"), "{text}");
+        assert!(text.starts_with("## Sheet: Budget\nItem | Note | Tanks\nWater & schools |  | 14 | 7% | -€1200.5 | 80\n2027-03-01\n |  | 9\n"), "{text}");
         let far = text.split("## Sheet: Far\n").nth(1).unwrap();
         assert!(far.trim_end().ends_with("| stray") && far.len() < 400, "{far}");
     }
@@ -365,6 +427,27 @@ mod tests {
     fn knows_a_percentage_format_from_a_printed_sign() {
         assert!(is_percent("0%") && is_percent("0.00%;[Red]-0.00%"));
         assert!(!is_percent("0\\%") && !is_percent("0\" %\"") && !is_percent("#,##0"));
+    }
+
+    #[test]
+    fn reads_the_currency_a_format_shows() {
+        let shown = |format| currency(format).map(|(sign, before)| if before { format!("{sign}n") } else { format!("n{sign}") });
+        for (format, expected) in [
+            ("[$€-407] #,##0.00", "€n"),
+            ("#,##0.00 [$€-1];[Red]-#,##0.00 [$€-1]", "n€"),
+            ("#,##0 \"€\"", "n€"),
+            ("\"$\"#,##0.00", "$n"),
+            ("\\£#,##0", "£n"),
+            ("_($* #,##0_);_($* (#,##0)", "$n"),
+            ("[$CHF] #,##0", "CHFn"),
+            ("\"KES\" #,##0", "KESn"),
+            ("#,##0 [$zł-415]", "nzł"),
+        ] {
+            assert_eq!(shown(format).as_deref(), Some(expected), "{format}");
+        }
+        for format in ["General", "#,##0.00", "[$-409]d-mmm-yy", "#,##0 \"tanks\"", "_(* #,##0_)", "[Red]0.0"] {
+            assert_eq!(shown(format), None, "{format}");
+        }
     }
 
     #[test]

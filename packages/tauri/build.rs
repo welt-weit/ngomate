@@ -20,6 +20,7 @@ const COMMANDS: &[&str] = &[
     "voice_info",
     "voice_prepare",
     "voice_transcribe",
+    "voice_add",
     "model_download",
     "model_cancel_download",
     "model_remove",

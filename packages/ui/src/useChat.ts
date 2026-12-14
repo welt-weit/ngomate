@@ -45,6 +45,7 @@ import type {
 	PolicyNotice,
 	Settings,
 } from './host.js'
+import { answerLanguage } from './languages.js'
 import {
 	CONNECTOR_REFUSED,
 	type PolicyRecordEntry,
@@ -752,6 +753,7 @@ export async function answerRequest(
 		const context = [
 			`Today is ${new Date().toISOString().slice(0, 10)}.`,
 			making ? '' : connectedServices(deps.settings.addons),
+			answerLanguage(deps.settings.language),
 			options.context ?? '',
 			memory,
 		]

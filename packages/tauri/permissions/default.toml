@@ -24,6 +24,7 @@ permissions = [
   "allow-voice-info",
   "allow-voice-prepare",
   "allow-voice-transcribe",
+  "allow-voice-add",
   "allow-model-download",
   "allow-model-cancel-download",
   "allow-model-remove",

@@ -199,12 +199,18 @@ const voice: VoiceHost = {
 	cancelDownload: models.cancelDownload,
 	remove: models.remove,
 	// Sent as raw bytes, the samples as they are: as JSON numbers a minute of speech is megabytes of text.
-	transcribe: (id, samples) =>
+	transcribe: (id, samples, language) =>
 		invoke<string>(
 			'plugin:ngomate|voice_transcribe',
 			new Uint8Array(samples.buffer, samples.byteOffset, samples.byteLength),
-			{ headers: { 'x-voice-model': id } },
+			{
+				headers: {
+					'x-voice-model': encodeURIComponent(id),
+					...(language ? { 'x-voice-language': language } : {}),
+				},
+			},
 		),
+	add: () => call('voice_add'),
 }
 
 /** A connector that is a program on this computer, speaking MCP over its input and output. */

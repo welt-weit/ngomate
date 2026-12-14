@@ -1,3 +1,5 @@
+import { withoutDates, withoutDaysOf } from './dates.js'
+
 /**
  * Small models copy figures from a person's material and attach them to the wrong thing: 14 schools
  * where the notes say 9, 24 tanks where they say 20. This finds each figure in an answer, with the word
@@ -14,20 +16,38 @@ export type FigureProblem = {
 }
 
 /** `units`: up to two words that may name what is counted, as in "20 rainwater tanks". */
-type Figure = { value: string; written: string; units: string[] }
+type Figure = {
+	value: string
+	written: string
+	units: string[]
+	/** The numbers it may be instead of one: "5 200" after "grade", or "3,4" in a list. */
+	parts?: string[]
+}
 
-// A number with optional thousands separators and decimals, and a percent sign or a currency in front.
-// Not part of a date, a time, a version or an id.
-const NUMBER =
-	/(?<![\w.,/:-])([$€£]\s?)?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(\s?%)?(?![\w/-]|[.,:]\d)/g
+// A number with a percent sign or a currency in front, its thousands grouped by a comma, point,
+// space or apostrophe as different languages do. Not part of a date, a time, a version or an id.
+const BEFORE = String.raw`(?<![\w.,/:-])([$€£]\s?)?`
+const AFTER = String.raw`(?:[.,](\d+))?(\s?%)?(?![\w/-]|[.,:]\d)`
+const SPACES = '   '
+// Never stopping short of a group: in "1 500-2 000" neither "1" nor "2" is a figure of its own.
+const NUMBER = new RegExp(
+	`${BEFORE}([1-9]\\d{0,2}([.,'’${SPACES}])\\d{3}(?:\\3\\d{3})*|\\d+(?![${SPACES}]\\d{3}(?!\\d)))${AFTER}`,
+	'g',
+)
 // "41 of 62 schools" counts schools, as does "41 schools".
-const OF = /^\s+(?:out\s+)?of\s+[$€£]?\d[\d,.]*\s+([a-z][a-z-]*)/i
-const WORDS = /^\s+([a-z][a-z-]*)(?:\s+([a-z][a-z-]*))?/i
+const OF = /^\s+(?:(?:out\s+)?of|von|sur|de)\s+[$€£]?\d[\d,.]*\s+(\p{L}[\p{L}-]*)/iu
+const WORDS = /^\s+(\p{L}[\p{L}-]*)(?:\s+(\p{L}[\p{L}-]*))?/u
 // Words after a number that say nothing about what is counted.
 const NOT_A_UNIT = new Set(
-	'a an and are as at be but by for from had has have in into is it its of on or per than that the then these this those to was were will with'.split(
-		' ',
-	),
+	[
+		'a an and are as at be but by for from had has have in into is it its of on or per than that the then these this those to was were will with',
+		'der die das den dem ein eine und oder auf für von mit bei zu im am pro je ist sind war waren wurde wurden',
+		'et ou le la les un une de des du en à au aux pour par sur avec est sont',
+		'y o el los las una del al para por con es son',
+		'e os um uma do da dos das em no na com é são',
+	]
+		.join(' ')
+		.split(' '),
 )
 const MAX_SHOWN = 3
 
@@ -40,20 +60,37 @@ function unitOf(word: string): string {
 	return lower
 }
 
+// Words ending in "en" that are things counted, where other such words after a capital are verbs.
+const EN_THINGS = new Set(['children', 'women', 'men', 'kitchen', 'garden', 'chicken'])
+
+/** "Familien erhielten": after a German noun comes its verb, not more of what is counted. */
+function isVerbAfterNoun(first: string, second: string): boolean {
+	return /^\p{Lu}\p{Ll}/u.test(first) && /^\p{Ll}+en$/u.test(second) && !EN_THINGS.has(second)
+}
+
 /** Each figure in the text, with the words that may say what it counts. Years are left out. */
 export function extractFigures(text: string): Figure[] {
 	const figures: Figure[] = []
-	for (const match of text.matchAll(NUMBER)) {
-		const [whole, currency, digits, decimals, percent] = match
-		const value = `${(digits as string).replace(/,/g, '')}${decimals ? `.${decimals}` : ''}`
-		const year = /^\d{4}$/.test(value) && Number(value) >= 1900 && Number(value) <= 2100
+	const rest = withoutDates(text)
+	for (const match of rest.matchAll(NUMBER)) {
+		const [whole, currency, digits, group, decimals, percent] = match
+		// 148.000, 148,000 and 148 000 are one number, and so are 1200.50 and 1200,5.
+		const fraction = decimals?.replace(/0+$/, '')
+		// "000" is what is left of a number, or part of an id.
+		if (/^0\d/.test(digits as string)) continue
+		const value = `${(digits as string).replace(/\D/g, '')}${fraction ? `.${fraction}` : ''}`
+		const spaced = (digits as string).split(/\s/)
+		const list = !group && decimals?.length === 1 && whole.includes(',')
+		const parts = spaced.length > 1 ? spaced : list ? [digits as string, decimals] : undefined
+		const year =
+			!group && !decimals && /^\d{4}$/.test(value) && Number(value) >= 1900 && Number(value) <= 2100
 		if (year && !currency && !percent) continue
 		if (percent) {
 			figures.push({ value, written: whole.replace(/\s+/g, ''), units: ['%'] })
 			continue
 		}
 		const end = (match.index ?? 0) + whole.length
-		const after = text.slice(end, end + 60)
+		const after = rest.slice(end, end + 60)
 		const of = OF.exec(after)
 		const words = of ? null : WORDS.exec(after)
 		// A second word only after one that is not already a plural thing: "20 rainwater tanks" and
@@ -65,12 +102,17 @@ export function extractFigures(text: string): Figure[] {
 			units.push(unitOf(first))
 			written += of ? of[0] : ` ${first}`
 			const second = words?.[2]
-			if (second && !/s$/i.test(first) && !NOT_A_UNIT.has(second.toLowerCase())) {
+			if (
+				second &&
+				!/s$/i.test(first) &&
+				!NOT_A_UNIT.has(second.toLowerCase()) &&
+				!isVerbAfterNoun(first, second)
+			) {
 				units.push(unitOf(second))
 				written += ` ${second}`
 			}
 		}
-		figures.push({ value, written: written.replace(/\s+/g, ' ').trim(), units })
+		figures.push({ value, written: written.replace(/\s+/g, ' ').trim(), units, parts })
 	}
 	return figures
 }
@@ -81,7 +123,8 @@ export function extractFigures(text: string): Figure[] {
  * "step 2" or "question 3" would only add noise.
  */
 export function checkFigures(answer: string, material: string[]): FigureProblem[] {
-	const known = extractFigures(material.join('\n'))
+	const text = material.join('\n')
+	const known = extractFigures(text)
 	const values = new Set(known.map((figure) => figure.value))
 	const pairs = new Set(
 		known.flatMap((figure) => figure.units.map((unit) => `${figure.value} ${unit}`)),
@@ -95,10 +138,13 @@ export function checkFigures(answer: string, material: string[]): FigureProblem[
 		}
 	}
 	const problems = new Map<string, FigureProblem>()
-	for (const figure of extractFigures(answer)) {
+	for (const figure of extractFigures(withoutDaysOf(answer, text))) {
 		if (!figure.units.length && figure.value.length < 2) continue
 		if (problems.has(figure.written)) continue
 		if (figure.units.some((unit) => pairs.has(`${figure.value} ${unit}`))) continue
+		// Two numbers that the material also has side by side are not a third that was made up.
+		if (figure.parts && new RegExp(`(?<!\\d)${figure.parts.join('\\D{1,3}')}(?!\\d)`).test(text))
+			continue
 		const other = [...new Set(figure.units.flatMap((unit) => byUnit.get(unit) ?? []))]
 		if (other.length) {
 			const shown = other.slice(0, MAX_SHOWN)

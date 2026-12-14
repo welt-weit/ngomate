@@ -179,3 +179,24 @@ describe('runTask with a limit on tool room', () => {
 		])
 	})
 })
+
+describe('a request in another language', () => {
+	const tools = [
+		tool('search_grants', 'Search open funding calls by topic'),
+		tool('create_task', 'Create a task in a workspace', false),
+		tool('delete_wiki_page', 'Delete a page', false),
+	]
+
+	it('is offered the tool that acts, not only the ones that read', () => {
+		for (const [request, wanted] of [
+			['Erstelle eine Aufgabe für den Bericht', 'create_task'],
+			['Crée une tâche pour le rapport', 'create_task'],
+			['Crea una tarea para el informe', 'create_task'],
+			['Crie uma tarefa para o relatório', 'create_task'],
+			['Lösche die Seite', 'delete_wiki_page'],
+			['Suche Förderungen für Wasser', 'search_grants'],
+		]) {
+			expect(names(chooseTools(tools, request as string, 10_000)), request).toContain(wanted)
+		}
+	})
+})

@@ -1285,7 +1285,7 @@ function AppContent({ host, embedded = false }: Pick<NgomateAppProps, 'host' | '
 				onCheckUpdates={() => ask('update')}
 				sections={{
 					model: <ModelPanel host={host} settings={settings} onChange={updateSettings} />,
-					tools: <ToolsPanel host={host} settings={settings} onChange={updateSettings} />,
+					tools: <ToolsPanel host={host} settings={settings} onChange={patchSettings} />,
 					policy: (
 						<PolicyPanel
 							host={host}

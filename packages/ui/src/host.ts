@@ -94,7 +94,13 @@ export interface VoiceHost {
 	download(id: string, onProgress: (progress: DownloadProgress) => void): Promise<void>
 	cancelDownload(id: string): Promise<void>
 	remove(id: string): Promise<void>
-	transcribe(id: string, samples: Float32Array): Promise<string>
+	/** Listens for `language` when one is given; otherwise for whichever it hears. */
+	transcribe(id: string, samples: Float32Array, language?: string): Promise<string>
+	/**
+	 * Lets the person add a speech model from their own files, such as one trained for their language.
+	 * Resolves to its id, or null if they picked nothing. Left out, only the listed ones can be used.
+	 */
+	add?(): Promise<string | null>
 	/** Loads a model ahead of use, while the person speaks. Optional: transcribing loads it anyway. */
 	prepare?(id: string): Promise<void>
 	/** Records from the microphone. Left out, the window records itself, as a browser does. */
@@ -178,6 +184,11 @@ export type Settings = {
 	drafts?: Record<string, 'task' | 'job'>
 	/** The chat each task or job was made in, by its key, so it can be changed in words there again. */
 	madeIn?: Record<string, string>
+	/**
+	 * The person's language, as a code such as `sw`. Speech is heard as it and answers are written in
+	 * it. Without one, both follow what the person says or writes.
+	 */
+	language?: string
 	/** The voice model chosen under Built-in tools; without one, the size that suits the computer. */
 	voiceModel?: string
 	/** Jobs this computer starts NGOmate for at their time when the app is closed, by key. */

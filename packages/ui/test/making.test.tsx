@@ -487,4 +487,20 @@ describe('voice input', () => {
 		expect(await within(card).findByText('In use')).toBeTruthy()
 		expect(within(card).getAllByRole('button', { name: 'Download' })).toHaveLength(2)
 	})
+
+	it('hears the chosen language, and takes a speech model the person adds', async () => {
+		const host = createFakeHost({ voice: { heard: 'habari', installed: ['whisper-base-q5'] } })
+		render(<NgomateApp host={host} />)
+		await userEvent.click(await screen.findByRole('button', { name: 'Built-in tools' }))
+		await userEvent.selectOptions(await screen.findByLabelText('Language'), 'sw')
+		await waitFor(async () => expect((await host.loadSettings()).language).toBe('sw'))
+
+		await userEvent.click(await screen.findByRole('button', { name: 'Add your own speech model' }))
+		await waitFor(async () =>
+			expect((await host.loadSettings()).voiceModel).toBe('own-voice-wolof.bin'),
+		)
+		expect(await host.voice?.transcribe('own-voice-wolof.bin', new Float32Array(1), 'sw')).toBe(
+			'habari [sw]',
+		)
+	})
 })

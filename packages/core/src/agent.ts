@@ -1,4 +1,4 @@
-import { extractDates, findUnsourcedDates } from './dates.js'
+import { findDatesNotIn, findUnsourcedDates } from './dates.js'
 import { type FigureProblem, checkFigures } from './figures.js'
 import {
 	type KnowledgeOptions,
@@ -432,12 +432,7 @@ export async function runTask(options: RunTaskOptions): Promise<TaskRun> {
 			totalMs: Math.round(performance.now() - startedAt),
 			calls,
 			missingTools,
-			unsourcedDates: answer
-				? (() => {
-						const knownDates = extractDates(known)
-						return [...extractDates(answer)].filter((date) => !knownDates.has(date))
-					})()
-				: [],
+			unsourcedDates: answer ? findDatesNotIn(answer, known) : [],
 			unsourcedLinks: answer ? findUnsourcedLinks(extractLinks(answer), [known]) : [],
 			figureProblems:
 				answer &&

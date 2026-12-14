@@ -627,8 +627,11 @@ export function Chat({
 	}, [start, chat.loaded, chat.busy, Boolean(making)])
 
 	// Speaking instead of typing: what is heard is added to the message, for the person to read first.
-	const voice = useVoice(deps.host, deps.settings.voiceModel, (heard) =>
-		setText((typed) => (typed.trim() ? `${typed.trimEnd()} ${heard}` : heard)),
+	const voice = useVoice(
+		deps.host,
+		deps.settings.voiceModel,
+		(heard) => setText((typed) => (typed.trim() ? `${typed.trimEnd()} ${heard}` : heard)),
+		deps.settings.language,
 	)
 	// A clock while listening, so the person sees it is still on.
 	const [, tick] = useState(0)

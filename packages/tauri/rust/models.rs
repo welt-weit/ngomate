@@ -3,6 +3,7 @@ use crate::error::{Error, Result};
 use futures_util::StreamExt;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -23,10 +24,10 @@ pub struct Progress {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModelEntry {
-    pub id: &'static str,
-    pub name: &'static str,
-    pub vendor: &'static str,
-    pub license: &'static str,
+    pub id: Cow<'static, str>,
+    pub name: Cow<'static, str>,
+    pub vendor: Cow<'static, str>,
+    pub license: Cow<'static, str>,
     pub size_bytes: u64,
     pub min_ram_gb: u64,
     pub installed: bool,
@@ -131,10 +132,10 @@ pub fn entries(dir: &Path, downloads: &Downloads) -> Vec<ModelEntry> {
 pub fn entries_of(list: &'static [Model], dir: &Path, downloads: &Downloads) -> Vec<ModelEntry> {
     list.iter()
         .map(|model| ModelEntry {
-            id: model.id,
-            name: model.name,
-            vendor: model.vendor,
-            license: model.license,
+            id: model.id.into(),
+            name: model.name.into(),
+            vendor: model.vendor.into(),
+            license: model.license.into(),
             size_bytes: model.size_bytes,
             min_ram_gb: model.min_ram_gb,
             installed: installed_path(dir, model).exists(),
@@ -142,6 +143,103 @@ pub fn entries_of(list: &'static [Model], dir: &Path, downloads: &Downloads) -> 
             download: downloads.progress(model),
         })
         .collect()
+}
+
+/// Starts the name of a speech model the person added themselves, which no catalog lists. The file
+/// name is its id.
+const OWN_VOICE: &str = "own-voice-";
+
+/// The file of a speech model the person added, if this id names one that is there. An id from the
+/// window is never used as a path unless it is a plain file name of ours.
+pub fn own_voice_path(dir: &Path, id: &str) -> Option<PathBuf> {
+    let path = dir.join(id);
+    (id.chars().all(in_a_file_name) && id.starts_with(OWN_VOICE) && id.ends_with(".bin") && path.is_file()).then_some(path)
+}
+
+/// Any letter of any script, but nothing that separates folders or that a disk refuses.
+fn in_a_file_name(c: char) -> bool {
+    !(c.is_control() || c.is_whitespace() || matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|'))
+}
+
+/// The speech models the person added, by name.
+pub fn own_voices(dir: &Path) -> Vec<ModelEntry> {
+    let Ok(files) = std::fs::read_dir(dir) else { return Vec::new() };
+    let mut own: Vec<ModelEntry> = files
+        .filter_map(|file| file.ok())
+        .filter_map(|file| {
+            let id = file.file_name().into_string().ok()?;
+            own_voice_path(dir, &id)?;
+            let name = id[OWN_VOICE.len()..id.len() - ".bin".len()].to_string();
+            Some(ModelEntry {
+                id: id.into(),
+                name: name.into(),
+                vendor: "Added by you".into(),
+                license: "".into(),
+                size_bytes: file.metadata().ok()?.len(),
+                min_ram_gb: 0,
+                installed: true,
+                partial_bytes: 0,
+                download: None,
+            })
+        })
+        .collect();
+    own.sort_by(|a, b| a.name.cmp(&b.name));
+    own
+}
+
+/// The name a person's file is kept under: theirs, so it can be told apart in the list, with a number
+/// when it is taken. Converted models are often all called ggml-model.bin, and none replaces another.
+fn own_voice_id(dir: &Path, source: &Path) -> String {
+    let stem = source.file_stem().map(|stem| stem.to_string_lossy().into_owned()).unwrap_or_default();
+    // Forty characters of any script stay within what a disk takes for one name.
+    let safe: String = stem.chars().map(|c| if in_a_file_name(c) { c } else { '-' }).take(40).collect();
+    let safe = safe.trim_matches(['-', '.']);
+    let safe = if safe.is_empty() { "model" } else { safe };
+    let mut id = format!("{OWN_VOICE}{safe}.bin");
+    let mut number = 2;
+    while dir.join(&id).exists() {
+        id = format!("{OWN_VOICE}{safe}-{number}.bin");
+        number += 1;
+    }
+    id
+}
+
+/// Copies a person's own speech model into the model folder, once `check` accepts it. Gives its id.
+/// One at a time: the caller holds the lock.
+pub async fn add_own_voice(
+    dir: &Path,
+    source: &Path,
+    check: impl FnOnce(&Path) -> Result<()> + Send + 'static,
+) -> Result<String> {
+    tokio::fs::create_dir_all(dir).await?;
+    // A copy cut off by quitting is listed nowhere and cannot be resumed: it only takes room.
+    let mut files = tokio::fs::read_dir(dir).await?;
+    while let Some(file) = files.next_entry().await? {
+        let name = file.file_name().to_string_lossy().into_owned();
+        if name.starts_with(OWN_VOICE) && name.ends_with(".part") {
+            let _ = tokio::fs::remove_file(file.path()).await;
+        }
+    }
+    let size = tokio::fs::metadata(source).await?.len();
+    if let Some(problem) = disk_problem(size, free_disk_bytes(dir)) {
+        return Err(Error::msg(problem));
+    }
+    let checked = source.to_path_buf();
+    tokio::task::spawn_blocking(move || check(&checked))
+        .await
+        .map_err(|err| Error::msg(format!("Checking the file stopped unexpectedly: {err}")))??;
+    let id = own_voice_id(dir, source);
+    let partial = dir.join(format!("{id}.part"));
+    if let Err(err) = tokio::fs::copy(source, &partial).await {
+        let _ = tokio::fs::remove_file(&partial).await;
+        // Not `writing`: there is nothing here to resume.
+        return Err(match err.raw_os_error() {
+            Some(28) | Some(112) => Error::msg("The disk is full. Free some space and add the file again."),
+            _ => err.into(),
+        });
+    }
+    tokio::fs::rename(&partial, dir.join(&id)).await?;
+    Ok(id)
 }
 
 /// Memory free right now, in GB. Some systems report no available memory at all, and then what is not
@@ -372,11 +470,13 @@ pub async fn remove(dir: &Path, model: &Model) -> Result<()> {
     Ok(())
 }
 
-/// Every file of the catalog in this folder, finished or partial.
+/// Every model file of ours in this folder: the catalog's, finished or partial, and the speech models
+/// the person added.
 fn files_in(dir: &Path) -> Vec<PathBuf> {
     catalog::all()
         .flat_map(|model| [installed_path(dir, model), partial_path(dir, model)])
         .filter(|path| path.exists())
+        .chain(own_voices(dir).iter().map(|own| dir.join(own.id.as_ref())))
         .collect()
 }
 
@@ -384,11 +484,31 @@ pub fn has_models(dir: &Path) -> bool {
     !files_in(dir).is_empty()
 }
 
+async fn same_contents(one: &Path, other: &Path) -> Result<bool> {
+    if tokio::fs::metadata(one).await?.len() != tokio::fs::metadata(other).await?.len() {
+        return Ok(false);
+    }
+    let go_on = AtomicBool::new(false);
+    Ok(hash_file(one, &go_on, |_| {}).await? == hash_file(other, &go_on, |_| {}).await?)
+}
+
 /// Moves what is in one folder to another. A file leaves the old folder only once it is complete in the
 /// new one, so stopping partway, or a drive pulled out, loses nothing.
 pub async fn move_folder(from: &Path, to: &Path) -> Result<()> {
     tokio::fs::create_dir_all(to).await?;
     let files = files_in(from);
+    // A catalog file of the same name holds the same model; a person's own need not, and a move must
+    // not put one over another.
+    for file in &files {
+        let Some(name) = file.file_name().and_then(|name| name.to_str()) else { continue };
+        let there = to.join(name);
+        if name.starts_with(OWN_VOICE) && there.exists() && !same_contents(file, &there).await? {
+            return Err(Error::msg(format!(
+                "{} already has another speech model named {name}. Remove one of the two, then move again.",
+                to.display()
+            )));
+        }
+    }
     let mut needed = 0;
     let mut moved = 0;
     for file in &files {
@@ -597,6 +717,56 @@ mod tests {
         assert!(import(&models, &wrong, &source).await.unwrap_err().to_string().contains("checksum"));
         let other_size = Model { file: "other.gguf", ..model(b"short") };
         assert!(import(&models, &other_size, &source).await.unwrap_err().to_string().contains("size"));
+    }
+
+    #[tokio::test]
+    async fn keeps_a_persons_own_speech_model_under_a_plain_name() {
+        let dir = tempfile::tempdir().unwrap();
+        let source = dir.path().join("ggml wolof (small).bin");
+        std::fs::write(&source, BODY).unwrap();
+        let models = dir.path().join("models");
+        let refused = add_own_voice(&models, &source, |_| Err(Error::msg("no"))).await;
+        assert!(refused.is_err());
+        assert!(own_voices(&models).is_empty());
+
+        let id = add_own_voice(&models, &source, |_| Ok(())).await.unwrap();
+        assert_eq!(id, "own-voice-ggml-wolof-(small).bin");
+        assert_eq!(own_voices(&models)[0].name, "ggml-wolof-(small)");
+        assert!(own_voice_path(&models, &id).is_some());
+        // Moving the model folder takes it along.
+        assert!(has_models(&models));
+        for other in ["ggml-base-q5_1.bin", "own-voice-../x.bin", "own-voice-gone.bin", "../own-voice-x.bin"] {
+            assert!(own_voice_path(&models, other).is_none(), "{other}");
+        }
+
+        // A second file of the same name sits beside the first; a cut-off copy is cleared away.
+        std::fs::write(models.join("own-voice-cut-off.bin.part"), BODY).unwrap();
+        assert_eq!(add_own_voice(&models, &source, |_| Ok(())).await.unwrap(), "own-voice-ggml-wolof-(small)-2.bin");
+        assert!(!models.join("own-voice-cut-off.bin.part").exists());
+
+        // A name in any script is kept.
+        let amharic = dir.path().join("አማርኛ.bin");
+        std::fs::write(&amharic, BODY).unwrap();
+        let id = add_own_voice(&models, &amharic, |_| Ok(())).await.unwrap();
+        assert_eq!(id, "own-voice-አማርኛ.bin");
+        assert!(own_voice_path(&models, &id).is_some());
+    }
+
+    #[tokio::test]
+    async fn never_moves_one_of_a_persons_models_over_another() {
+        let dir = tempfile::tempdir().unwrap();
+        let (from, to) = (dir.path().join("from"), dir.path().join("to"));
+        for (folder, body) in [(&from, &b"mine"[..]), (&to, b"theirs")] {
+            std::fs::create_dir_all(folder).unwrap();
+            std::fs::write(folder.join("own-voice-model.bin"), body).unwrap();
+        }
+        assert!(move_folder(&from, &to).await.unwrap_err().to_string().contains("another speech model"));
+        assert_eq!(std::fs::read(to.join("own-voice-model.bin")).unwrap(), b"theirs");
+        assert!(from.join("own-voice-model.bin").exists());
+        // The same file in both is just moved.
+        std::fs::write(to.join("own-voice-model.bin"), b"mine").unwrap();
+        move_folder(&from, &to).await.unwrap();
+        assert!(!from.join("own-voice-model.bin").exists());
     }
 
     #[tokio::test]
