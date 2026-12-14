@@ -1,7 +1,6 @@
 //! Scanned PDFs, read with the Mac's own text recognition. Each page is drawn to a picture here and
 //! read here; no page leaves the computer.
 
-use crate::error::{Error, Result};
 use objc2::rc::autoreleasepool;
 use objc2::runtime::AnyObject;
 use objc2::{sel, AllocAnyThread, ClassType};
@@ -15,18 +14,10 @@ use objc2_vision::{
     VNImageRequestHandler, VNRecognizeTextRequest, VNRequest, VNRequestTextRecognitionLevel,
 };
 
-/// A page takes about a third of a second, so this keeps the wait to seconds, not minutes.
-const MAX_PAGES: usize = 40;
 /// Small print is still read well at this, and a page stays a few megabytes.
 const DOTS_PER_INCH: f64 = 200.0;
 /// A poster-sized page is drawn smaller rather than filling memory.
 const MAX_SIDE_PIXELS: f64 = 4000.0;
-
-pub struct Scan {
-    pub text: String,
-    /// Pages were left unread, because there were too many or there was too much text.
-    pub cut: bool,
-}
 
 fn draw(page: &CGPDFPage) -> Option<CFRetained<CGImage>> {
     let bounds = CGPDFPage::box_rect(Some(page), CGPDFBox::CropBox);
@@ -101,32 +92,26 @@ fn recognise(image: &CGImage) -> Option<String> {
     Some(text)
 }
 
-pub fn read_pdf(bytes: &[u8], limit: usize) -> Result<Scan> {
-    const UNREADABLE: &str = "This scanned PDF could not be read.";
-    let data = CFData::from_bytes(bytes);
-    let provider = CGDataProvider::with_cf_data(Some(&data)).ok_or_else(|| Error::msg(UNREADABLE))?;
-    let document = CGPDFDocument::with_provider(Some(&provider)).ok_or_else(|| Error::msg(UNREADABLE))?;
-    let pages = CGPDFDocument::number_of_pages(Some(&document));
-    let mut text = String::new();
-    let mut read = 0;
-    for number in 1..=pages.min(MAX_PAGES) {
+pub struct Scanner {
+    document: CFRetained<CGPDFDocument>,
+}
+
+impl Scanner {
+    pub fn open(bytes: &[u8]) -> Option<Self> {
+        let data = CFData::from_bytes(bytes);
+        let provider = CGDataProvider::with_cf_data(Some(&data))?;
+        let document = CGPDFDocument::with_provider(Some(&provider))?;
+        Some(Self { document })
+    }
+
+    /// The words seen on a page, counted from 1. Nothing for a page that cannot be drawn.
+    pub fn page(&self, number: usize) -> Option<String> {
         // Each page's pictures are freed before the next is drawn.
-        let page_text = autoreleasepool(|_| {
-            let page = CGPDFDocument::page(Some(&document), number)?;
+        autoreleasepool(|_| {
+            let page = CGPDFDocument::page(Some(&self.document), number)?;
             recognise(&*draw(&page)?)
         })
-        .ok_or_else(|| Error::msg(UNREADABLE))?;
-        text.push_str(&page_text);
-        text.push('\n');
-        read = number;
-        if text.chars().count() > limit {
-            break;
-        }
     }
-    if text.trim().is_empty() {
-        return Err(Error::msg("No words could be read on the pages of this PDF."));
-    }
-    Ok(Scan { text, cut: read < pages })
 }
 
 #[cfg(test)]
@@ -138,15 +123,14 @@ mod tests {
 
     #[test]
     fn reads_the_words_and_figures_of_a_scanned_page() {
-        let scan = read_pdf(SCAN, 10_000).unwrap();
+        let text = Scanner::open(SCAN).unwrap().page(1).unwrap();
         for expected in ["Fictional Water Trust", "14 tanks", "148,000", "Förderfähige"] {
-            assert!(scan.text.contains(expected), "{expected} in {}", scan.text);
+            assert!(text.contains(expected), "{expected} in {text}");
         }
-        assert!(!scan.cut);
     }
 
     #[test]
     fn says_so_when_it_is_not_a_pdf() {
-        assert!(read_pdf(b"not a pdf", 10).is_err());
+        assert!(Scanner::open(b"not a pdf").is_none());
     }
 }

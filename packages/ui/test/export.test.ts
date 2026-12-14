@@ -82,6 +82,20 @@ describe('an answer as a Word file', () => {
 		expect(text).not.toContain('|---')
 	})
 
+	it('keeps footnotes and addresses written apart from their words', async () => {
+		const text = await xml(
+			'Tanks last years[^1], see [the guide][g].\n\n[^1]: Field survey 2026.\n\n[g]: https://example.org/guide',
+		)
+		for (const words of [
+			'[1]',
+			'Field survey 2026.',
+			'the guide',
+			'[g]: https://example.org/guide',
+		]) {
+			expect(text).toContain(words)
+		}
+	})
+
 	it('links only web and mail addresses, and shows markup as words', async () => {
 		const bytes = await toWord(
 			answerDocument(

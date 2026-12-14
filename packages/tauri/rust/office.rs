@@ -9,21 +9,26 @@ use std::io::{Cursor, Read, Seek};
 
 /// What an office file may unpack to. A small zip can unpack to something enormous.
 const MAX_UNPACKED_BYTES: u64 = 256 * 1024 * 1024;
+/// Empty cells kept in front of a value, so one stray cell far to the right is not mostly separators.
+const MAX_EMPTY_CELLS: u32 = 100;
 
 type Archive<'a> = zip::ZipArchive<Cursor<&'a [u8]>>;
 
 fn open<'a>(bytes: &'a [u8], unreadable: &str) -> Result<Archive<'a>> {
     let mut archive = zip::ZipArchive::new(Cursor::new(bytes)).map_err(|_| Error::msg(unreadable))?;
-    if unpacked_size(&mut archive) > MAX_UNPACKED_BYTES {
-        return Err(Error::msg("This file unpacks to more than can be read."));
-    }
+    check_unpacked_size(&mut archive, MAX_UNPACKED_BYTES, unreadable)?;
     Ok(archive)
 }
 
-fn unpacked_size<R: Read + Seek>(archive: &mut zip::ZipArchive<R>) -> u64 {
-    (0..archive.len())
-        .filter_map(|at| archive.by_index_raw(at).ok().map(|entry| entry.size()))
-        .fold(0, u64::saturating_add)
+/// Counted by unpacking, since the size a file declares for itself can be false.
+fn check_unpacked_size<R: Read + Seek>(archive: &mut zip::ZipArchive<R>, limit: u64, unreadable: &str) -> Result<()> {
+    let mut left = limit;
+    for at in 0..archive.len() {
+        let entry = archive.by_index(at).map_err(|_| Error::msg(unreadable))?;
+        let size = std::io::copy(&mut entry.take(left + 1), &mut std::io::sink()).map_err(|_| Error::msg(unreadable))?;
+        left = left.checked_sub(size).ok_or_else(|| Error::msg("This file unpacks to more than can be read."))?;
+    }
+    Ok(())
 }
 
 /// Stops gathering once there is more than can be read, so a huge sheet is not built in full.
@@ -109,6 +114,7 @@ pub fn xlsx_text(bytes: &[u8], limit: usize) -> Result<String> {
     open(bytes, UNREADABLE)?;
     let mut workbook: Xlsx<_> = Xlsx::new(Cursor::new(bytes)).map_err(|_| Error::msg(UNREADABLE))?;
     let mut text = Text { out: String::new(), chars: 0, limit };
+    let mut values = false;
     for name in workbook.sheet_names() {
         if text.full() {
             break;
@@ -118,34 +124,34 @@ pub fn xlsx_text(bytes: &[u8], limit: usize) -> Result<String> {
         let Ok(mut cells) = workbook.worksheet_cells_reader(&name) else { continue };
         text.push(&format!("## Sheet: {name}\n"));
         let mut row: Option<u32> = None;
-        let mut column = 0;
+        let mut column: u32 = 0;
         while let Some(cell) = cells.next_cell().map_err(|_| Error::msg(UNREADABLE))? {
             let (at_row, at_column) = cell.get_position();
             let value = shown(cell.get_value(), styles.as_ref(), (at_row, at_column));
             if value.is_empty() {
                 continue;
             }
-            match row {
-                Some(current) if current == at_row => {
-                    // An empty cell between two values keeps the later one in its column.
-                    for _ in column..at_column {
-                        text.push(" | ");
-                    }
+            if row != Some(at_row) {
+                if row.is_some() {
+                    text.push("\n");
                 }
-                _ => {
-                    if row.is_some() {
-                        text.push("\n");
-                    }
-                    row = Some(at_row);
-                }
+                (row, column) = (Some(at_row), 0);
+            }
+            // Empty cells, in front of a row too, keep each value in its column.
+            for _ in column..at_column.min(column.saturating_add(MAX_EMPTY_CELLS)) {
+                text.push(" | ");
             }
             column = at_column;
+            values = true;
             text.push(&value.replace('\n', " "));
             if text.full() {
                 break;
             }
         }
         text.push("\n\n");
+    }
+    if !values {
+        return Err(Error::msg("This spreadsheet has no values to read."));
     }
     Ok(text.out)
 }
@@ -207,6 +213,7 @@ fn slide_text(xml: &str, text: &mut Text) -> Option<()> {
             Event::Start(tag) => match tag.name().as_ref() {
                 b"a:t" => in_text = true,
                 b"a:tr" => first_cell = true,
+                b"a:br" => line.push(' '),
                 b"a:tc" => {
                     if !first_cell {
                         line.push_str(" | ");
@@ -232,6 +239,7 @@ fn slide_text(xml: &str, text: &mut Text) -> Option<()> {
                 }
                 _ => {}
             },
+            Event::Empty(tag) if tag.name().as_ref() == b"a:br" => line.push(' '),
             Event::Empty(tag) if tag.name().as_ref() == b"a:tc" => {
                 if !first_cell {
                     line.push_str(" | ");
@@ -309,7 +317,7 @@ mod tests {
         let styles = format!(r#"<styleSheet xmlns="{MAIN}"><cellXfs><xf numFmtId="0"/><xf numFmtId="14"/><xf numFmtId="9"/></cellXfs></styleSheet>"#);
         let text = |at: &str, value: &str| format!(r#"<c r="{at}" t="inlineStr"><is><t>{value}</t></is></c>"#);
         let budget = format!(
-            r#"<worksheet xmlns="{MAIN}"><sheetData><row r="1">{}{}{}</row><row r="2">{}<c r="C2"><v>14</v></c><c r="D2" s="2"><v>0.07</v></c></row><row r="3"><c r="A3" s="1"><v>46447</v></c></row></sheetData></worksheet>"#,
+            r#"<worksheet xmlns="{MAIN}"><sheetData><row r="1">{}{}{}</row><row r="2">{}<c r="C2"><v>14</v></c><c r="D2" s="2"><v>0.07</v></c></row><row r="3"><c r="A3" s="1"><v>46447</v></c></row><row r="4"><c r="C4"><v>9</v></c></row></sheetData></worksheet>"#,
             text("A1", "Item"),
             text("B1", "Note"),
             text("C1", "Tanks"),
@@ -335,8 +343,22 @@ mod tests {
     #[test]
     fn reads_sheets_as_rows_with_dates_and_columns_kept() {
         let text = xlsx_text(&workbook(), 10_000).unwrap();
-        assert!(text.starts_with("## Sheet: Budget\nItem | Note | Tanks\nWater & schools |  | 14 | 7%\n2027-03-01"), "{text}");
-        assert!(text.contains("## Sheet: Far\nstray"), "{text}");
+        assert!(text.starts_with("## Sheet: Budget\nItem | Note | Tanks\nWater & schools |  | 14 | 7%\n2027-03-01\n |  | 9\n"), "{text}");
+        let far = text.split("## Sheet: Far\n").nth(1).unwrap();
+        assert!(far.trim_end().ends_with("| stray") && far.len() < 400, "{far}");
+    }
+
+    #[test]
+    fn says_so_when_a_spreadsheet_is_empty() {
+        let root = format!(r#"<Relationships><Relationship Id="rId1" Type="{RELS}/officeDocument" Target="xl/workbook.xml"/></Relationships>"#);
+        let bytes = zipped(&[
+            ("_rels/.rels", &root),
+            ("xl/workbook.xml", &format!(r#"<workbook xmlns="{MAIN}" xmlns:r="{RELS}"><sheets><sheet name="Empty" sheetId="1" r:id="rId1"/></sheets></workbook>"#)),
+            ("xl/_rels/workbook.xml.rels", &format!(r#"<Relationships><Relationship Id="rId1" Type="{RELS}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#)),
+            ("xl/worksheets/sheet1.xml", &format!(r#"<worksheet xmlns="{MAIN}"><sheetData/></worksheet>"#)),
+        ]);
+        let error = xlsx_text(&bytes, 100).unwrap_err().to_string();
+        assert!(error.contains("no values"), "{error}");
     }
 
     #[test]
@@ -355,7 +377,7 @@ mod tests {
         let slide = |body: &str| format!(r#"<p:sld xmlns:a="a" xmlns:p="p">{body}</p:sld>"#);
         let second = slide("<a:p><a:r><a:t>Second &amp; last</a:t></a:r></a:p>");
         let first = slide(
-            "<a:p><a:r><a:t>Water</a:t></a:r></a:p><a:tbl><a:tr><a:tc><a:p><a:r><a:t>Year</a:t></a:r></a:p></a:tc><a:tc><a:p><a:r><a:t>Tanks</a:t></a:r></a:p></a:tc></a:tr></a:tbl>",
+            "<a:p><a:r><a:t>Water</a:t></a:r><a:br/><a:r><a:t>for all</a:t></a:r></a:p><a:tbl><a:tr><a:tc><a:p><a:r><a:t>Year</a:t></a:r></a:p></a:tc><a:tc><a:p><a:r><a:t>Tanks</a:t></a:r></a:p></a:tc></a:tr></a:tbl>",
         );
         zipped(&[
             (
@@ -374,7 +396,7 @@ mod tests {
     #[test]
     fn reads_slides_in_the_order_shown_with_table_rows_on_a_line() {
         let text = pptx_text(&presentation(), 10_000).unwrap();
-        assert_eq!(text, "## Slide 1\nWater\nYear  | Tanks\n\n## Slide 2\nSecond & last\n\n");
+        assert_eq!(text, "## Slide 1\nWater for all\nYear  | Tanks\n\n## Slide 2\nSecond & last\n\n");
     }
 
     #[test]
@@ -386,6 +408,8 @@ mod tests {
     #[test]
     fn refuses_a_file_that_unpacks_to_too_much() {
         let mut archive = zip::ZipArchive::new(Cursor::new(workbook())).unwrap();
-        assert!(unpacked_size(&mut archive) > 0 && unpacked_size(&mut archive) < MAX_UNPACKED_BYTES);
+        assert!(check_unpacked_size(&mut archive, MAX_UNPACKED_BYTES, "?").is_ok());
+        let error = check_unpacked_size(&mut archive, 100, "?").unwrap_err().to_string();
+        assert!(error.contains("unpacks to more"), "{error}");
     }
 }

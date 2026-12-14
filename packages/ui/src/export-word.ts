@@ -62,7 +62,16 @@ function inline(nodes: PhrasingContent[], style: Style = {}): ParagraphChild[] {
 					: children
 			}
 			case 'image':
+			case 'imageReference':
 				return [new TextRun({ ...style, text: node.alt ?? '' })]
+			// The address or note stands further down under the same label.
+			case 'linkReference':
+				return [
+					...inline(node.children, style),
+					new TextRun({ ...style, text: ` [${node.label ?? node.identifier}]` }),
+				]
+			case 'footnoteReference':
+				return [new TextRun({ ...style, text: `[${node.label ?? node.identifier}]` })]
 			// Markup the model wrote is shown as the words it is, never taken as formatting.
 			case 'html':
 				return [new TextRun({ ...style, text: node.value })]
@@ -93,6 +102,15 @@ function blocks(nodes: RootContent[], context: Context): Block[] {
 					)
 			case 'html':
 				return [new Paragraph({ children: [new TextRun(node.value)], indent })]
+			case 'definition':
+				return [new Paragraph({ text: `[${node.label ?? node.identifier}]: ${node.url}`, indent })]
+			case 'footnoteDefinition': {
+				const [first, ...rest] = node.children
+				const label = new TextRun(`[${node.label ?? node.identifier}] `)
+				const line = first?.type === 'paragraph' ? inline(first.children) : []
+				const more = first?.type === 'paragraph' ? rest : node.children
+				return [new Paragraph({ children: [label, ...line], indent }), ...blocks(more, context)]
+			}
 			case 'thematicBreak':
 				return [new Paragraph({ thematicBreak: true })]
 			case 'list': {

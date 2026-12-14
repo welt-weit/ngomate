@@ -1071,6 +1071,13 @@ export function Chat({
 								{document.scanned && (
 									<span className="ngm-muted">Read from a scan: check names and figures.</span>
 								)}
+								{(document.unreadPages ?? 0) > 0 && (
+									<span className="ngm-muted">
+										{document.unreadPages === 1
+											? '1 page could not be read.'
+											: `${document.unreadPages} pages could not be read.`}
+									</span>
+								)}
 								{document.truncated ? (
 									<span className="ngm-muted">
 										Very long: only the first part of the file can be read.

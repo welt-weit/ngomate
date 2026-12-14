@@ -17,6 +17,9 @@ pub struct Document {
     pub truncated: bool,
     /// Read by text recognition from pictures of pages, where mistakes look like facts.
     pub scanned: bool,
+    /// PDF pages that had no typed text and could not be read from their pictures.
+    #[serde(rename = "unreadPages")]
+    pub unread_pages: usize,
 }
 
 fn docx_text(bytes: &[u8]) -> Result<String> {
@@ -59,33 +62,108 @@ fn docx_text(bytes: &[u8]) -> Result<String> {
     Ok(text)
 }
 
-/// The text of a PDF, and whether it had to be read from pictures of its pages.
+/// A page with less typed text than this may be a picture with only a stamp or page number on it.
+const FEW_LETTERS: usize = 100;
+/// Beside typed text, recognition wins only when it finds clearly more.
+const CLEARLY_MORE: usize = 40;
+/// Pages read from their pictures. Each takes about a third of a second, so the wait stays short.
+const MAX_SCANNED_PAGES: usize = 40;
+
+/// The text of a PDF, and what had to be done to get it.
 struct Pdf {
     text: String,
+    /// Some of it was read from pictures of pages.
     scanned: bool,
     cut: bool,
+    /// Pages without typed text that could not be read from their pictures either.
+    unread: usize,
 }
 
+/// The typed text of each page. The library's own page by page reading stops silently at the first
+/// page it cannot parse, so the pages are walked here.
+fn typed_pages(bytes: &[u8]) -> Result<Vec<String>> {
+    // The PDF library panics on some malformed files. That must not take the app down.
+    let owned = bytes.to_vec();
+    std::panic::catch_unwind(move || {
+        let mut document = pdf_extract::Document::load_mem(&owned).ok()?;
+        if document.is_encrypted() {
+            document.decrypt("").ok()?;
+        }
+        (1..=document.get_pages().len() as u32)
+            .map(|number| {
+                let mut text = String::new();
+                let mut output = pdf_extract::PlainTextOutput::new(&mut text);
+                pdf_extract::output_doc_page(&document, &mut output, number).ok()?;
+                Some(text)
+            })
+            .collect::<Option<Vec<_>>>()
+    })
+    .ok()
+    .flatten()
+    .ok_or_else(|| Error::msg("This PDF could not be read."))
+}
+
+fn letters(text: &str) -> usize {
+    text.chars().filter(|c| !c.is_whitespace()).count()
+}
+
+/// Typed pages as they are, and pages that are pictures as `recognise` reads them.
+fn merge_pages(typed: Vec<String>, mut recognise: impl FnMut(usize) -> Option<String>, limit: usize) -> Pdf {
+    let total = typed.len();
+    let mut pdf = Pdf { text: String::new(), scanned: false, cut: false, unread: 0 };
+    let (mut chars, mut tried, mut done) = (0, 0, 0);
+    for (at, mut page) in typed.into_iter().enumerate() {
+        let had = letters(&page);
+        if had < FEW_LETTERS {
+            let found = if tried < MAX_SCANNED_PAGES {
+                tried += 1;
+                recognise(at + 1)
+            } else {
+                None
+            };
+            match found {
+                Some(words) if letters(&words) > if had == 0 { 0 } else { had + CLEARLY_MORE } => {
+                    page = words;
+                    pdf.scanned = true;
+                }
+                None if had == 0 => pdf.unread += 1,
+                _ => {}
+            }
+        }
+        chars += page.chars().count() + 1;
+        pdf.text.push_str(&page);
+        pdf.text.push('\n');
+        done = at + 1;
+        if chars > limit {
+            break;
+        }
+    }
+    pdf.cut = done < total;
+    pdf
+}
+
+/// Reads a page from its picture. The file is opened for this only once a page needs it.
 #[cfg(target_os = "macos")]
-fn read_scan(bytes: &[u8]) -> Result<Pdf> {
-    let scan = crate::scan::read_pdf(bytes, MAX_TEXT_CHARS)?;
-    Ok(Pdf { text: scan.text, scanned: true, cut: scan.cut })
+fn recogniser(bytes: &[u8]) -> impl FnMut(usize) -> Option<String> + '_ {
+    let mut scanner = None;
+    move |number| scanner.get_or_insert_with(|| crate::scan::Scanner::open(bytes)).as_ref()?.page(number)
 }
 
 #[cfg(not(target_os = "macos"))]
-fn read_scan(_bytes: &[u8]) -> Result<Pdf> {
-    Err(Error::msg("This PDF has no text to read. It may be a scan, which this system cannot read yet."))
+fn recogniser(_bytes: &[u8]) -> impl FnMut(usize) -> Option<String> + '_ {
+    |_| None
 }
 
 fn pdf_text(bytes: &[u8]) -> Result<Pdf> {
-    // The PDF library panics on some malformed files. That must not take the app down.
-    let owned = bytes.to_vec();
-    let result = std::panic::catch_unwind(move || pdf_extract::extract_text_from_mem(&owned));
-    match result {
-        Ok(Ok(text)) if !text.trim().is_empty() => Ok(Pdf { text, scanned: false, cut: false }),
-        Ok(Ok(_)) => read_scan(bytes),
-        _ => Err(Error::msg("This PDF could not be read.")),
+    let pdf = merge_pages(typed_pages(bytes)?, recogniser(bytes), MAX_TEXT_CHARS);
+    if letters(&pdf.text) == 0 {
+        return Err(Error::msg(if cfg!(target_os = "macos") {
+            "No words could be read on the pages of this PDF."
+        } else {
+            "This PDF has no text to read. It may be a scan, which this system cannot read yet."
+        }));
     }
+    Ok(pdf)
 }
 
 pub fn read_document(path: &Path) -> Result<Document> {
@@ -103,11 +181,11 @@ pub fn read_bytes(name: String, bytes: &[u8]) -> Result<Document> {
         return Err(Error::msg("This file is too large to read."));
     }
     let extension = Path::new(&name).extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
-    let (mut scanned, mut cut) = (false, false);
+    let (mut scanned, mut cut, mut unread_pages) = (false, false, 0);
     let text = match extension.as_str() {
         "pdf" => {
             let pdf = pdf_text(bytes)?;
-            (scanned, cut) = (pdf.scanned, pdf.cut);
+            (scanned, cut, unread_pages) = (pdf.scanned, pdf.cut, pdf.unread);
             pdf.text
         }
         "docx" => docx_text(bytes)?,
@@ -120,7 +198,7 @@ pub fn read_bytes(name: String, bytes: &[u8]) -> Result<Document> {
     };
     let truncated = cut || text.chars().count() > MAX_TEXT_CHARS;
     let text = if truncated { text.chars().take(MAX_TEXT_CHARS).collect() } else { text };
-    Ok(Document { name, text, truncated, scanned })
+    Ok(Document { name, text, truncated, scanned, unread_pages })
 }
 
 #[cfg(test)]
@@ -163,6 +241,47 @@ mod tests {
     #[test]
     fn survives_a_broken_pdf() {
         assert!(pdf_text(b"%PDF-1.4 nonsense").is_err());
+    }
+
+    #[test]
+    fn reads_only_the_picture_pages_of_a_mixed_pdf_from_their_pictures() {
+        let typed = vec!["x".repeat(200), String::new(), "Page 3".into(), "A short title".into()];
+        let mut asked = vec![];
+        let pdf = merge_pages(
+            typed,
+            |number| {
+                asked.push(number);
+                Some(match number {
+                    2 => "Signed".into(),
+                    3 => "The figures of the annex. ".repeat(4),
+                    _ => "A short title".into(),
+                })
+            },
+            10_000,
+        );
+        assert_eq!(asked, [2, 3, 4]);
+        assert!(pdf.scanned && !pdf.cut && pdf.unread == 0);
+        assert!(pdf.text.contains("Signed\nThe figures") && pdf.text.ends_with("A short title\n"), "{}", pdf.text);
+        assert!(!pdf.text.contains("Page 3"));
+    }
+
+    #[test]
+    fn counts_the_picture_pages_it_could_not_read() {
+        let pdf = merge_pages(vec!["Typed".into(), String::new()], |_| None, 10_000);
+        assert_eq!((pdf.unread, pdf.scanned), (1, false));
+        let many = merge_pages(vec![String::new(); MAX_SCANNED_PAGES + 2], |_| Some("words".into()), 10_000);
+        assert_eq!((many.unread, many.cut), (2, false));
+        assert!(merge_pages(vec!["x".repeat(200); 3], |_| None, 100).cut);
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn reads_a_typed_page_and_a_scanned_one_together() {
+        let document = read_bytes("mixed.pdf".into(), include_bytes!("../fixtures/mixed.pdf")).unwrap();
+        for expected in ["application cover letter", "14 tanks", "148,000"] {
+            assert!(document.text.contains(expected), "{expected} in {}", document.text);
+        }
+        assert!(document.scanned && !document.truncated && document.unread_pages == 0);
     }
 
     #[test]

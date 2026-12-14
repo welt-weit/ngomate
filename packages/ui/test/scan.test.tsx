@@ -15,15 +15,18 @@ describe('a document read from a scan', () => {
 			text: 'We built 14 tanks.',
 			truncated: false,
 			scanned: true,
+			unreadPages: 2,
 		})
 		render(<NgomateApp host={host} />)
 		await userEvent.click(await screen.findByRole('button', { name: 'Attach document' }))
 		expect(await screen.findByText(/Read from a scan: check names and figures/)).toBeTruthy()
+		expect(screen.getByText('2 pages could not be read.')).toBeTruthy()
 		await userEvent.type(screen.getByRole('textbox', { name: 'Message' }), 'How many tanks?')
 		await userEvent.click(screen.getByRole('button', { name: 'Send' }))
 		await screen.findByText('There are 14 tanks.')
 		expect(
 			await screen.findByText(/check names and figures against the original: letter.pdf/),
 		).toBeTruthy()
+		expect(screen.getByText(/Some pages of letter.pdf could not be read/)).toBeTruthy()
 	})
 })

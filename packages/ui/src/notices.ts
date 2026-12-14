@@ -57,6 +57,11 @@ export function noticeLines(notice: AnswerNotice): NoticeLine[] {
 			`Read from a scan, so check names and figures against the original: ${notice.fromScan.join(', ')}.`,
 		)
 	}
+	if (notice.pagesLeftOut?.length) {
+		say(
+			`Some pages of ${notice.pagesLeftOut.join(', ')} could not be read, so what is on them is missing from this answer.`,
+		)
+	}
 	if (notice.earlierLeftOut) {
 		say('This conversation is too long for the model to hold, so it did not see the earliest part.')
 	}

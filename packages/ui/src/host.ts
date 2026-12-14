@@ -278,6 +278,8 @@ export type AnswerNotice = {
 	keptHere?: { model?: string }
 	/** Documents this answer drew on that were read from a scan. */
 	fromScan?: string[]
+	/** Documents with pages that could not be read, so this answer lacks what is on them. */
+	pagesLeftOut?: string[]
 	/** How many details that say who someone is went out as stand-ins. */
 	tookOut?: number
 	unsourcedDates: string[]
@@ -330,6 +332,8 @@ export type PickedDocument = {
 	truncated: boolean
 	/** Read by text recognition from pictures of pages, where mistakes look like facts. */
 	scanned?: boolean
+	/** PDF pages that are pictures or blank to the reader, and are missing from the text. */
+	unreadPages?: number
 	/** How sensitive it is, for the policy. Without one, the label for documents, else internal. */
 	dataClass?: DataClass
 }

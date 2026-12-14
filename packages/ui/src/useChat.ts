@@ -868,6 +868,7 @@ export async function answerRequest(
 				partlyRead: blocks.filter((block) => block.cut).map((block) => block.name),
 				neverRead: blocks.filter((block) => block.truncated).map((block) => block.name),
 				fromScan: allDocuments?.filter((each) => each.scanned).map((each) => each.name),
+				pagesLeftOut: allDocuments?.filter((each) => each.unreadPages).map((each) => each.name),
 				cutOff: run.cutOff,
 				toolsDidNotFit: run.toolsDidNotFit,
 				knowledgeEntries: run.knowledgeEntries,
