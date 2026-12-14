@@ -49,6 +49,8 @@ import {
 	keepFormSettings,
 	taskFromDraft,
 } from './drafts.js'
+import { type ExportFormat, chatDocument, saveExport } from './export.js'
+import { useNoStrayFileDrop } from './fileDrop.js'
 import { makeId, promptLabel } from './format.js'
 import { DEFAULT_SETTINGS, type MenuCommand, type NgomateHost, type Settings } from './host.js'
 import { ICONS, Icon } from './icons.js'
@@ -192,6 +194,8 @@ export function NgomateApp({ theme, primitives, ...props }: NgomateAppProps) {
 
 function AppContent({ host, embedded = false }: Pick<NgomateAppProps, 'host' | 'embedded'>) {
 	const { Button, Dialog } = usePrimitives()
+	useNoStrayFileDrop(Boolean(host.readDroppedDocument))
+	const [exportProblem, setExportProblem] = useState<string | null>(null)
 	const [settings, setSettings] = useState<Settings | null>(null)
 	const [layout, setLayout] = useState<Layout>(() => singleLayout(makeId('chat')))
 	const [conversations, setConversations] = useState<
@@ -804,6 +808,17 @@ function AppContent({ host, embedded = false }: Pick<NgomateAppProps, 'host' | '
 	)
 
 	const pinned = (settings.pinned ?? []).filter((id) => saved(id))
+	const exportChat = async (id: string, format: ExportFormat) => {
+		try {
+			const conversation = await host.readConversation(id)
+			if (!conversation) throw new Error('This chat could not be read.')
+			const content = chatDocument(conversation, host.appName)
+			await saveExport(host, content, conversation.title, format)
+		} catch (err) {
+			setExportProblem(err instanceof Error ? err.message : String(err))
+		}
+	}
+
 	const togglePin = (id: string) =>
 		patchSettings((current) => {
 			const now = current.pinned ?? []
@@ -1482,6 +1497,7 @@ function AppContent({ host, embedded = false }: Pick<NgomateAppProps, 'host' | '
 										start={start?.id === id ? start.begin : null}
 										attachRequest={id === shown ? requests.attach : 0}
 										onStarted={clearStart}
+										onChooseModel={() => openPage('model')}
 										making={making}
 									/>
 								)}
@@ -1635,6 +1651,17 @@ function AppContent({ host, embedded = false }: Pick<NgomateAppProps, 'host' | '
 						}}
 					/>
 				)}
+				{exportProblem && (
+					<Dialog
+						title="Not saved"
+						onClose={() => setExportProblem(null)}
+						actions={<Button onClick={() => setExportProblem(null)}>Close</Button>}
+					>
+						<p className="ngm-error" role="alert">
+							{exportProblem}
+						</p>
+					</Dialog>
+				)}
 				{deleteTask &&
 					(() => {
 						const task = own.tasks.find((each) => each.id === deleteTask)
@@ -1778,6 +1805,8 @@ function AppContent({ host, embedded = false }: Pick<NgomateAppProps, 'host' | '
 				onOpen={show}
 				onTogglePin={togglePin}
 				onDelete={removeConversation}
+				onExport={exportChat}
+				exportWord={Boolean(host.saveFile)}
 				onFind={requestFind}
 				findIn={findIn}
 				onOpenNotes={() => openPage('memory')}

@@ -494,6 +494,44 @@ async fn pick_document<R: TauriRuntime>(app: AppHandle<R>) -> Result<Option<docu
         .map_err(|err| Error::msg(err.to_string()))?
 }
 
+fn file_name_header(request: &tauri::ipc::Request<'_>) -> Result<String> {
+    request
+        .headers()
+        .get("x-file-name")
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| percent_encoding::percent_decode_str(value).decode_utf8().ok())
+        .map(|value| value.into_owned())
+        .ok_or_else(|| Error::msg("This file has no name."))
+}
+
+/// Saves what the page made, such as a Word file, where the person chooses. The name is only a
+/// suggestion for the dialog; nothing is written without their choice.
+#[tauri::command]
+async fn save_file<R: TauriRuntime>(app: AppHandle<R>, request: tauri::ipc::Request<'_>) -> Result<bool> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err(Error::msg("This file could not be saved."));
+    };
+    let name = file_name_header(&request)?;
+    let picked = app.dialog().file().set_file_name(&name).blocking_save_file();
+    let Some(path) = picked.and_then(|file| file.into_path().ok()) else { return Ok(false) };
+    tokio::fs::write(path, bytes).await?;
+    Ok(true)
+}
+
+/// A file the person dropped on the window. The page passes its contents, never a path, so it still
+/// reads only what the person gave it. The name is percent-encoded because a header holds ASCII only.
+#[tauri::command]
+async fn read_dropped_document(request: tauri::ipc::Request<'_>) -> Result<documents::Document> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err(Error::msg("This file could not be read."));
+    };
+    let name = file_name_header(&request)?;
+    let bytes = bytes.clone();
+    tauri::async_runtime::spawn_blocking(move || documents::read_bytes(name, &bytes))
+        .await
+        .map_err(|err| Error::msg(err.to_string()))?
+}
+
 #[tauri::command]
 async fn save_document<R: TauriRuntime>(app: AppHandle<R>, suggested_name: String, text: String) -> Result<bool> {
     let picked = app.dialog().file().set_file_name(&suggested_name).blocking_save_file();
@@ -815,7 +853,9 @@ pub fn init<R: TauriRuntime>() -> TauriPlugin<R> {
             secret_set,
             secret_delete,
             pick_document,
+            read_dropped_document,
             save_document,
+            save_file,
             model_info,
             model_download,
             model_cancel_download,

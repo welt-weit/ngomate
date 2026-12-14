@@ -134,6 +134,13 @@ export function connectedServices(addons: { name: string; enabled: boolean }[]):
 		: ''
 }
 
+/** What has been changed from position `at` on. */
+export function changesFrom(conversation: Conversation, at: number): string[] {
+	return Object.entries(conversation.changes ?? {})
+		.filter(([index]) => Number(index) >= at)
+		.flatMap(([, tools]) => tools)
+}
+
 export function makeTitle(text: string): string {
 	const line = text.split('\n')[0]?.trim() ?? ''
 	return line.length > 60 ? `${line.slice(0, 57)}…` : line || 'New conversation'
@@ -941,8 +948,17 @@ export async function answerRequest(
 		} else if (STOPPED[run.status]) {
 			error = STOPPED[run.status] ?? null
 		}
+		// Kept with the question, after what an earlier try at it had already changed.
+		const changed = run.calls
+			.filter((call) => call.kind === 'write' && call.outcome === 'ok')
+			.map((call) => call.tool)
+		const position = current.messages.length
+		const changes = changed.length
+			? { ...current.changes, [position]: [...(current.changes?.[position] ?? []), ...changed] }
+			: current.changes
 		await keep({
 			...current,
+			...(changes ? { changes } : {}),
 			title,
 			updatedAt: new Date().toISOString(),
 			messages,
@@ -1145,11 +1161,10 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 	 * ready-made task it was asked through. One this app no longer has, or one asked before tasks were
 	 * kept, goes as a plain message.
 	 */
-	const retry = useCallback(
-		(making?: MakingContext) => {
-			const at = conversation.messages.findLastIndex((message) => message.role === 'user')
-			const question = conversation.messages[at]
-			if (at < 0 || !question?.content) return
+	/** Sends the question at `at` again, as `text`, in place of it and everything after it. */
+	const resend = useCallback(
+		(at: number, text: string, making?: MakingContext) => {
+			if (conversation.messages[at]?.role !== 'user' || !text.trim()) return
 			const before = <T>(record: Record<number, T> = {}) =>
 				Object.fromEntries(Object.entries(record).filter(([index]) => Number(index) < at))
 			const taskId = conversation.tasks?.[at]
@@ -1158,9 +1173,15 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 						(known) => known.id === taskId,
 					)
 				: undefined
+			// What the removed messages changed stays changed, so it is remembered with the new one.
+			const changed = changesFrom(conversation, at)
+			const changes = {
+				...before(conversation.changes),
+				...(changed.length ? { [at]: changed } : {}),
+			}
 			// A chat making something is retried making it: never with the connectors and notes of a chat.
 			return send(
-				question.content,
+				text,
 				{ task, making },
 				{
 					...conversation,
@@ -1168,10 +1189,20 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 					notices: before(conversation.notices),
 					times: before(conversation.times),
 					tasks: before(conversation.tasks),
+					changes,
 				},
 			)
 		},
 		[conversation, host, send],
+	)
+
+	const retry = useCallback(
+		(making?: MakingContext) => {
+			const at = conversation.messages.findLastIndex((message) => message.role === 'user')
+			const question = conversation.messages[at]?.content
+			if (question) return resend(at, question, making)
+		},
+		[conversation, resend],
 	)
 
 	/** The conversation as it is now, past any render. */
@@ -1227,6 +1258,7 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 		pendingWrite,
 		pendingLeave,
 		send,
+		resend,
 		retry,
 		stop,
 		removeDocument,

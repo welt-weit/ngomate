@@ -16,6 +16,10 @@
 	--ngm-space-5: 24px;
 	--ngm-space-6: 32px;
 	--ngm-row: 28px;
+	/* Chips and the small controls that sit beside them. */
+	--ngm-chip-height: 22px;
+	/* The top row: tab bars, and the head of each side panel. */
+	--ngm-bar: 44px;
 	--ngm-text-xs: 12px;
 	--ngm-text-s: 13px;
 	--ngm-text-m: 14px;
@@ -212,8 +216,8 @@ select.ngm-input {
 	flex: 0 0 248px;
 	flex-direction: column;
 	gap: var(--ngm-space-2);
-	/* The head row on the tab bar's centre line: (32px bar - 28px row) / 2. */
-	padding: 2px var(--ngm-space-3) var(--ngm-space-3);
+	/* The head row on the tab bar's centre line. */
+	padding: calc((var(--ngm-bar) - var(--ngm-row)) / 2) var(--ngm-space-3) var(--ngm-space-3);
 	overflow: hidden;
 	font-size: var(--ngm-text-m);
 	background: var(--ngm-panel);
@@ -224,7 +228,7 @@ select.ngm-input {
 	flex-basis: 48px;
 	align-items: center;
 	gap: var(--ngm-space-1);
-	padding: 2px var(--ngm-space-2) var(--ngm-space-3);
+	padding: calc((var(--ngm-bar) - var(--ngm-row)) / 2) var(--ngm-space-2) var(--ngm-space-3);
 }
 
 /* The strip is too narrow for the update notice, so it opens beside it, at the bottom. */
@@ -531,7 +535,7 @@ select.ngm-input {
 
 .ngm-tabs {
 	display: flex;
-	flex: 0 0 32px;
+	flex: 0 0 var(--ngm-bar);
 	align-items: stretch;
 	min-width: 0;
 	background: var(--ngm-panel);
@@ -607,7 +611,7 @@ select.ngm-input {
 	border-radius: 1px;
 }
 
-/* The tab bar's controls are quiet Buttons, sized for a 32px bar. */
+/* The tab bar's controls are quiet Buttons, sized for the tab bar. */
 .ngm-button.ngm-tab-title {
 	flex: 1;
 	min-width: 0;
@@ -679,6 +683,25 @@ select.ngm-input {
 	flex: 1;
 	flex-direction: column;
 	min-height: 0;
+}
+
+.ngm-chat-dropping {
+	position: relative;
+}
+
+/* Lies over the chat without taking the drag, so the chat below still gets the drop. */
+.ngm-drop-hint {
+	position: absolute;
+	inset: 8px;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-weight: 600;
+	pointer-events: none;
+	background: color-mix(in srgb, var(--ngm-bg) 85%, transparent);
+	border: 2px dashed var(--ngm-accent);
+	border-radius: var(--ngm-radius);
 }
 
 .ngm-messages {
@@ -908,11 +931,38 @@ select.ngm-input {
 }
 
 .ngm-chip {
-	padding: 1px var(--ngm-space-2);
+	display: inline-flex;
+	align-items: center;
+	height: var(--ngm-chip-height);
+	padding: 0 var(--ngm-space-2);
 	font-size: var(--ngm-text-xs);
 	background: var(--ngm-panel);
 	border: 1px solid var(--ngm-line);
 	border-radius: 999px;
+}
+
+.ngm-user-turn.ngm-editing {
+	align-self: stretch;
+	align-items: stretch;
+}
+
+.ngm-editing textarea.ngm-input {
+	resize: vertical;
+}
+
+.ngm-no-model {
+	font-size: var(--ngm-text-s);
+}
+
+.ngm-attached {
+	display: inline-flex;
+	gap: var(--ngm-space-0);
+	align-items: center;
+}
+
+.ngm-button.ngm-chip-remove {
+	display: inline-flex;
+	padding: var(--ngm-space-0);
 }
 
 .ngm-row {
@@ -1158,6 +1208,19 @@ select.ngm-input {
 	margin-top: var(--ngm-space-0);
 }
 
+/* In the composer it is one more line of small controls, not a setting on a page. */
+.ngm-composer .ngm-tool-switch {
+	gap: var(--ngm-space-1);
+	align-items: center;
+	margin-top: 0;
+	font-size: var(--ngm-text-xs);
+	color: var(--ngm-muted);
+}
+
+.ngm-composer .ngm-tool-switch input {
+	margin: 0;
+}
+
 .ngm-tool-about {
 	display: block;
 }
@@ -1186,7 +1249,7 @@ select.ngm-input {
 	flex-direction: column;
 	gap: var(--ngm-space-2);
 	/* The head row on the tab bar's centre line, as on the left. */
-	padding: 2px var(--ngm-space-3) var(--ngm-space-3);
+	padding: calc((var(--ngm-bar) - var(--ngm-row)) / 2) var(--ngm-space-3) var(--ngm-space-3);
 	overflow: hidden;
 	font-size: var(--ngm-text-m);
 	background: var(--ngm-panel);
@@ -1197,7 +1260,7 @@ select.ngm-input {
 	flex-basis: 48px;
 	align-items: center;
 	gap: var(--ngm-space-1);
-	padding: 2px var(--ngm-space-2) var(--ngm-space-3);
+	padding: calc((var(--ngm-bar) - var(--ngm-row)) / 2) var(--ngm-space-2) var(--ngm-space-3);
 }
 
 .ngm-work-head {
@@ -1500,8 +1563,29 @@ select.ngm-input {
 }
 
 /* "Counts as" beside an attached document stays on one line. */
+/* A small choice on an attached file's line, not a form field. */
 .ngm-counts-as {
 	white-space: nowrap;
+	color: var(--ngm-muted);
+	font-size: var(--ngm-text-s);
+}
+
+.ngm-counts-as select.ngm-input {
+	/* As wide as what is chosen, where the web view can; as wide as the longest choice elsewhere. */
+	field-sizing: content;
+	width: auto;
+	height: var(--ngm-chip-height);
+	padding: 0 var(--ngm-space-5) 0 var(--ngm-space-2);
+	font-size: var(--ngm-text-xs);
+	line-height: 1;
+	color: var(--ngm-text);
+	border-radius: 999px;
+	background-position: calc(100% - 13px) 50%, calc(100% - 9px) 50%;
+	background-size: 4px 4px;
+}
+
+.ngm-files {
+	column-gap: var(--ngm-space-4);
 }
 
 /* What the AI-use policy does with this conversation, shown before it is sent. */

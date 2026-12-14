@@ -435,7 +435,13 @@ export function createFakeHost(options: FakeHostOptions = {}): NgomateHost {
 			text: 'Made-up notes.',
 			truncated: false,
 		}),
+		readDroppedDocument: async (file) => ({
+			name: file.name,
+			text: await file.text(),
+			truncated: false,
+		}),
 		saveDocument: async () => true,
+		saveFile: async () => true,
 		// A made-up written policy: the preview reaches no network.
 		fetchText: async (url) => `# A made-up policy\n\nFetched from ${new URL(url).pathname}.\n`,
 		policyRecord: {

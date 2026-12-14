@@ -8,6 +8,7 @@ import {
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { RowActions } from './ActionMenu.js'
 import { startConversationDrag } from './TabBar.js'
+import type { ExportFormat } from './export.js'
 import { ICONS, Icon } from './icons.js'
 import { usePrimitives } from './primitives.js'
 import type { ListedJob } from './useJobs.js'
@@ -196,6 +197,8 @@ export function WorkPanel({
 	onOpen,
 	onTogglePin,
 	onDelete,
+	onExport,
+	exportWord,
 	onFind,
 	findIn,
 	onOpenNotes,
@@ -216,6 +219,9 @@ export function WorkPanel({
 	onOpen: (id: string, beside?: boolean) => void
 	onTogglePin: (id: string) => void
 	onDelete: (id: string) => void
+	onExport: (id: string, format: ExportFormat) => void
+	/** Whether the host can save a Word file, beside Markdown. */
+	exportWord: boolean
 	/** Opens the panel if folded and puts the typing in its field, as ⌘K does. */
 	onFind: () => void
 	/** Searches what the conversations and notes say, beyond their titles. */
@@ -307,6 +313,10 @@ export function WorkPanel({
 							disabled: !canSplit,
 							onSelect: () => onOpen(conversation.id, true),
 						},
+						...(exportWord
+							? [{ label: 'Save as Word', onSelect: () => onExport(conversation.id, 'word') }]
+							: []),
+						{ label: 'Save as Markdown', onSelect: () => onExport(conversation.id, 'markdown') },
 						{ label: 'Delete', onSelect: () => onDelete(conversation.id) },
 					]}
 				/>

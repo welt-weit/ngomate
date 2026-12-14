@@ -22,6 +22,8 @@ import remarkGfm from 'remark-gfm'
 import { type ActionItem, ActionMenu } from './ActionMenu.js'
 import { DraftCard } from './DraftCard.js'
 import { type Draft, type MakingContext, emptyDraft } from './drafts.js'
+import { type ExportFormat, answerDocument, saveExport } from './export.js'
+import { MAX_DROPPED_BYTES, useFileDrop } from './fileDrop.js'
 import { formatBytes, promptLabel } from './format.js'
 import type {
 	AnswerNotice,
@@ -31,6 +33,7 @@ import type {
 	PolicyNotice,
 } from './host.js'
 import { ICONS, Icon } from './icons.js'
+import { noticeLines } from './notices.js'
 import {
 	composerStatus,
 	documentClass,
@@ -50,6 +53,7 @@ import {
 	type ChatDeps,
 	type LeaveAnswer,
 	type PendingWrite,
+	changesFrom,
 	heldBefore,
 	useChat,
 } from './useChat.js'
@@ -201,105 +205,29 @@ function WriteConfirmation({ request }: { request: PendingWrite }) {
 	)
 }
 
-/** Whether the checks found anything to say about an answer: an empty notice is not drawn at all. */
-export function noticeSaysSomething(notice: AnswerNotice): boolean {
-	return Boolean(
-		notice.stopped ||
-			notice.policy ||
-			notice.keptHere ||
-			notice.tookOut ||
-			notice.knowledgeEntries?.length ||
-			notice.knowledgeUnavailable ||
-			notice.cutOff ||
-			notice.toolsDidNotFit?.length ||
-			notice.neverRead?.length ||
-			notice.partlyRead?.length ||
-			notice.earlierLeftOut ||
-			notice.figureProblems?.length ||
-			notice.checkFigures ||
-			notice.unsourcedDates.length ||
-			notice.unsourcedLinks.length,
-	)
-}
-
 function Notice({ notice }: { notice: AnswerNotice }) {
-	if (!noticeSaysSomething(notice)) return null
+	const lines = noticeLines(notice)
+	if (!lines.length) return null
 	return (
 		<div className="ngm-notice">
-			{notice.policy && <p className="ngm-policy-line">{policyNoticeText(notice.policy)}</p>}
-			{notice.keptHere && <p className="ngm-policy-line">{keptHereText(notice.keptHere)}</p>}
-			{(notice.tookOut ?? 0) > 0 && (
-				<p className="ngm-policy-line">
-					{notice.tookOut === 1
-						? 'One detail that says who someone is went out as a stand-in, and is shown here again.'
-						: `${notice.tookOut} details that say who someone is went out as stand-ins, and are shown here again.`}
-				</p>
-			)}
-			{notice.stopped && <p>{notice.stopped}</p>}
-			{(notice.knowledgeEntries?.length ?? 0) > 0 && (
-				<p>Looked up in the knowledge base: {notice.knowledgeEntries?.join(', ')}.</p>
-			)}
-			{notice.knowledgeUnavailable && (
-				<p>The knowledge base did not answer, so this was written without it.</p>
-			)}
-			{notice.cutOff && (
-				<p>This answer reached the length limit and was cut off. Ask it to continue.</p>
-			)}
-			{(notice.toolsDidNotFit?.length ?? 0) > 0 && (
-				<p>
-					There was no room to offer these tools with this message:{' '}
-					{notice.toolsDidNotFit?.join(', ')}. Turning off others under Connectors makes room.
-				</p>
-			)}
-			{(notice.neverRead?.length ?? 0) > 0 && (
-				<p>
-					{notice.neverRead?.join(', ')} is too long to read to the end, so its last part was not
-					searched at all.
-				</p>
-			)}
-			{(notice.partlyRead?.length ?? 0) > 0 && (
-				<p>
-					Read only part of {notice.partlyRead?.join(', ')}, the part closest to your request. If
-					something seems missing, ask about it directly.
-				</p>
-			)}
-			{notice.earlierLeftOut && (
-				<p>
-					This conversation is too long for the model to hold, so it did not see the earliest part.
-				</p>
-			)}
-			{(notice.figureProblems?.length ?? 0) > 0 && (
-				<div>
-					<p>Check these figures against your material:</p>
-					<ul className="ngm-figures">
-						{notice.figureProblems?.map((item) => (
-							<li key={item.figure}>
-								<strong>{item.figure}</strong>
-								{item.problem === 'different'
-									? `: your material says ${item.material?.join(', ')}`
-									: ': not found in your material'}
-							</li>
-						))}
-					</ul>
-				</div>
-			)}
-			{notice.checkFigures && (
-				<p>
-					{(notice.figureProblems?.length ?? 0) > 0 ? 'Also check' : 'Check'} every name and figure
-					against your material. The model can mix them up.
-				</p>
-			)}
-			{notice.unsourcedDates.length > 0 && (
-				<p>
-					Not found in your material or in any tool's result, so check them:{' '}
-					{notice.unsourcedDates.join(', ')}
-				</p>
-			)}
-			{notice.unsourcedLinks.length > 0 && (
-				<p>
-					These links did not come from your material or any tool, and may not exist:{' '}
-					{notice.unsourcedLinks.join(', ')}
-				</p>
+			{lines.map((line) =>
+				line.items ? (
+					<div key={line.text}>
+						<p>{line.text}</p>
+						<ul className="ngm-figures">
+							{line.items.map((item) => (
+								<li key={item.name}>
+									<strong>{item.name}</strong>
+									{item.text}
+								</li>
+							))}
+						</ul>
+					</div>
+				) : (
+					<p key={line.text} className={line.policy ? 'ngm-policy-line' : undefined}>
+						{line.text}
+					</p>
+				),
 			)}
 		</div>
 	)
@@ -381,6 +309,7 @@ function MessageMeta({
 	time,
 	timeTitle,
 	onRetry,
+	onEdit,
 	items,
 	note,
 }: {
@@ -388,6 +317,7 @@ function MessageMeta({
 	/** Shown when pointing at the time. */
 	timeTitle?: string
 	onRetry?: () => void
+	onEdit?: () => void
 	items: ActionItem[]
 	note?: string | null
 }) {
@@ -401,11 +331,88 @@ function MessageMeta({
 			)}
 			{note && <span>{note}</span>}
 			{onRetry && (
-				<Button variant="quiet" onClick={onRetry}>
-					Retry
+				<Button
+					variant="quiet"
+					className="ngm-chip-remove"
+					aria-label="Retry"
+					title="Retry"
+					onClick={onRetry}
+				>
+					<Icon path={ICONS.retry} size={14} />
+				</Button>
+			)}
+			{onEdit && (
+				<Button
+					variant="quiet"
+					className="ngm-chip-remove"
+					aria-label="Edit message"
+					title="Edit message"
+					onClick={onEdit}
+				>
+					<Icon path={ICONS.edit} size={14} />
 				</Button>
 			)}
 			<ActionMenu label="More actions" items={items} className="" />
+		</div>
+	)
+}
+
+/** A sent message opened to be changed. It says what sending it again will cost before it does. */
+function EditMessage({
+	text,
+	changed,
+	onSend,
+	onCancel,
+}: {
+	text: string
+	/** Changes already made after this message, which stay made. */
+	changed: string[]
+	onSend: (text: string) => void
+	onCancel: () => void
+}) {
+	const { Button, TextArea } = usePrimitives()
+	const [value, setValue] = useState(text)
+	const send = () => value.trim() && onSend(value.trim())
+	return (
+		<div className="ngm-user-turn ngm-editing">
+			<TextArea
+				aria-label="Edit your message"
+				value={value}
+				rows={3}
+				autoFocus
+				onChange={(event) => setValue(event.target.value)}
+				onKeyDown={(event) => {
+					if (event.key === 'Escape') onCancel()
+					if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+						event.preventDefault()
+						send()
+					}
+				}}
+			/>
+			<div className="ngm-row ngm-message-meta">
+				<span className="ngm-muted">
+					Replaces this message and everything after it.
+					{changed.length > 0 && ` Already done, and not undone: ${changed.join(', ')}.`}
+				</span>
+				<Button
+					variant="quiet"
+					className="ngm-chip-remove"
+					aria-label="Cancel"
+					title="Cancel"
+					onClick={onCancel}
+				>
+					<Icon path={ICONS.close} size={14} />
+				</Button>
+				<Button
+					variant="quiet"
+					className="ngm-chip-remove"
+					aria-label="Send again"
+					title="Send again"
+					onClick={send}
+				>
+					<Icon path={ICONS.send} size={14} />
+				</Button>
+			</div>
 		</div>
 	)
 }
@@ -417,6 +424,8 @@ const MessageView = memo(function MessageView({
 	time,
 	unanswered,
 	onRetry,
+	onEdit,
+	changed,
 	host,
 	onProblem,
 }: {
@@ -427,15 +436,33 @@ const MessageView = memo(function MessageView({
 	unanswered?: boolean
 	/** Only on the latest question and answer, while nothing is running. */
 	onRetry?: () => void
+	/** On a sent message, while nothing is running: sends it again, changed. */
+	onEdit?: (text: string) => void
+	/** What has been changed from this message on. */
+	changed?: string[]
 	host: NgomateHost
 	onProblem: (err: unknown) => void
 }) {
 	const [copied, setCopied] = useState(false)
+	const [editing, setEditing] = useState(false)
 	const copy = (text: string): ActionItem => ({
 		label: copied ? 'Copied' : 'Copy',
 		onSelect: () => navigator.clipboard.writeText(text).then(() => setCopied(true), onProblem),
 	})
 	if (message.role === 'user') {
+		if (editing && onEdit) {
+			return (
+				<EditMessage
+					text={message.content}
+					changed={changed ?? []}
+					onCancel={() => setEditing(false)}
+					onSend={(text) => {
+						setEditing(false)
+						onEdit(text)
+					}}
+				/>
+			)
+		}
 		return (
 			<div className="ngm-user-turn">
 				<div className="ngm-message ngm-user">{message.content}</div>
@@ -443,6 +470,7 @@ const MessageView = memo(function MessageView({
 					time={time}
 					note={unanswered ? 'No answer' : null}
 					onRetry={onRetry}
+					onEdit={onEdit ? () => setEditing(true) : undefined}
 					items={[copy(message.content)]}
 				/>
 			</div>
@@ -456,6 +484,11 @@ const MessageView = memo(function MessageView({
 	}
 	const text = message.content
 	if (!text) return null
+	const save = (label: string, format: ExportFormat) => ({
+		label,
+		onSelect: () =>
+			void saveExport(host, answerDocument(text, notice), 'draft', format).catch(onProblem),
+	})
 	return (
 		<div className="ngm-message ngm-assistant">
 			{/* Model text is never rendered as HTML, and its links do not navigate this window. */}
@@ -480,10 +513,8 @@ const MessageView = memo(function MessageView({
 				timeTitle={notice?.timing ? describeTiming(notice.timing) : undefined}
 				items={[
 					copy(text),
-					{
-						label: 'Save as file',
-						onSelect: () => void host.saveDocument('draft.md', text).catch(onProblem),
-					},
+					...(host.saveFile ? [save('Save as Word', 'word')] : []),
+					save('Save as Markdown', 'markdown'),
 					...(onRetry ? [{ label: 'Retry', onSelect: onRetry }] : []),
 				]}
 			/>
@@ -541,6 +572,7 @@ export function Chat({
 	onStarted,
 	attachRequest = 0,
 	making,
+	onChooseModel,
 }: {
 	deps: ChatDeps
 	conversationId: string
@@ -549,6 +581,8 @@ export function Chat({
 	/** Counts up each time the menu asks this conversation to attach a document. */
 	attachRequest?: number
 	making?: ChatMaking
+	/** Opens the Model page, offered while no model is chosen. */
+	onChooseModel?: () => void
 }) {
 	const { Button, Checkbox, TextArea, Chip, Dialog, Select } = usePrimitives()
 	const chat = useChat(deps, conversationId)
@@ -713,7 +747,8 @@ export function Chat({
 	const submit = async (event?: FormEvent) => {
 		event?.preventDefault()
 		// Not while a draft is being saved: the answer would put the unsaved draft back over it.
-		if (chat.busy || savingDraft || (!text.trim() && !documents.length && !prompt)) return
+		if (chat.busy || savingDraft || reading || (!text.trim() && !documents.length && !prompt))
+			return
 		const options = {
 			task,
 			documents,
@@ -734,17 +769,47 @@ export function Chat({
 		}
 	}
 
+	const addDocument = (picked: PickedDocument) => {
+		// Labelled as it is attached, so changing the label for documents later relabels none.
+		const dataClass = policy ? labelled(deps.settings.labels?.documents) : undefined
+		setDocuments((known) => [...known, dataClass ? { ...picked, dataClass } : picked])
+	}
+
 	const attach = async () => {
 		setFileProblem(null)
 		try {
 			const picked = await deps.host.pickDocument()
-			// Labelled as it is attached, so changing the label for documents later relabels none.
-			const dataClass = policy ? labelled(deps.settings.labels?.documents) : undefined
-			if (picked) setDocuments((known) => [...known, dataClass ? { ...picked, dataClass } : picked])
+			if (picked) addDocument(picked)
 		} catch (err) {
 			onProblem(err)
 		}
 	}
+
+	// Dropped files still being read: sending now would leave them out.
+	const [reading, setReading] = useState<string | null>(null)
+	const takeDropped = async (files: File[], folders: string[]) => {
+		const read = deps.host.readDroppedDocument
+		if (!read) return
+		setFileProblem(null)
+		const problems = folders.map((name) => `${name}: a folder cannot be attached, only files.`)
+		for (const file of files) {
+			setReading(file.name)
+			try {
+				if (file.size > MAX_DROPPED_BYTES) throw new Error('This file is too large to read.')
+				addDocument(await read(file))
+			} catch (err) {
+				// One file that cannot be read is named, and the others are still attached.
+				problems.push(`${file.name}: ${err instanceof Error ? err.message : String(err)}`)
+			}
+		}
+		setReading(null)
+		if (problems.length) setFileProblem(problems.join(' '))
+	}
+	const drop = useFileDrop(
+		deps.host.readDroppedDocument && !chat.busy && !reading
+			? (files, folders) => void takeDropped(files, folders)
+			: undefined,
+	)
 
 	// Only a request made while this conversation is in front; one from before it opened is not its own.
 	const seenAttach = useRef(attachRequest)
@@ -754,16 +819,38 @@ export function Chat({
 		seenAttach.current = attachRequest
 	}, [attachRequest])
 
+	/** The × beside something attached. */
+	const remove = (label: string, onClick: () => void, disabled?: boolean) => (
+		<Button
+			variant="quiet"
+			className="ngm-chip-remove"
+			aria-label={label}
+			title={label}
+			disabled={disabled}
+			onClick={onClick}
+		>
+			<Icon path={ICONS.close} size={12} />
+		</Button>
+	)
+
 	const { messages, notices, times = {} } = chat.conversation
 	const lastQuestion = messages.findLastIndex((message) => message.role === 'user')
 	const lastAnswer = messages.findLastIndex(
 		(message) => message.role === 'assistant' && !message.toolCalls?.length && message.content,
 	)
+	const makingNow = draft && !draft.saved ? making?.context : undefined
+	// Trying again does not undo what the last try changed, so that is said first.
+	const [confirmRetry, setConfirmRetry] = useState(false)
+	const changedSinceAsked = changesFrom(chat.conversation, lastQuestion)
 	const retry = chat.busy
 		? undefined
-		: () => void chat.retry(draft && !draft.saved ? making?.context : undefined)
+		: () => {
+				if (changedSinceAsked.length) setConfirmRetry(true)
+				else void chat.retry(makingNow)
+			}
 	return (
-		<div className="ngm-chat">
+		<div className={drop.over ? 'ngm-chat ngm-chat-dropping' : 'ngm-chat'} {...drop.handlers}>
+			{drop.over && <div className="ngm-drop-hint">Drop to attach</div>}
 			{draft && making && (
 				<DraftCard
 					draft={draft}
@@ -825,6 +912,12 @@ export function Chat({
 								? retry
 								: undefined
 						}
+						onEdit={
+							message.role === 'user' && !chat.busy && !savingDraft
+								? (text) => void chat.resend(index, text, makingNow)
+								: undefined
+						}
+						changed={message.role === 'user' ? changesFrom(chat.conversation, index) : undefined}
 						host={deps.host}
 						onProblem={onProblem}
 					/>
@@ -872,6 +965,28 @@ export function Chat({
 							</Button>
 						</div>
 					))}
+				{confirmRetry && (
+					<Dialog
+						title="Try again?"
+						onClose={() => setConfirmRetry(false)}
+						actions={
+							<>
+								<Button onClick={() => setConfirmRetry(false)}>Cancel</Button>
+								<Button
+									variant="primary"
+									onClick={() => {
+										setConfirmRetry(false)
+										void chat.retry(makingNow)
+									}}
+								>
+									Try again
+								</Button>
+							</>
+						}
+					>
+						<p>Already done, and not undone: {changedSinceAsked.join(', ')}.</p>
+					</Dialog>
+				)}
 				{chat.pendingWrite && <WriteConfirmation request={chat.pendingWrite} />}
 				{chat.pendingLeave && <LeaveConfirmation request={chat.pendingLeave} />}
 				{chat.error && (
@@ -893,79 +1008,81 @@ export function Chat({
 			</div>
 
 			<form className="ngm-composer" onSubmit={submit}>
-				{task && (
+				{/* One line for everything attached: each a chip with its own ×. */}
+				{(task || prompt || chat.conversation.documents?.length) && (
 					<div className="ngm-chip-line">
-						<Chip>{task.title}</Chip>
-						<Button variant="quiet" onClick={() => setTask(undefined)}>
-							Remove
-						</Button>
-						<span className="ngm-muted">{task.ask}</span>
-					</div>
-				)}
-				{prompt && (
-					<div className="ngm-chip-line">
-						<Chip>{promptLabel(prompt.definition)}</Chip>
-						<Button variant="quiet" onClick={() => setPrompt(undefined)}>
-							Remove
-						</Button>
-					</div>
-				)}
-				{chat.conversation.documents?.map((document, index) => (
-					// biome-ignore lint/suspicious/noArrayIndexKey: two files can share a name
-					<div className="ngm-chip-line" key={index}>
-						<Chip>{document.name}</Chip>
-						<Button
-							variant="quiet"
-							aria-label={`Stop using ${document.name}`}
-							disabled={chat.busy}
-							onClick={() => chat.removeDocument(index)}
-						>
-							Stop using
-						</Button>
-						<span className="ngm-muted">Read again with each message in this conversation.</span>
-					</div>
-				))}
-				{documents.map((document, index) => (
-					// biome-ignore lint/suspicious/noArrayIndexKey: two files can share a name
-					<div className="ngm-chip-line" key={index}>
-						<Chip>{document.name}</Chip>
-						<Button
-							variant="quiet"
-							onClick={() => setDocuments((known) => known.filter((_, at) => at !== index))}
-						>
-							Remove
-						</Button>
-						{policy && (
-							<label className="ngm-inline ngm-counts-as">
-								Counts as
-								<Select
-									value={documentClass(document, deps.settings.labels)}
-									onChange={(event) => {
-										const dataClass = event.target.value as DataClass
-										setDocuments((known) =>
-											known.map((each, at) => (at === index ? { ...each, dataClass } : each)),
-										)
-									}}
-								>
-									{DATA_CLASSES.map((each) => (
-										<option key={each} value={each}>
-											{CLASS_WORDS[each]}
-										</option>
-									))}
-								</Select>
-							</label>
-						)}
-						{document.truncated ? (
-							<span className="ngm-muted">
-								Very long: only the first part of the file can be read.
+						{task && (
+							<span className="ngm-attached">
+								<Chip>{task.title}</Chip>
+								{remove(`Remove ${task.title}`, () => setTask(undefined))}
+								<span className="ngm-muted">{task.ask}</span>
 							</span>
-						) : (
-							document.text.length > chat.documentLimit && (
-								<span className="ngm-muted">Long: it reads the parts closest to each message.</span>
-							)
 						)}
+						{prompt && (
+							<span className="ngm-attached">
+								<Chip>{promptLabel(prompt.definition)}</Chip>
+								{remove(`Remove ${promptLabel(prompt.definition)}`, () => setPrompt(undefined))}
+							</span>
+						)}
+						{chat.conversation.documents?.map((document, index) => (
+							<span
+								// biome-ignore lint/suspicious/noArrayIndexKey: two files can share a name
+								key={index}
+								className="ngm-attached"
+								title="Read again with each message in this conversation."
+							>
+								<Chip>{document.name}</Chip>
+								{remove(`Stop using ${document.name}`, () => chat.removeDocument(index), chat.busy)}
+							</span>
+						))}
 					</div>
-				))}
+				)}
+				{reading && <output className="ngm-muted">Reading {reading}…</output>}
+				{documents.length > 0 && (
+					<div className="ngm-chip-line ngm-files">
+						{documents.map((document, index) => (
+							// biome-ignore lint/suspicious/noArrayIndexKey: two files can share a name
+							<span className="ngm-attached" key={index}>
+								<Chip>{document.name}</Chip>
+								{remove(`Remove ${document.name}`, () =>
+									setDocuments((known) => known.filter((_, at) => at !== index)),
+								)}
+								{policy && (
+									<span className="ngm-inline ngm-counts-as" title="Counts as">
+										<Icon path={ICONS.shield} size={14} />
+										<Select
+											aria-label="Counts as"
+											value={documentClass(document, deps.settings.labels)}
+											onChange={(event) => {
+												const dataClass = event.target.value as DataClass
+												setDocuments((known) =>
+													known.map((each, at) => (at === index ? { ...each, dataClass } : each)),
+												)
+											}}
+										>
+											{DATA_CLASSES.map((each) => (
+												<option key={each} value={each}>
+													{CLASS_WORDS[each]}
+												</option>
+											))}
+										</Select>
+									</span>
+								)}
+								{document.truncated ? (
+									<span className="ngm-muted">
+										Very long: only the first part of the file can be read.
+									</span>
+								) : (
+									document.text.length > chat.documentLimit && (
+										<span className="ngm-muted">
+											Long: it reads the parts closest to each message.
+										</span>
+									)
+								)}
+							</span>
+						))}
+					</div>
+				)}
 				{personalFound.length > 0 && (
 					<output className="ngm-chip-line ngm-policy-warning">
 						<span>
@@ -989,6 +1106,15 @@ export function Chat({
 							onClick={() => void chat.setCountsAs(undefined)}
 						>
 							Undo
+						</Button>
+					</div>
+				)}
+				{/* Said before anything is typed, with the way there, not only after a failed send. */}
+				{!deps.settings.model && onChooseModel && (
+					<div className="ngm-chip-line ngm-no-model">
+						<span>No model yet, so nothing can be answered.</span>
+						<Button variant="primary" onClick={onChooseModel}>
+							Choose a model
 						</Button>
 					</div>
 				)}

@@ -407,7 +407,7 @@ describe('deleting a task of your own', () => {
 
 describe('what the checks found under an answer', () => {
 	it('is not drawn when they found nothing', async () => {
-		const { noticeSaysSomething } = await import('../src/Chat.js')
+		const { noticeSaysSomething } = await import('../src/notices.js')
 		const nothing = { unsourcedDates: [], unsourcedLinks: [], checkFigures: false, stopped: null }
 		expect(noticeSaysSomething(nothing)).toBe(false)
 		expect(noticeSaysSomething({ ...nothing, unsourcedDates: ['2031-05-05'] })).toBe(true)

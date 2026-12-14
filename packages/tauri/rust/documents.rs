@@ -69,16 +69,24 @@ fn pdf_text(bytes: &[u8]) -> Result<String> {
 
 pub fn read_document(path: &Path) -> Result<Document> {
     let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("document").to_string();
+    // Checked before reading, so a huge file is never loaded at all.
     if std::fs::metadata(path)?.len() > MAX_FILE_BYTES {
         return Err(Error::msg("This file is too large to read."));
     }
-    let bytes = std::fs::read(path)?;
-    let extension = path.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
+    read_bytes(name, &std::fs::read(path)?)
+}
+
+/// The same reader for a picked file and a dropped one, which arrives as contents without a path.
+pub fn read_bytes(name: String, bytes: &[u8]) -> Result<Document> {
+    if bytes.len() as u64 > MAX_FILE_BYTES {
+        return Err(Error::msg("This file is too large to read."));
+    }
+    let extension = Path::new(&name).extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
     let text = match extension.as_str() {
-        "pdf" => pdf_text(&bytes)?,
-        "docx" => docx_text(&bytes)?,
+        "pdf" => pdf_text(bytes)?,
+        "docx" => docx_text(bytes)?,
         "txt" | "md" | "markdown" | "csv" | "tsv" | "html" | "htm" | "json" | "xml" => {
-            String::from_utf8_lossy(&bytes).into_owned()
+            String::from_utf8_lossy(bytes).into_owned()
         }
         _ => return Err(Error::msg("This kind of file cannot be read yet. Try PDF, Word (.docx) or a text file.")),
     };
@@ -101,6 +109,16 @@ mod tests {
             archive.finish().unwrap();
         }
         bytes
+    }
+
+    #[test]
+    fn reads_dropped_contents_by_the_name_alone() {
+        let document = read_bytes("Förderung.TXT".into(), b"Our notes.").unwrap();
+        assert_eq!((document.name.as_str(), document.text.as_str()), ("Förderung.TXT", "Our notes."));
+        assert!(read_bytes("a.exe".into(), b"x").is_err());
+        assert!(read_bytes("no-extension".into(), b"x").is_err());
+        let huge = vec![0u8; MAX_FILE_BYTES as usize + 1];
+        assert!(read_bytes("big.txt".into(), &huge).unwrap_err().to_string().contains("too large"));
     }
 
     #[test]

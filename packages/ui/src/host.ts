@@ -224,6 +224,11 @@ export type Conversation = {
 	documents?: PickedDocument[]
 	/** What to show beside an answer, keyed by the answer's position in `messages`. */
 	notices: Record<number, AnswerNotice>
+	/**
+	 * What a question's run changed outside the chat, by tool name, keyed by the question's position.
+	 * Removing those messages does not undo it, and the person is told so.
+	 */
+	changes?: Record<number, string[]>
 	/** When each message was sent or answered, keyed by position. Missing on messages kept before this. */
 	times?: Record<number, string>
 	/** The ready-made task a question was asked through, by its id, keyed by position. So Retry can use it. */
@@ -457,6 +462,16 @@ export interface NgomateHost {
 	removeConversation(id: string): Promise<void>
 	/** Null when the person cancels. */
 	pickDocument(): Promise<PickedDocument | null>
+	/**
+	 * Reads a file the person dropped on the chat. A host without it leaves this out, and there is no
+	 * drop target.
+	 */
+	readDroppedDocument?(file: File): Promise<PickedDocument>
+	/**
+	 * Saves a file that is not plain text, such as a Word file. False when the person cancels. A host
+	 * without it offers Markdown only.
+	 */
+	saveFile?(suggestedName: string, bytes: Uint8Array): Promise<boolean>
 	/** False when the person cancels. */
 	saveDocument(suggestedName: string, text: string): Promise<boolean>
 	/** For a server the person picks by address. */

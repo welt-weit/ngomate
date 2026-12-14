@@ -295,7 +295,18 @@ export function createTauriHost(options: { appName: string; tasks: TaskFile[] })
 			}),
 		removeConversation: (id) => call('store_remove', { area: 'conversations', name: id }),
 		pickDocument: () => call<PickedDocument | null>('pick_document'),
+		// Raw bytes rather than JSON: a file of tens of megabytes would otherwise become a list of numbers.
+		readDroppedDocument: async (file) =>
+			invoke<PickedDocument>(
+				'plugin:ngomate|read_dropped_document',
+				new Uint8Array(await file.arrayBuffer()),
+				{ headers: { 'x-file-name': encodeURIComponent(file.name) } },
+			),
 		saveDocument: (suggestedName, text) => call('save_document', { suggestedName, text }),
+		saveFile: (suggestedName, bytes) =>
+			invoke<boolean>('plugin:ngomate|save_file', bytes, {
+				headers: { 'x-file-name': encodeURIComponent(suggestedName) },
+			}),
 		async fetchText(url) {
 			const response = await tauriFetch(url, { signal: AbortSignal.timeout(20_000) })
 			if (!response.ok) throw new Error(`${new URL(url).host} answered ${response.status}.`)

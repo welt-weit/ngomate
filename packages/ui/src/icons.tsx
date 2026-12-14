@@ -25,6 +25,8 @@ export const ICONS = {
 	spark:
 		'M6.5 2.5l1.1 3.4 3.4 1.1-3.4 1.1-1.1 3.4-1.1-3.4L2 7l3.4-1.1zM12 9.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z',
 	plus: 'M8 3v10M3 8h10',
+	edit: 'M3 13v-2.5l7.5-7.5l2.5 2.5L5.5 13zM9 4.5l2.5 2.5',
+	retry: 'M13 8a5 5 0 1 1-1.6-3.7M12 1.5v3h-3',
 	split: 'M2.5 3.5h11v9h-11zM8 3.5v9',
 	/** A window with its side bar: open or close the sidebar. */
 	sidebar: 'M2.5 3.5h11v9h-11zM6 3.5v9',

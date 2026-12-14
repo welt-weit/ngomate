@@ -70,7 +70,9 @@ Each task is a plain text file, so you can read what it tells the model and chan
 ## Features
 
 - **Runs on your computer**: the model is a separate download that runs locally. You can also point NGOmate at a model server you run.
-- **Works from your documents**: it reads the PDF, Word and text files you attach and drafts from them, not from what it imagines.
+- **Works from your documents**: it reads the PDF, Word and text files you attach or drop on the chat, and drafts from them, not from what it imagines.
+- **Gives your work back as files**: an answer or a whole chat can be saved as a Word or Markdown file, with the notes about anything to check.
+- **Lets you try again**: edit a message you sent, or have the last answer written again.
 - **Remembers what you allow**: facts about your organization are kept as plain Markdown notes you can read, edit and delete. It asks before saving anything.
 - **Connects your other tools**: search services, knowledge bases and other tools plug in through the [Model Context Protocol](https://modelcontextprotocol.io). Anything that would change something asks you first.
 - **At home on a Mac**: its commands are in the menu bar with the usual shortcuts, including Settings (⌘,) and switching teams (⌘1 to ⌘9).
@@ -169,6 +171,8 @@ yarn install
 yarn build
 yarn desktop
 ```
+
+`make` lists shortcuts for these, such as `make desktop` and `make check`.
 
 The first run downloads the pinned [llama.cpp](https://github.com/ggml-org/llama.cpp) server. Then choose a model under **Settings → Model**.
 

@@ -85,6 +85,7 @@ function makeHost(
 		removeConversation: async (id) => void conversations.delete(id),
 		pickDocument: async () => ({ name: 'notes.txt', text: 'Our notes.', truncated: false }),
 		saveDocument: async () => true,
+		saveFile: async () => true,
 		createModelClient: () => client,
 		connectAddon: async () => {
 			throw new Error('no connectors here')
@@ -193,6 +194,13 @@ describe('chat', () => {
 		await typeAndSend('A water NGO')
 		expect((await screen.findByRole('alert')).textContent).toContain('needs a connected tool')
 		expect(chat).not.toHaveBeenCalled()
+	})
+
+	it('offers the way to a model while none is chosen', async () => {
+		const { host } = makeHost([], { model: null })
+		render(<NgomateApp host={host} />)
+		await userEvent.click(await screen.findByRole('button', { name: 'Choose a model' }))
+		expect(await screen.findByRole('heading', { name: 'Model' })).toBeTruthy()
 	})
 
 	it('says when no model is chosen, and offers no broken send', async () => {
@@ -514,11 +522,12 @@ describe('chat', () => {
 		const menu = within(screen.getByRole('group', { name: 'More actions' }))
 		expect(menu.getAllByRole('button').map((button) => button.textContent)).toEqual([
 			'Copy',
-			'Save as file',
+			'Save as Word',
+			'Save as Markdown',
 			'Retry',
 		])
 		await userEvent.keyboard('{Escape}')
-		expect(screen.queryByRole('button', { name: 'Save as file' })).toBeNull()
+		expect(screen.queryByRole('button', { name: 'Save as Word' })).toBeNull()
 	})
 
 	it('keeps where the wait for an answer went, and shows it on the answer time', async () => {
