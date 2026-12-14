@@ -468,8 +468,11 @@ export interface NgomateHost {
 	readConversation(id: string): Promise<Conversation | null>
 	writeConversation(conversation: Conversation): Promise<void>
 	removeConversation(id: string): Promise<void>
-	/** Null when the person cancels. */
-	pickDocument(): Promise<PickedDocument | null>
+	/**
+	 * Null when the person cancels. `onReading` is told the name once a file is chosen and is being
+	 * read.
+	 */
+	pickDocument(onReading?: (name: string) => void): Promise<PickedDocument | null>
 	/**
 	 * Reads a file the person dropped on the chat. A host without it leaves this out, and there is no
 	 * drop target.

@@ -485,13 +485,15 @@ fn managed_policy() -> Result<Option<String>> {
 
 /// The dialog runs here rather than in the page, so the page can only read what the person picked.
 #[tauri::command]
-async fn pick_document<R: TauriRuntime>(app: AppHandle<R>) -> Result<Option<documents::Document>> {
+async fn pick_document<R: TauriRuntime>(app: AppHandle<R>, on_reading: Channel<String>) -> Result<Option<documents::Document>> {
     let picked = app
         .dialog()
         .file()
         .add_filter("Documents", &["pdf", "docx", "xlsx", "pptx", "txt", "md", "csv", "html"])
         .blocking_pick_file();
     let Some(path) = picked.and_then(|file| file.into_path().ok()) else { return Ok(None) };
+    // Said once the dialog is gone, since reading a scan can take a while.
+    let _ = on_reading.send(path.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default());
     tauri::async_runtime::spawn_blocking(move || documents::read_document(&path).map(Some))
         .await
         .map_err(|err| Error::msg(err.to_string()))?

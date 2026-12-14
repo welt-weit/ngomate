@@ -769,6 +769,8 @@ export function Chat({
 		}
 	}
 
+	// A file still being read: sending now would leave it out.
+	const [reading, setReading] = useState<string | null>(null)
 	const addDocument = (picked: PickedDocument) => {
 		// Labelled as it is attached, so changing the label for documents later relabels none.
 		const dataClass = policy ? labelled(deps.settings.labels?.documents) : undefined
@@ -776,17 +778,23 @@ export function Chat({
 	}
 
 	const attach = async () => {
+		if (reading) return
 		setFileProblem(null)
+		// The name can arrive after the file itself, and must not put the sign back then.
+		let done = false
 		try {
-			const picked = await deps.host.pickDocument()
+			const picked = await deps.host.pickDocument((name) => {
+				if (!done) setReading(name)
+			})
 			if (picked) addDocument(picked)
 		} catch (err) {
 			onProblem(err)
+		} finally {
+			done = true
+			setReading(null)
 		}
 	}
 
-	// Dropped files still being read: sending now would leave them out.
-	const [reading, setReading] = useState<string | null>(null)
 	const takeDropped = async (files: File[], folders: string[]) => {
 		const read = deps.host.readDroppedDocument
 		if (!read) return

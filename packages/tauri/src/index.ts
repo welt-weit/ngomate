@@ -294,7 +294,11 @@ export function createTauriHost(options: { appName: string; tasks: TaskFile[] })
 				text: JSON.stringify(conversation),
 			}),
 		removeConversation: (id) => call('store_remove', { area: 'conversations', name: id }),
-		pickDocument: () => call<PickedDocument | null>('pick_document'),
+		pickDocument(onReading) {
+			const channel = new Channel<string>()
+			channel.onmessage = (name) => onReading?.(name)
+			return call<PickedDocument | null>('pick_document', { onReading: channel })
+		},
 		// Raw bytes rather than JSON: a file of tens of megabytes would otherwise become a list of numbers.
 		readDroppedDocument: async (file) =>
 			invoke<PickedDocument>(
