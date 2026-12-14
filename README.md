@@ -70,7 +70,7 @@ Each task is a plain text file, so you can read what it tells the model and chan
 ## Features
 
 - **Runs on your computer**: the model is a separate download that runs locally. You can also point NGOmate at a model server you run.
-- **Works from your documents**: it reads the PDF, Word and text files you attach or drop on the chat, and drafts from them, not from what it imagines.
+- **Works from your documents**: it reads the PDF, Word, Excel, PowerPoint and text files you attach or drop on the chat (on a Mac, scanned PDFs too), and drafts from them, not from what it imagines.
 - **Gives your work back as files**: an answer or a whole chat can be saved as a Word or Markdown file, with the notes about anything to check.
 - **Lets you try again**: edit a message you sent, or have the last answer written again.
 - **Remembers what you allow**: facts about your organization are kept as plain Markdown notes you can read, edit and delete. It asks before saving anything.

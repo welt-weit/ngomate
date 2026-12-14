@@ -4,7 +4,7 @@ version = "0.0.1"
 description = "Local model runner, downloads, keychain and files for NGOmate hosts"
 license = "MIT"
 edition = "2021"
-rust-version = "1.80.0"
+rust-version = "1.89.0"
 links = "tauri-plugin-ngomate"
 
 [lib]
@@ -31,12 +31,19 @@ pdf-extract = "0.9"
 percent-encoding = "2"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 quick-xml = "0.38"
+calamine = "0.40"
 rand = "0.9"
 
 # Speech to text for voice input, built into the app (whisper.cpp; needs CMake to build). The Mac's
 # graphics chip does the work there; elsewhere the processor.
 [target.'cfg(target_os = "macos")'.dependencies]
 whisper-rs = { version = "0.16", features = ["metal"] }
+# Reading scanned PDFs with the Mac's own text recognition: nothing to download, nothing leaves.
+objc2 = "0.6"
+objc2-core-foundation = "0.3"
+objc2-core-graphics = "0.3"
+objc2-foundation = "0.3"
+objc2-vision = "0.3"
 
 [target.'cfg(not(target_os = "macos"))'.dependencies]
 whisper-rs = "0.16"

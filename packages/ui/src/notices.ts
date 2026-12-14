@@ -52,6 +52,11 @@ export function noticeLines(notice: AnswerNotice): NoticeLine[] {
 			`Read only part of ${notice.partlyRead.join(', ')}, the part closest to your request. If something seems missing, ask about it directly.`,
 		)
 	}
+	if (notice.fromScan?.length) {
+		say(
+			`Read from a scan, so check names and figures against the original: ${notice.fromScan.join(', ')}.`,
+		)
+	}
 	if (notice.earlierLeftOut) {
 		say('This conversation is too long for the model to hold, so it did not see the earliest part.')
 	}

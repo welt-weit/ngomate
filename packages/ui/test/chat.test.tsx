@@ -402,6 +402,8 @@ describe('chat', () => {
 		await screen.findByText('First.')
 		await userEvent.click(await screen.findByRole('button', { name: 'Stop using private.txt' }))
 		await waitFor(() => expect([...conversations.values()][0]?.documents).toEqual([]))
+		// An empty list must not print its length above the box.
+		expect(screen.queryByText('0')).toBeNull()
 		await typeAndSend('Anything else?')
 		await screen.findByText('Second.')
 		const second = chat.mock.calls[1]?.[0] as ChatRequest

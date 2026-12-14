@@ -4,7 +4,7 @@ version = "0.0.5"
 description = "NGOmate desktop app"
 license = "MIT"
 edition = "2021"
-rust-version = "1.80.0"
+rust-version = "1.89.0"
 
 [lib]
 name = "ngomate_desktop_lib"

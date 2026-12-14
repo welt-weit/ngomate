@@ -8,7 +8,10 @@ mod error;
 mod files;
 mod guard;
 mod models;
+mod office;
 mod runtime;
+#[cfg(target_os = "macos")]
+mod scan;
 mod store;
 mod team;
 mod team_s3;
@@ -486,7 +489,7 @@ async fn pick_document<R: TauriRuntime>(app: AppHandle<R>) -> Result<Option<docu
     let picked = app
         .dialog()
         .file()
-        .add_filter("Documents", &["pdf", "docx", "txt", "md", "csv", "html"])
+        .add_filter("Documents", &["pdf", "docx", "xlsx", "pptx", "txt", "md", "csv", "html"])
         .blocking_pick_file();
     let Some(path) = picked.and_then(|file| file.into_path().ok()) else { return Ok(None) };
     tauri::async_runtime::spawn_blocking(move || documents::read_document(&path).map(Some))

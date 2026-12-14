@@ -1,4 +1,5 @@
 use crate::error::{Error, Result};
+use crate::office;
 use quick_xml::events::Event;
 use quick_xml::Reader;
 use serde::Serialize;
@@ -14,6 +15,8 @@ pub struct Document {
     pub name: String,
     pub text: String,
     pub truncated: bool,
+    /// Read by text recognition from pictures of pages, where mistakes look like facts.
+    pub scanned: bool,
 }
 
 fn docx_text(bytes: &[u8]) -> Result<String> {
@@ -56,13 +59,31 @@ fn docx_text(bytes: &[u8]) -> Result<String> {
     Ok(text)
 }
 
-fn pdf_text(bytes: &[u8]) -> Result<String> {
+/// The text of a PDF, and whether it had to be read from pictures of its pages.
+struct Pdf {
+    text: String,
+    scanned: bool,
+    cut: bool,
+}
+
+#[cfg(target_os = "macos")]
+fn read_scan(bytes: &[u8]) -> Result<Pdf> {
+    let scan = crate::scan::read_pdf(bytes, MAX_TEXT_CHARS)?;
+    Ok(Pdf { text: scan.text, scanned: true, cut: scan.cut })
+}
+
+#[cfg(not(target_os = "macos"))]
+fn read_scan(_bytes: &[u8]) -> Result<Pdf> {
+    Err(Error::msg("This PDF has no text to read. It may be a scan, which this system cannot read yet."))
+}
+
+fn pdf_text(bytes: &[u8]) -> Result<Pdf> {
     // The PDF library panics on some malformed files. That must not take the app down.
     let owned = bytes.to_vec();
     let result = std::panic::catch_unwind(move || pdf_extract::extract_text_from_mem(&owned));
     match result {
-        Ok(Ok(text)) if !text.trim().is_empty() => Ok(text),
-        Ok(Ok(_)) => Err(Error::msg("This PDF has no text to read. It may be a scan.")),
+        Ok(Ok(text)) if !text.trim().is_empty() => Ok(Pdf { text, scanned: false, cut: false }),
+        Ok(Ok(_)) => read_scan(bytes),
         _ => Err(Error::msg("This PDF could not be read.")),
     }
 }
@@ -82,17 +103,24 @@ pub fn read_bytes(name: String, bytes: &[u8]) -> Result<Document> {
         return Err(Error::msg("This file is too large to read."));
     }
     let extension = Path::new(&name).extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
+    let (mut scanned, mut cut) = (false, false);
     let text = match extension.as_str() {
-        "pdf" => pdf_text(bytes)?,
+        "pdf" => {
+            let pdf = pdf_text(bytes)?;
+            (scanned, cut) = (pdf.scanned, pdf.cut);
+            pdf.text
+        }
         "docx" => docx_text(bytes)?,
+        "xlsx" => office::xlsx_text(bytes, MAX_TEXT_CHARS)?,
+        "pptx" => office::pptx_text(bytes, MAX_TEXT_CHARS)?,
         "txt" | "md" | "markdown" | "csv" | "tsv" | "html" | "htm" | "json" | "xml" => {
             String::from_utf8_lossy(bytes).into_owned()
         }
-        _ => return Err(Error::msg("This kind of file cannot be read yet. Try PDF, Word (.docx) or a text file.")),
+        _ => return Err(Error::msg("This kind of file cannot be read yet. Try PDF, Word, Excel, PowerPoint (.docx, .xlsx, .pptx) or a text file.")),
     };
-    let truncated = text.chars().count() > MAX_TEXT_CHARS;
+    let truncated = cut || text.chars().count() > MAX_TEXT_CHARS;
     let text = if truncated { text.chars().take(MAX_TEXT_CHARS).collect() } else { text };
-    Ok(Document { name, text, truncated })
+    Ok(Document { name, text, truncated, scanned })
 }
 
 #[cfg(test)]

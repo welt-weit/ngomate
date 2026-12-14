@@ -1009,7 +1009,7 @@ export function Chat({
 
 			<form className="ngm-composer" onSubmit={submit}>
 				{/* One line for everything attached: each a chip with its own ×. */}
-				{(task || prompt || chat.conversation.documents?.length) && (
+				{(task || prompt || Boolean(chat.conversation.documents?.length)) && (
 					<div className="ngm-chip-line">
 						{task && (
 							<span className="ngm-attached">
@@ -1067,6 +1067,9 @@ export function Chat({
 											))}
 										</Select>
 									</span>
+								)}
+								{document.scanned && (
+									<span className="ngm-muted">Read from a scan: check names and figures.</span>
 								)}
 								{document.truncated ? (
 									<span className="ngm-muted">

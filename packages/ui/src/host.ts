@@ -276,6 +276,8 @@ export type AnswerNotice = {
 	policy?: PolicyNotice
 	/** Kept on this computer because the person chose so, answered by this model when it was not theirs. */
 	keptHere?: { model?: string }
+	/** Documents this answer drew on that were read from a scan. */
+	fromScan?: string[]
 	/** How many details that say who someone is went out as stand-ins. */
 	tookOut?: number
 	unsourcedDates: string[]
@@ -326,6 +328,8 @@ export type PickedDocument = {
 	text: string
 	/** The file had more than could be read. */
 	truncated: boolean
+	/** Read by text recognition from pictures of pages, where mistakes look like facts. */
+	scanned?: boolean
 	/** How sensitive it is, for the policy. Without one, the label for documents, else internal. */
 	dataClass?: DataClass
 }
