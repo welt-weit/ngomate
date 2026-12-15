@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import {
+	type ModelClient,
 	type SkillStep,
 	buildMemoryContext,
 	columnKey,
@@ -21,6 +22,7 @@ import {
 	findInstructions,
 	readFound,
 } from '../src/skillFind.js'
+import { draftSkill, fileFromReply, freeName, problemWith } from '../src/skillMaker.js'
 import { chooseSkills } from '../src/skillPicks.js'
 import { cleanWritten, writeInstructions } from '../src/skillWrite.js'
 
@@ -557,5 +559,103 @@ describe('what a write step tells the model', () => {
 	})
 	it('names columns as the rows store them', () => {
 		expect(columnKey('what happens')).toBe('whatHappens')
+	})
+})
+
+describe('making a skill of your own', () => {
+	const VALID = `---
+name: thank-a-helper
+description: "Thanks someone."
+metadata:
+  title: "Thank a helper"
+---
+
+## who
+kind: ask
+ask: Who helped?
+why: The note names them.
+
+## file
+kind: keep
+file: Thank you
+`
+	const client = (replies: string[]) =>
+		({
+			chat: async () => ({
+				content: replies.shift() ?? '',
+				toolCalls: [],
+				promptTokens: 1,
+				completionTokens: 1,
+			}),
+		}) as unknown as ModelClient
+
+	it('takes a file out of a fenced reply, and numbers a name that is taken', () => {
+		expect(fileFromReply('Sure!\n```markdown\n---\nname: a\n---\nbody\n```')).toContain('name: a')
+		expect(fileFromReply('Here it is:\n---\nname: a\n---\n').startsWith('---')).toBe(true)
+		expect(freeName('---\nname: plan-the-work\n---\n', ['plan-the-work'])).toContain(
+			'name: plan-the-work-2',
+		)
+		expect(freeName('---\nname: new-one\n---\n', ['plan-the-work'])).toContain('name: new-one')
+	})
+
+	it('refuses what the app cannot run: too short, no keep at the end, steps it does not offer', () => {
+		const short = parseSkillFile(VALID.replace(/## who[\s\S]*## file/, '## file'))
+		expect(problemWith(short, [])).toMatch(/two steps/)
+		const budget = parseSkillFile(
+			VALID.replace('## file', '## total\nkind: compute\nuse: budget_totals\nfrom: who\n\n## file'),
+		)
+		expect(problemWith(budget, [])).toMatch(/Use only/)
+		expect(problemWith(parseSkillFile(VALID), [])).toBeNull()
+	})
+
+	it('gives a file that does not read back to the model once, with what is wrong', async () => {
+		const asked: string[] = []
+		const model = client(['not a skill at all', VALID])
+		const original = model.chat.bind(model)
+		model.chat = async (request) => {
+			asked.push(String(request.messages.at(-1)?.content))
+			return original(request)
+		}
+		const made = await draftSkill(model, 'thank people who help', [])
+		expect(made.skill.id).toBe('thank-a-helper')
+		expect(asked[1]).toMatch(/cannot be used/)
+	})
+
+	it('tells the person plainly when the second try fails too', async () => {
+		await expect(draftSkill(client(['nope', 'still nope']), 'x', [])).rejects.toThrow(
+			/could not make a skill/,
+		)
+	})
+
+	it('goes from words to a skill that is shown in full, tried, and added only on the button', async () => {
+		const host = createFakeHost({ settings: {} })
+		const written: string[] = []
+		const stored = new Map<string, string>()
+		host.ownSkills = {
+			list: async () => [...stored].map(([id, text]) => ({ id, text })),
+			write: async (id, text) => {
+				stored.set(id, text)
+				written.push(id)
+			},
+			remove: async (id) => void stored.delete(id),
+		}
+		render(<NgomateApp host={{ ...host, skills: [BUDGET] }} />)
+		await userEvent.click(await screen.findByRole('button', { name: 'Make a skill of your own' }))
+		await userEvent.type(
+			await screen.findByLabelText('What should it help you do?'),
+			'Thank people who help us',
+		)
+		await userEvent.click(screen.getByRole('button', { name: 'Make it' }))
+		expect(await screen.findByText('Thank a helper')).toBeTruthy()
+		// Shown in full, and nothing is added yet.
+		expect(screen.getByText('The file, word for word')).toBeTruthy()
+		expect(written).toEqual([])
+		await userEvent.click(screen.getByRole('button', { name: 'Try it first' }))
+		expect(await screen.findByLabelText('Who helped, and with what?')).toBeTruthy()
+		expect(written).toEqual([])
+		// Stopping the try brings the skill back, still not added.
+		await userEvent.click(screen.getByRole('button', { name: 'Stop for now' }))
+		await userEvent.click(await screen.findByRole('button', { name: 'Add this skill' }))
+		await waitFor(() => expect(written).toEqual(['thank-a-helper']))
 	})
 })

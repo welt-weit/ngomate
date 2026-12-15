@@ -250,6 +250,36 @@ export function memoryFiles(written: Map<string, string>): FilesHost {
 	}
 }
 
+/** The skill the made-up model "writes" when asked to make one. */
+const MADE_UP_SKILL = `---
+name: thank-a-helper
+description: "Writes a short thank-you note to someone who helped."
+metadata:
+  title: "Thank a helper"
+  tools: "none"
+  reads: ""
+  leaves: "thank-you"
+---
+
+Work through the steps in order, in the language of the person you help.
+
+## who
+kind: ask
+ask: Who helped, and with what?
+why: The note names them.
+
+## note
+kind: write
+from: who
+ask: Your thank-you note
+instructions: A short warm thank-you naming the helper and what they did. Add nothing that was not said.
+limit: 60 words
+
+## file
+kind: keep
+file: Thank-you note
+`
+
 /** Voice input on made-up models: downloads finish at once, and every recording is heard as `heard`. */
 export function fakeVoice(options: { heard: string; installed?: string[] }): VoiceHost {
 	const installed = new Set(options.installed ?? [])
@@ -484,6 +514,10 @@ export function createFakeHost(options: FakeHostOptions = {}): NgomateHost {
 					return say(
 						sentences.map((each) => `${each.trim()} | ${each.trim()}`).join('\n') || 'NONE',
 					)
+				}
+				// Asked to make a skill, it gives a small one, so the whole way from words to a skill can be seen.
+				if (request.messages[0]?.content?.startsWith('You write a "skill"')) {
+					return say(MADE_UP_SKILL)
 				}
 				// Asked to write from answers, it gives back the answers as a short text, so the card can be seen.
 				if (request.messages[0]?.content?.startsWith('You write for a small organisation')) {

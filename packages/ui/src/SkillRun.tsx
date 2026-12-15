@@ -39,6 +39,7 @@ import { usePrimitives } from './primitives.js'
 import { spokenCard, useReadAloud } from './readAloud.js'
 import { budgetTable, outcomeWords, resultText, verdictList } from './skillFile.js'
 import { type Found, findInText, quoteChecks } from './skillFind.js'
+import { draftSkill } from './skillMaker.js'
 import { HOME_SKILLS, chooseSkills } from './skillPicks.js'
 import { writeText } from './skillWrite.js'
 import type { useVoice } from './useVoice.js'
@@ -73,6 +74,8 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 	// What earlier work left that this skill reads, and whether this one's result was kept for later.
 	const [notes, setNotes] = useState<SkillNote[]>([])
 	const [kept, setKept] = useState(false)
+	// A skill the person had made and has not added or let go: it stays while they try it.
+	const [drafted, setDrafted] = useState<{ skill: SkillFile; text: string } | null>(null)
 	// What the person has typed or said for the step in front of them, to read before it is kept.
 	const [draft, setDraft] = useState('')
 	const asked = useRef<string | null>(null)
@@ -111,6 +114,7 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 	const addOwn = async (skill: SkillFile, text: string) => {
 		await host.ownSkills?.write(skill.id, text)
 		setOwn((now) => ({ ...now, [skill.id]: text }))
+		setDrafted(null)
 	}
 	const removeOwn = async (id: string) => {
 		await host.ownSkills?.remove(id)
@@ -161,6 +165,18 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		},
 		[host],
 	)
+	/** A skill drafted from the person's own words, read back and ready to be shown. Throws with a reason. */
+	const make = useCallback(async (wish: string) => {
+		const { reader: read, skills: known } = latest.current
+		const model = await read([{ text: wish }])
+		if ('why' in model) throw new Error(model.why)
+		const made = await draftSkill(
+			model.client,
+			wish,
+			known.map((each) => each.id),
+		)
+		setDrafted(made)
+	}, [])
 	/** Lets an unfinished run go. */
 	const discard = useCallback(
 		(saved: SavedRun) => {
@@ -363,6 +379,9 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		save,
 		keep,
 		rewrite,
+		make,
+		drafted,
+		letGo: () => setDrafted(null),
 	}
 }
 
@@ -388,10 +407,15 @@ export function SkillHome({
 	const { Button } = usePrimitives()
 	const [about, setAbout] = useState<About | null>(null)
 	const [more, setMore] = useState(false)
-	const [viewing, setViewing] = useState<{ skill: SkillFile; text: string; isNew: boolean } | null>(
-		null,
-	)
+	const [viewing, setViewing] = useState<{
+		skill: SkillFile
+		text: string
+		isNew: boolean
+	} | null>(null)
 	const [problem, setProblem] = useState<string | null>(null)
+	// The person's own words for a skill they want made, and whether it is being made.
+	const [wish, setWish] = useState<string | null>(null)
+	const [making, setMaking] = useState(false)
 	useEffect(() => {
 		let current = true
 		host.memory
@@ -420,6 +444,37 @@ export function SkillHome({
 		}
 	}
 
+	/** The skill the person described, drafted and read back, then shown in full like any other. */
+	const makeIt = async () => {
+		if (!wish?.trim()) return
+		setProblem(null)
+		setMaking(true)
+		try {
+			await runner.make(wish.trim())
+			setWish(null)
+		} catch (error) {
+			setProblem(error instanceof Error ? error.message : 'I could not make it.')
+		} finally {
+			setMaking(false)
+		}
+	}
+
+	const made = runner.drafted
+	if (made && !viewing) {
+		return (
+			<SkillDetails
+				skill={made.skill}
+				text={made.text}
+				isNew
+				shipped={false}
+				runner={runner}
+				host={host}
+				onTry={() => onStart(made.skill)}
+				onClose={runner.letGo}
+			/>
+		)
+	}
+
 	if (viewing) {
 		return (
 			<SkillDetails
@@ -429,6 +484,34 @@ export function SkillHome({
 				shipped={!viewing.isNew && !runner.isOwn(viewing.skill.id)}
 				onClose={() => setViewing(null)}
 			/>
+		)
+	}
+
+	if (wish !== null) {
+		return (
+			<section className="ngm-about" aria-label="Make a skill">
+				<h3>Make a skill of your own</h3>
+				<p className="ngm-muted">
+					Say what you want help with, in your own words. I will write the steps, and you read them
+					and try them before they are yours.
+				</p>
+				<textarea
+					className="ngm-input"
+					aria-label="What should it help you do?"
+					value={wish}
+					disabled={making}
+					onChange={(event) => setWish(event.target.value)}
+				/>
+				{problem && <p role="alert">{problem}</p>}
+				<div className="ngm-about-actions">
+					<Button variant="primary" disabled={!wish.trim() || making} onClick={() => void makeIt()}>
+						{making ? 'Writing it…' : 'Make it'}
+					</Button>
+					<Button variant="quiet" disabled={making} onClick={() => setWish(null)}>
+						Cancel
+					</Button>
+				</div>
+			</section>
 		)
 	}
 
@@ -491,6 +574,11 @@ export function SkillHome({
 					</Button>
 				)}
 				{runner.canTakeIn && (
+					<Button variant="quiet" onClick={() => setWish('')}>
+						Make a skill of your own
+					</Button>
+				)}
+				{runner.canTakeIn && (
 					<Button variant="quiet" onClick={() => void takeIn()}>
 						Add a skill from a file
 					</Button>
@@ -513,6 +601,7 @@ function SkillDetails({
 	runner,
 	host,
 	onClose,
+	onTry,
 }: {
 	skill: SkillFile
 	text: string
@@ -521,6 +610,8 @@ function SkillDetails({
 	runner: SkillRunner
 	host: NgomateHost
 	onClose: () => void
+	/** For a skill just made: walk through it once before deciding to keep it. */
+	onTry?: () => void
 }) {
 	const { Button } = usePrimitives()
 	const summary = summarizeSkill(skill)
@@ -569,9 +660,14 @@ function SkillDetails({
 				</p>
 			)}
 			<div className="ngm-about-actions">
+				{onTry && (
+					<Button variant="primary" onClick={onTry}>
+						Try it first
+					</Button>
+				)}
 				{isNew ? (
 					<Button
-						variant="primary"
+						variant={onTry ? undefined : 'primary'}
 						disabled={clash}
 						onClick={async () => {
 							await runner.addOwn(skill, text)
