@@ -39,10 +39,12 @@ import { usePrimitives } from './primitives.js'
 import { spokenCard, useReadAloud } from './readAloud.js'
 import { budgetTable, outcomeWords, resultText, verdictList } from './skillFile.js'
 import { type Found, findInText, quoteChecks } from './skillFind.js'
+import { localizeSkill } from './skillLocal.js'
 import { draftSkill } from './skillMaker.js'
 import { HOME_SKILLS, chooseSkills } from './skillPicks.js'
 import { writeText } from './skillWrite.js'
 import type { useVoice } from './useVoice.js'
+import { type Translate, wordsFor } from './words/index.js'
 
 /** Columns that hold a number, so a phone shows its number keys. */
 const NUMBER_COLUMN = /quantity|cost|amount|price|number|how many|month|count/i
@@ -65,6 +67,8 @@ export type SkillRunner = ReturnType<typeof useSkillRun>
 
 /** Running one guided skill: the steps, what each produced, and the file at the end. */
 export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
+	/** The person's words for what the cards say; a sentence without them shows in English. */
+	const t = wordsFor(locale)
 	const [skill, setSkill] = useState<SkillFile | null>(null)
 	const [run, setRun] = useState<Run | null>(null)
 	const [problem, setProblem] = useState<string | null>(null)
@@ -82,7 +86,7 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 	const starting = useRef<string | null>(null)
 	// Which saved run this is, and when it began; and the unfinished ones waiting to be picked up.
 	const identity = useRef<{ id: string; startedAt: string } | null>(null)
-	const latest = useRef({ reader, run, skill, skills: [] as SkillFile[] })
+	const latest = useRef({ reader, run, skill, skills: [] as SkillFile[], t })
 	const [waiting, setWaiting] = useState<SavedRun[]>([])
 	// Skills the person took in or made, read from their folder: id to the file as it was written.
 	const [own, setOwn] = useState<Record<string, string>>({})
@@ -108,7 +112,7 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		}
 	})
 	const skills = [...shipped, ...ownParsed]
-	latest.current = { reader, run, skill, skills }
+	latest.current = { reader, run, skill, skills, t }
 	/** The file a skill is, as it would be written to give away: what the person sees is what is saved. */
 	const sourceOf = (skill: SkillFile) => own[skill.id] ?? serializeSkillFile(skill)
 	const addOwn = async (skill: SkillFile, text: string) => {
@@ -125,7 +129,7 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		(next: SkillFile) => {
 			const now = new Date()
 			identity.current = { id: runIdOf(next, now), startedAt: now.toISOString() }
-			setSkill(next)
+			setSkill(localizeSkill(next, t))
 			setRun(startRun(next))
 			setProblem(null)
 			setProposal(null)
@@ -140,7 +144,7 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 				})
 				.catch(() => {})
 		},
-		[host],
+		[host, t],
 	)
 	/** Picks up a run left unfinished, where it stopped. */
 	const resume = useCallback(
@@ -148,7 +152,7 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 			const next = latest.current.skills.find((each) => each.id === saved.skill)
 			if (!next) return
 			identity.current = { id: saved.id, startedAt: saved.startedAt }
-			setSkill(next)
+			setSkill(localizeSkill(next, t))
 			setRun(saved.run)
 			setProblem(null)
 			setProposal(null)
@@ -163,7 +167,7 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 				})
 				.catch(() => {})
 		},
-		[host],
+		[host, t],
 	)
 	/** A skill drafted from the person's own words, read back and ready to be shown. Throws with a reason. */
 	const make = useCallback(async (wish: string) => {
@@ -277,7 +281,9 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 				const checks = quoteChecks(items, source)
 				setProposal({ items, checks, cutOff, kept: items.map(() => true) })
 			} catch (error) {
-				setProblem(error instanceof Error ? error.message : 'I could not read it.')
+				setProblem(
+					error instanceof Error ? error.message : latest.current.t('I could not read it.'),
+				)
 			} finally {
 				setBusy(false)
 			}
@@ -306,11 +312,13 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 					return
 				}
 				const { text } = await writeText(model.client, step, gathered, controller.signal)
-				if (!text) throw new Error('The model wrote nothing.')
+				if (!text) throw new Error(latest.current.t('The model wrote nothing.'))
 				setDraft(text)
 			} catch (error) {
 				if (!controller.signal.aborted)
-					setProblem(error instanceof Error ? error.message : 'I could not write it.')
+					setProblem(
+						error instanceof Error ? error.message : latest.current.t('I could not write it.'),
+					)
 			} finally {
 				setBusy(false)
 			}
@@ -334,19 +342,19 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 	const save = useCallback(async () => {
 		if (!skill || !run) return
 		const today = new Date().toISOString().slice(0, 10)
-		const text = resultText(skill, run, locale, today)
+		const text = resultText(skill, run, locale, today, t)
 		const name = `${(skill.steps.find((each) => each.kind === 'keep')?.fields.file ?? skill.title).trim()}.md`
 		setSaved(await host.saveDocument(name, text))
-	}, [skill, run, host, locale])
+	}, [skill, run, host, locale, t])
 
 	/** Keeps the result as a note: later skills read it, and so does the assistant. Only when asked. */
 	const keep = useCallback(async () => {
 		if (!skill || !run) return
 		const today = new Date().toISOString().slice(0, 10)
 		setKept(
-			(await keepSkillNote(host.memory, skill, resultText(skill, run, locale, today))) !== null,
+			(await keepSkillNote(host.memory, skill, resultText(skill, run, locale, today, t))) !== null,
 		)
-	}, [skill, run, host, locale])
+	}, [skill, run, host, locale, t])
 
 	return {
 		skill,
@@ -378,6 +386,8 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		kept,
 		save,
 		keep,
+		t,
+		language: locale,
 		rewrite,
 		make,
 		drafted,
@@ -405,6 +415,7 @@ export function SkillHome({
 	runner: SkillRunner
 }) {
 	const { Button } = usePrimitives()
+	const { t } = runner
 	const [about, setAbout] = useState<About | null>(null)
 	const [more, setMore] = useState(false)
 	const [viewing, setViewing] = useState<{
@@ -435,11 +446,11 @@ export function SkillHome({
 		try {
 			const file = await host.pickDocument()
 			if (!file) return
-			if (file.truncated) throw new Error('That file is too long to be a skill.')
+			if (file.truncated) throw new Error(t('That file is too long to be a skill.'))
 			setViewing({ skill: parseSkillFile(file.text), text: file.text, isNew: true })
 		} catch (error) {
 			setProblem(
-				`That file is not a skill I can read. ${error instanceof Error ? error.message : ''}`.trim(),
+				`${t('That file is not a skill I can read.')} ${error instanceof Error ? error.message : ''}`.trim(),
 			)
 		}
 	}
@@ -453,7 +464,7 @@ export function SkillHome({
 			await runner.make(wish.trim())
 			setWish(null)
 		} catch (error) {
-			setProblem(error instanceof Error ? error.message : 'I could not make it.')
+			setProblem(error instanceof Error ? error.message : t('I could not make it.'))
 		} finally {
 			setMaking(false)
 		}
@@ -490,14 +501,15 @@ export function SkillHome({
 	if (wish !== null) {
 		return (
 			<section className="ngm-about" aria-label="Make a skill">
-				<h3>Make a skill of your own</h3>
+				<h3>{t('Make a skill of your own')}</h3>
 				<p className="ngm-muted">
-					Say what you want help with, in your own words. I will write the steps, and you read them
-					and try them before they are yours.
+					{t(
+						'Say what you want help with, in your own words. I will write the steps, and you read them and try them before they are yours.',
+					)}
 				</p>
 				<textarea
 					className="ngm-input"
-					aria-label="What should it help you do?"
+					aria-label={t('What should it help you do?')}
 					value={wish}
 					disabled={making}
 					onChange={(event) => setWish(event.target.value)}
@@ -505,10 +517,10 @@ export function SkillHome({
 				{problem && <p role="alert">{problem}</p>}
 				<div className="ngm-about-actions">
 					<Button variant="primary" disabled={!wish.trim() || making} onClick={() => void makeIt()}>
-						{making ? 'Writing it…' : 'Make it'}
+						{making ? t('Writing it…') : t('Make it')}
 					</Button>
 					<Button variant="quiet" disabled={making} onClick={() => setWish(null)}>
-						Cancel
+						{t('Cancel')}
 					</Button>
 				</div>
 			</section>
@@ -523,7 +535,7 @@ export function SkillHome({
 		<section className="ngm-about" aria-label="Guided skills">
 			{waiting.length > 0 && (
 				<>
-					<h3>Pick up where you left off</h3>
+					<h3>{t('Pick up where you left off')}</h3>
 					<ul className="ngm-about-shown">
 						{waiting.map((saved) => (
 							<li key={saved.id}>
@@ -533,10 +545,10 @@ export function SkillHome({
 								</span>
 								<span className="ngm-about-actions">
 									<Button variant="primary" onClick={() => runner.resume(saved)}>
-										Continue
+										{t('Continue')}
 									</Button>
 									<Button variant="quiet" onClick={() => runner.discard(saved)}>
-										Discard
+										{t('Discard')}
 									</Button>
 								</span>
 							</li>
@@ -544,22 +556,23 @@ export function SkillHome({
 					</ul>
 				</>
 			)}
-			<h3>{about ? 'Where I can help first' : 'Work through it with me'}</h3>
+			<h3>{about ? t('Where I can help first') : t('Work through it with me')}</h3>
 			<ul className="ngm-about-shown">
 				{(more ? picked : shown).map(({ skill, because }) => (
 					<li key={skill.id}>
 						<Button onClick={() => onStart(skill)}>
-							{skill.title}
+							{t(skill.title)}
 							<span className="ngm-muted">
 								{' '}
-								· {skill.description}
-								{because && ` You told me about: ${because.toLowerCase()}.`}
+								· {t(skill.description)}
+								{because &&
+									` ${t('You told me about: {topic}.', { topic: because.toLowerCase() })}`}
 							</span>
 						</Button>
 						<Button
 							variant="quiet"
-							aria-label={`What ${skill.title} does`}
-							title="What it does, and its file"
+							aria-label={t('What {skill} does', { skill: t(skill.title) })}
+							title={t('What it does, and its file')}
 							onClick={() => setViewing({ skill, text: runner.sourceOf(skill), isNew: false })}
 						>
 							<Icon path={ICONS.info} size={20} />
@@ -570,17 +583,17 @@ export function SkillHome({
 			<div className="ngm-about-actions">
 				{!more && rest.length > 0 && (
 					<Button variant="quiet" onClick={() => setMore(true)}>
-						More ({rest.length})
+						{t('More ({count})', { count: rest.length })}
 					</Button>
 				)}
 				{runner.canTakeIn && (
 					<Button variant="quiet" onClick={() => setWish('')}>
-						Make a skill of your own
+						{t('Make a skill of your own')}
 					</Button>
 				)}
 				{runner.canTakeIn && (
 					<Button variant="quiet" onClick={() => void takeIn()}>
-						Add a skill from a file
+						{t('Add a skill from a file')}
 					</Button>
 				)}
 			</div>
@@ -713,7 +726,7 @@ function SkillDetails({
 }
 
 /** Speaking an answer: the words go into the box above, for the person to read and change. */
-function Microphone({ voiceInput }: { voiceInput: ReturnType<typeof useVoice> }) {
+function Microphone({ voiceInput, t }: { voiceInput: ReturnType<typeof useVoice>; t: Translate }) {
 	const { Button } = usePrimitives()
 	if (!voiceInput.available) return null
 	const { status } = voiceInput
@@ -727,28 +740,30 @@ function Microphone({ voiceInput }: { voiceInput: ReturnType<typeof useVoice> })
 						variant="primary"
 						className="ngm-about-mic"
 						data-listen
-						aria-label={`Download ${formatBytes(wanted.sizeBytes)}`}
+						aria-label={t('Download {size}', { size: formatBytes(wanted.sizeBytes) })}
 						onClick={() => void voiceInput.setUp(wanted)}
 					>
 						<Icon path={ICONS.down} size={40} />
 					</Button>
 					<p>
-						Press the arrow to get what I need to hear you: {formatBytes(wanted.sizeBytes)}, once.
-						Then it works without the internet.
+						{t(
+							'Press the arrow to get what I need to hear you: {size}, once. Then it works without the internet.',
+							{ size: formatBytes(wanted.sizeBytes) },
+						)}
 					</p>
 					<Button variant="quiet" onClick={voiceInput.dismissSetup}>
-						Not now
+						{t('Not now')}
 					</Button>
 				</>
 			) : status.kind === 'getting-ready' ? (
 				<>
 					<Icon path={ICONS.down} size={40} />
 					<progress
-						aria-label="Getting voice ready…"
+						aria-label={t('Getting voice ready…')}
 						max={status.progress?.totalBytes}
 						value={status.progress?.receivedBytes}
 					/>
-					<output>Getting voice ready…</output>
+					<output>{t('Getting voice ready…')}</output>
 				</>
 			) : (
 				<>
@@ -756,7 +771,7 @@ function Microphone({ voiceInput }: { voiceInput: ReturnType<typeof useVoice> })
 						variant={listening ? 'danger' : 'primary'}
 						className="ngm-about-mic"
 						data-listen
-						aria-label={listening ? 'I am done speaking' : 'Speak your answer'}
+						aria-label={listening ? t('I am done speaking') : t('Speak your answer')}
 						disabled={status.kind === 'writing'}
 						onClick={() => void voiceInput.press()}
 					>
@@ -764,9 +779,9 @@ function Microphone({ voiceInput }: { voiceInput: ReturnType<typeof useVoice> })
 					</Button>
 					<output>
 						{listening
-							? 'Listening. Press again when you are done.'
+							? t('Listening. Press again when you are done.')
 							: status.kind === 'writing'
-								? 'Writing it down…'
+								? t('Writing it down…')
 								: ''}
 					</output>
 				</>
@@ -776,15 +791,15 @@ function Microphone({ voiceInput }: { voiceInput: ReturnType<typeof useVoice> })
 }
 
 /** What the skill reads from earlier work, shown so nobody answers without knowing what it started from. */
-function KnownNotes({ notes }: { notes: SkillNote[] }) {
+function KnownNotes({ notes, t }: { notes: SkillNote[]; t: Translate }) {
 	if (!notes.length) return null
 	return (
 		<details className="ngm-about-known">
-			<summary>What I already know ({notes.length})</summary>
+			<summary>{t('What I already know ({count})', { count: notes.length })}</summary>
 			{notes.map((note) => (
 				<div key={note.name}>
 					<p className="ngm-muted">
-						{note.ref === 'team-profile' ? 'What you told me about your work' : note.ref}
+						{note.ref === 'team-profile' ? t('What you told me about your work') : note.ref}
 					</p>
 					<p className="ngm-about-heard">{note.text.replace(/^#.*\n|^_.*_\n/gm, '').trim()}</p>
 				</div>
@@ -814,10 +829,10 @@ export function SkillCard({
 	onAloud: (on: boolean) => void
 }) {
 	const { Button } = usePrimitives()
-	const { skill, run, step } = runner
+	const { skill, run, step, t } = runner
 	const { draft: text, setDraft: setText } = runner
 	const column = useRef<HTMLElement>(null)
-	const reader = useReadAloud('en')
+	const reader = useReadAloud(runner.language)
 	const [row, setRow] = useState<Record<string, string>>({})
 	const [rows, setRows] = useState<Record<string, string>[]>([])
 	const itemBox = useRef<HTMLInputElement>(null)
@@ -852,9 +867,9 @@ export function SkillCard({
 
 	const stop = (
 		<div className="ngm-about-actions">
-			{position > 0 && <Button onClick={runner.back}>Back</Button>}
+			{position > 0 && <Button onClick={runner.back}>{t('Back')}</Button>}
 			<Button variant="quiet" onClick={runner.close}>
-				Stop for now
+				{t('Stop for now')}
 			</Button>
 		</div>
 	)
@@ -866,8 +881,8 @@ export function SkillCard({
 					className="ngm-about-listen"
 					data-listen
 					aria-pressed={aloud}
-					aria-label={aloud ? 'Stop reading aloud' : 'Read this aloud'}
-					title={aloud ? 'Stop reading aloud' : 'Read this aloud'}
+					aria-label={aloud ? t('Stop reading aloud') : t('Read this aloud')}
+					title={aloud ? t('Stop reading aloud') : t('Read this aloud')}
 					onClick={() => {
 						if (aloud) hush()
 						onAloud(!aloud)
@@ -877,11 +892,15 @@ export function SkillCard({
 				</Button>
 			)}
 			<p className="ngm-muted">
-				{skill.title} · step {Math.min(position + 1, total)} of {total}
+				{t('{title} · step {at} of {total}', {
+					title: skill.title,
+					at: Math.min(position + 1, total),
+					total,
+				})}
 			</p>
 			{title && <h3>{title}</h3>}
 			{children}
-			<KnownNotes notes={runner.notes} />
+			<KnownNotes notes={runner.notes} t={t} />
 			{stop}
 		</section>
 	)
@@ -896,7 +915,7 @@ export function SkillCard({
 				<p>{step.fields.say}</p>
 				<div className="ngm-about-actions">
 					<Button variant="primary" onClick={() => runner.answer(true)}>
-						Continue
+						{t('Continue')}
 					</Button>
 				</div>
 			</>,
@@ -913,14 +932,14 @@ export function SkillCard({
 					value={text}
 					onChange={(event) => setText(event.target.value)}
 				/>
-				<Microphone voiceInput={voiceInput} />
+				<Microphone voiceInput={voiceInput} t={t} />
 				<div className="ngm-about-actions">
 					<Button
 						variant="primary"
 						disabled={!text.trim()}
 						onClick={() => runner.answer(text.trim())}
 					>
-						<Icon path={ICONS.check} size={20} /> Next
+						<Icon path={ICONS.check} size={20} /> {t('Next')}
 					</Button>
 				</div>
 			</>,
@@ -934,17 +953,19 @@ export function SkillCard({
 		return frame(
 			<>
 				{item?.text && <Words>{item.text}</Words>}
-				{item?.quote && <p className="ngm-muted">The call says: “{item.quote}”</p>}
+				{item?.quote && (
+					<p className="ngm-muted">{t('The call says: “{quote}”', { quote: item.quote })}</p>
+				)}
 				{items && (
 					<p className="ngm-muted">
-						{itemAt(step, run) + 1} of {items.length}
+						{t('{at} of {total}', { at: itemAt(step, run) + 1, total: items.length })}
 					</p>
 				)}
 				<p className="ngm-muted">{step.fields.why}</p>
 				<div className="ngm-about-actions">
 					{optionsOf(step).map((option) => (
 						<Button key={option} onClick={() => runner.answer(answerOf(option))}>
-							{option}
+							{t(option)}
 						</Button>
 					))}
 				</div>
@@ -962,17 +983,19 @@ export function SkillCard({
 				return
 			}
 			if (!host.fetchText) {
-				setNote('This app cannot open a web address. Paste the words of the call here instead.')
+				setNote(t('This app cannot open a web address. Paste the words of the call here instead.'))
 				return
 			}
 			setReading(true)
 			setNote(null)
+			const unread = () =>
+				setNote(t('I could not read that address. Paste the words of the call here instead.'))
 			try {
 				const { text: page } = pageText(await host.fetchText(link))
-				if (!page.trim()) throw new Error('empty')
-				runner.answer(page.slice(0, MAX_SOURCE_CHARS))
+				if (page.trim()) runner.answer(page.slice(0, MAX_SOURCE_CHARS))
+				else unread()
 			} catch {
-				setNote('I could not read that address. Paste the words of the call here instead.')
+				unread()
 			} finally {
 				setReading(false)
 			}
@@ -986,11 +1009,11 @@ export function SkillCard({
 					value={text}
 					onChange={(event) => setText(event.target.value)}
 				/>
-				<Microphone voiceInput={voiceInput} />
+				<Microphone voiceInput={voiceInput} t={t} />
 				{note && <p role="alert">{note}</p>}
 				<div className="ngm-about-actions">
 					<Button variant="primary" disabled={!text.trim() || reading} onClick={() => void take()}>
-						{reading ? 'Reading…' : 'Read it'}
+						{reading ? t('Reading…') : t('Read it')}
 					</Button>
 				</div>
 			</>,
@@ -1002,24 +1025,24 @@ export function SkillCard({
 		const { proposal } = runner
 		if (runner.busy || (!proposal && !runner.problem)) {
 			return frame(
-				<p>Reading it carefully. This can take a minute.</p>,
-				'Looking for what decides it',
+				<p>{t('Reading it carefully. This can take a minute.')}</p>,
+				t('Looking for what decides it'),
 			)
 		}
 		if (runner.problem || !proposal) {
-			return frame(<p role="alert">{runner.problem}</p>, 'I could not do that')
+			return frame(<p role="alert">{runner.problem}</p>, t('I could not do that'))
 		}
 		if (!proposal.items.length) {
 			return frame(
-				<p>I found nothing that matches. Go back and check the text you gave me.</p>,
-				'Nothing found',
+				<p>{t('I found nothing that matches. Go back and check the text you gave me.')}</p>,
+				t('Nothing found'),
 			)
 		}
 		return frame(
 			<>
-				<p className="ngm-muted">Untick anything that is not right.</p>
+				<p className="ngm-muted">{t('Untick anything that is not right.')}</p>
 				{proposal.cutOff && (
-					<p role="note">The text is very long, so I read only the first part of it.</p>
+					<p role="note">{t('The text is very long, so I read only the first part of it.')}</p>
 				)}
 				<ul className="ngm-about-shown">
 					{proposal.items.map((item, index) => (
@@ -1039,7 +1062,10 @@ export function SkillCard({
 								/>{' '}
 								{item.text}
 								{proposal.checks[index] && proposal.checks[index] !== 'found' && (
-									<span className="ngm-muted"> (I could not find these words in the text)</span>
+									<span className="ngm-muted">
+										{' '}
+										({t('I could not find these words in the text')})
+									</span>
 								)}
 							</label>
 						</li>
@@ -1051,11 +1077,11 @@ export function SkillCard({
 						disabled={!proposal.kept.some(Boolean)}
 						onClick={() => runner.answer(proposal.items.filter((_, index) => proposal.kept[index]))}
 					>
-						<Icon path={ICONS.check} size={20} /> These are right
+						<Icon path={ICONS.check} size={20} /> {t('These are right')}
 					</Button>
 				</div>
 			</>,
-			step.fields.what ? 'What I found' : undefined,
+			step.fields.what ? t('What I found') : undefined,
 		)
 	}
 
@@ -1074,14 +1100,14 @@ export function SkillCard({
 			<>
 				<p className="ngm-muted">{step.fields.why}</p>
 				{rows.length > 0 && (
-					<ul className="ngm-about-shown" aria-label="Rows so far">
+					<ul className="ngm-about-shown" aria-label={t('Rows so far')}>
 						{rows.map((each, index) => (
 							// biome-ignore lint/suspicious/noArrayIndexKey: rows only grow at the end
 							<li key={index}>
 								{rowLines(step, [each])[0]}
 								<Button
 									variant="quiet"
-									aria-label={`Remove ${name(each)}`}
+									aria-label={t('Remove {item}', { item: name(each) })}
 									onClick={() => setRows(rows.filter((_, i) => i !== index))}
 								>
 									<Icon path={ICONS.close} size={16} />
@@ -1093,7 +1119,7 @@ export function SkillCard({
 				<div className="ngm-about-fields">
 					{columns.map((column, index) => (
 						<label key={column}>
-							{column.replace(/^./, (letter) => letter.toUpperCase())}
+							{t(column.replace(/^./, (letter) => letter.toUpperCase()))}
 							<input
 								ref={index === 0 ? itemBox : undefined}
 								className="ngm-input"
@@ -1109,14 +1135,14 @@ export function SkillCard({
 				</div>
 				<div className="ngm-about-actions">
 					<Button onClick={add} disabled={!name(row).trim()}>
-						Add
+						{t('Add')}
 					</Button>
 					<Button
 						variant="primary"
 						disabled={!rows.length && !name(row).trim()}
 						onClick={() => runner.answer(name(row).trim() ? [...rows, row] : rows)}
 					>
-						That is everything
+						{t('That is everything')}
 					</Button>
 				</div>
 			</>,
@@ -1128,7 +1154,7 @@ export function SkillCard({
 		const count = limitOf(step, text)
 		if (runner.busy) {
 			return frame(
-				<p>Writing it from what you told me. This can take a minute.</p>,
+				<p>{t('Writing it from what you told me. This can take a minute.')}</p>,
 				step.fields.ask,
 			)
 		}
@@ -1137,29 +1163,35 @@ export function SkillCard({
 				<>
 					<p role="alert">{runner.problem}</p>
 					<div className="ngm-about-actions">
-						<Button onClick={runner.rewrite}>Try again</Button>
+						<Button onClick={runner.rewrite}>{t('Try again')}</Button>
 					</div>
 				</>,
-				'I could not write it',
+				t('I could not write it'),
 			)
 		}
 		return frame(
 			<>
-				<p className="ngm-muted">Read it, and change anything that is not right. It is yours.</p>
+				<p className="ngm-muted">
+					{t('Read it, and change anything that is not right. It is yours.')}
+				</p>
 				<textarea
 					className="ngm-input ngm-about-draft"
-					aria-label={step.fields.ask ?? 'The text'}
+					aria-label={step.fields.ask ?? t('The text')}
 					value={text}
 					onChange={(event) => setText(event.target.value)}
 				/>
-				<Microphone voiceInput={voiceInput} />
+				<Microphone voiceInput={voiceInput} t={t} />
 				{count && (
 					<p
 						role={count.over ? 'alert' : undefined}
 						className={count.over ? undefined : 'ngm-muted'}
 					>
-						{count.count} of {count.limit} {count.unit}
-						{count.over ? ': a little too long' : ''}
+						{t('{count} of {limit} {unit}', {
+							count: count.count,
+							limit: count.limit,
+							unit: t(count.unit),
+						})}
+						{count.over ? `: ${t('a little too long')}` : ''}
 					</p>
 				)}
 				<div className="ngm-about-actions">
@@ -1168,9 +1200,9 @@ export function SkillCard({
 						disabled={!text.trim()}
 						onClick={() => runner.answer(text.trim())}
 					>
-						<Icon path={ICONS.check} size={20} /> This is right
+						<Icon path={ICONS.check} size={20} /> {t('This is right')}
 					</Button>
-					<Button onClick={runner.rewrite}>Write it again</Button>
+					<Button onClick={runner.rewrite}>{t('Write it again')}</Button>
 				</div>
 			</>,
 			step.fields.ask,
@@ -1178,7 +1210,7 @@ export function SkillCard({
 	}
 
 	// Anything else the engine runs by itself, or this screen cannot yet show.
-	return frame(<p>This step is not available in this app yet.</p>)
+	return frame(<p>{t('This step is not available in this app yet.')}</p>)
 }
 
 function Finished({
@@ -1187,40 +1219,40 @@ function Finished({
 	onNext,
 }: { runner: SkillRunner; host: NgomateHost; onNext: (text: string) => void }) {
 	const { Button } = usePrimitives()
-	const { skill, run } = runner
+	const { skill, run, t } = runner
 	if (!skill || !run) return null
 	const keep = skill.steps.find((each) => each.kind === 'keep')
 	const budget = skill.steps.find((each) => each.fields.use === 'budget_totals')
 	const verdict = skill.steps.find((each) => each.fields.use === 'qualify_summary')
 	const currency = String(run.data.currency ?? '').trim()
-	const locale = 'en'
+	const locale = runner.language
 	return (
 		<section className="ngm-about" aria-label={skill.title} aria-live="polite">
 			<h3>{skill.title}</h3>
-			{budget && <Table source={budgetTable(run.data[budget.id] as Budget, currency, locale)} />}
+			{budget && <Table source={budgetTable(run.data[budget.id] as Budget, currency, locale, t)} />}
 			{verdict && (
 				<>
-					<p>{outcomeWords((run.data[verdict.id] as Verdicts).summary.outcome)}</p>
-					<Table source={verdictList(run.data[verdict.id] as Verdicts, false)} />
+					<p>{outcomeWords((run.data[verdict.id] as Verdicts).summary.outcome, t)}</p>
+					<Table source={verdictList(run.data[verdict.id] as Verdicts, false, t)} />
 				</>
 			)}
 			<div className="ngm-about-actions">
 				<Button variant="primary" onClick={() => void runner.save()}>
-					Save {keep?.fields.file ?? 'my file'}
+					{t('Save {file}', { file: keep?.fields.file ?? t('my file') })}
 				</Button>
-				{runner.saved && <output>Saved.</output>}
+				{runner.saved && <output>{t('Saved.')}</output>}
 			</div>
 			{skill.leaves && (
 				<div className="ngm-about-actions">
 					<Button onClick={() => void runner.keep()} disabled={runner.kept}>
-						Keep this for later
+						{t('Keep this for later')}
 					</Button>
-					{runner.kept && <output>Kept. Later skills and the assistant can use it.</output>}
+					{runner.kept && <output>{t('Kept. Later skills and the assistant can use it.')}</output>}
 				</div>
 			)}
 			{keep?.fields.next && (
 				<div className="ngm-about-next">
-					<p className="ngm-muted">One next step</p>
+					<p className="ngm-muted">{t('One next step')}</p>
 					<div className="ngm-about-try">
 						<Button
 							onClick={() => {
@@ -1235,7 +1267,7 @@ function Finished({
 			)}
 			<div className="ngm-about-actions">
 				<Button variant="quiet" onClick={runner.close}>
-					Close
+					{t('Close')}
 				</Button>
 			</div>
 		</section>

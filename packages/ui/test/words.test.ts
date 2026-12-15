@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
+import { listOf, parseSkillFile } from '@ngomate/core'
 import { describe, expect, it } from 'vitest'
 import { QUESTIONS, aboutText, fileText, readAbout, toldOn } from '../src/about.js'
 import { TABLES, WELCOME_LANGUAGES, wordsFor } from '../src/words/index.js'
@@ -15,6 +16,8 @@ function asked(): string[] {
 		'material.ts',
 		'readAloud.ts',
 		'facts.ts',
+		'SkillRun.tsx',
+		'skillFile.ts',
 	]) {
 		const code = source(name)
 		// Each call, with any choice between two sentences inside it.
@@ -39,7 +42,31 @@ function asked(): string[] {
 		for (const each of [question.heading, question.ask, question.why, question.more])
 			found.add(each)
 	}
+	// The words of the skills that come with the app, as a person reads them.
+	for (const skill of shippedSkills()) {
+		found.add(skill.title)
+		found.add(skill.description)
+		for (const step of skill.steps) {
+			for (const key of ['ask', 'why', 'say', 'file', 'next']) {
+				if (step.fields[key]) found.add(step.fields[key] as string)
+			}
+			for (const key of ['options']) {
+				for (const option of listOf(step.fields[key])) found.add(option)
+			}
+			// A column is shown with a capital letter, as the row card writes it.
+			for (const column of listOf(step.fields.columns)) {
+				found.add(column.replace(/^./, (letter) => letter.toUpperCase()))
+			}
+		}
+	}
 	return [...found]
+}
+
+function shippedSkills() {
+	const folder = new URL('../../../apps/desktop/src/skills/', import.meta.url)
+	return readdirSync(folder, { withFileTypes: true })
+		.filter((entry) => entry.isDirectory())
+		.map((entry) => parseSkillFile(readFileSync(new URL(`${entry.name}/SKILL.md`, folder), 'utf8')))
 }
 
 describe('the welcome screens in other languages', () => {

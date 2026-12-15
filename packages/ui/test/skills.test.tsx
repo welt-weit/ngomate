@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
 import {
 	type ModelClient,
 	type SkillStep,
@@ -657,5 +658,71 @@ file: Thank you
 		await userEvent.click(screen.getByRole('button', { name: 'Stop for now' }))
 		await userEvent.click(await screen.findByRole('button', { name: 'Add this skill' }))
 		await waitFor(() => expect(written).toEqual(['thank-a-helper']))
+	})
+})
+
+/** A skill as the app ships it, with the words the tables translate. */
+const shipped = (name: string) =>
+	parseSkillFile(
+		readFileSync(
+			`${import.meta.dirname}/../../../apps/desktop/src/skills/${name}/SKILL.md`,
+			'utf8',
+		),
+	)
+
+describe('a skill in the person’s own language', () => {
+	it('shows the questions, buttons and result in Spanish, and keeps the answers the engine reads', async () => {
+		const host = createFakeHost({ settings: { language: 'es' } })
+		const saved: [string, string][] = []
+		host.saveDocument = async (name, text) => saved.push([name, text]) > 0
+		render(
+			<NgomateApp
+				host={{ ...host, skills: [shipped('small-budget'), shipped('do-we-qualify')] }}
+			/>,
+		)
+		// The home screen and the skill's title are in Spanish where the app has the words.
+		expect(
+			await screen.findByText('Haz un presupuesto pequeño'.replace('Haz un', 'Armar un')),
+		).toBeTruthy()
+		await userEvent.click(screen.getByRole('button', { name: /^Armar un presupuesto pequeño/ }))
+		await userEvent.type(
+			await screen.findByLabelText('¿Para qué es el dinero? Una frase.'),
+			'Reparar la bomba',
+		)
+		await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
+		await userEvent.type(await screen.findByLabelText('¿En qué moneda cuentas?'), 'USD')
+		await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
+		await userEvent.type(await screen.findByLabelText('Concepto'), 'Sellos')
+		await userEvent.type(screen.getByLabelText('Cantidad'), '4')
+		await userEvent.type(screen.getByLabelText('Costo unitario'), '12,50')
+		await userEvent.click(screen.getByRole('button', { name: 'Eso es todo' }))
+		expect(await screen.findByText(/Total · 50.00 USD/)).toBeTruthy()
+		await userEvent.click(screen.getByRole('button', { name: 'Guardar Nuestro presupuesto' }))
+		await waitFor(() => expect(saved).toHaveLength(1))
+		// The file is in the person's language too, numbers as they write them, and the rows kept the names the sums read.
+		expect(saved[0]?.[0]).toBe('Nuestro presupuesto.md')
+		expect(saved[0]?.[1]).toContain('Hecho el')
+		expect(saved[0]?.[1]).toContain('| Concepto | Cantidad | Costo unitario | Total |')
+		expect(saved[0]?.[1]).toContain('**50,00 USD**')
+	})
+
+	it('answers a pick in the engine’s own words whatever the button says', async () => {
+		const host = createFakeHost({ settings: { language: 'es' } })
+		render(<NgomateApp host={{ ...host, skills: [shipped('do-we-qualify')] }} />)
+		await userEvent.click(
+			await screen.findByRole('button', { name: /^¿Cumplimos los requisitos\?/ }),
+		)
+		await userEvent.type(
+			await screen.findByLabelText(
+				'Trae la convocatoria del financiador: pega su dirección web o adjunta el documento.',
+			),
+			'Only registered non-profits in East Africa may apply for this call. The grant ceiling is 50,000 euros.',
+		)
+		await userEvent.click(screen.getByRole('button', { name: 'Leerlo' }))
+		await userEvent.click(await screen.findByRole('button', { name: 'Esto es correcto' }))
+		await userEvent.click(await screen.findByRole('button', { name: 'no' }))
+		await userEvent.click(await screen.findByRole('button', { name: 'no se sabe' }))
+		// "no" and "no se sabe" were taken as no and unknown: the check ruled the person out.
+		expect(await screen.findByText(/te deja fuera/)).toBeTruthy()
 	})
 })
