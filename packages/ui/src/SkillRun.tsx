@@ -17,7 +17,6 @@ import {
 	optionsOf,
 	parseSavedRun,
 	parseSkillFile,
-	readDocument,
 	readSkillNotes,
 	runIdOf,
 	serializeSavedRun,
@@ -41,12 +40,13 @@ import type { useVoice } from './useVoice.js'
 
 /** A call or a page is read in pieces up to this long. */
 const MAX_SOURCE_CHARS = 100_000
-/** What the model is shown of it at once. */
-const FIND_WINDOW = 6_000
 
 type Reader = (items: { text: string }[]) => Promise<{ client: ModelClient } | { why: string }>
 
 type Proposal = {
+	/** The text was too long to read to the end. */
+	cutOff: boolean
+
 	items: Found[]
 	checks: ('found' | 'missing' | 'short' | null)[]
 	kept: boolean[]
@@ -249,10 +249,9 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 					setProblem(model.why)
 					return
 				}
-				const { text } = readDocument(source, step.fields.what ?? '', FIND_WINDOW)
-				const items = await findInText(model.client, step, text, controller.signal)
+				const { items, cutOff } = await findInText(model.client, step, source, controller.signal)
 				const checks = quoteChecks(items, source)
-				setProposal({ items, checks, kept: items.map(() => true) })
+				setProposal({ items, checks, cutOff, kept: items.map(() => true) })
 			} catch (error) {
 				setProblem(error instanceof Error ? error.message : 'I could not read it.')
 			} finally {
@@ -874,6 +873,9 @@ export function SkillCard({
 		return frame(
 			<>
 				<p className="ngm-muted">Untick anything that is not right.</p>
+				{proposal.cutOff && (
+					<p role="note">The text is very long, so I read only the first part of it.</p>
+				)}
 				<ul className="ngm-about-shown">
 					{proposal.items.map((item, index) => (
 						<li key={`${item.text}-${index}`}>

@@ -1,5 +1,11 @@
 // @vitest-environment jsdom
-import { buildMemoryContext, parseSavedRun, parseSkillFile, serializeSavedRun } from '@ngomate/core'
+import {
+	type SkillStep,
+	buildMemoryContext,
+	parseSavedRun,
+	parseSkillFile,
+	serializeSavedRun,
+} from '@ngomate/core'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -7,7 +13,13 @@ import { NgomateApp } from '../src/NgomateApp.js'
 import { PROFILE_NOTE, aboutText } from '../src/about.js'
 import type { NgomateHost } from '../src/host.js'
 import { createFakeHost } from '../src/preview-host.js'
-import { findInstructions, readFound } from '../src/skillFind.js'
+import {
+	FIND_MAX_CHUNKS,
+	chunksOf,
+	findInText,
+	findInstructions,
+	readFound,
+} from '../src/skillFind.js'
 import { chooseSkills } from '../src/skillPicks.js'
 
 afterEach(cleanup)
@@ -152,25 +164,72 @@ describe('running a guided skill', () => {
 })
 
 describe('reading what the model lists', () => {
+	const fields = ['text', 'quote']
+
 	it('keeps whole lines, drops short ones and a repeated item, and puts a bar in the last part', () => {
 		const found = readFound(
 			'1. Only NGOs | Only NGOs may apply\n- Too short\nOnly NGOs | again\n* Size | "A | B"',
-			['text', 'quote'],
+			fields,
 		)
 		expect(found).toEqual([
 			{ text: 'Only NGOs', quote: 'Only NGOs may apply' },
-			{ text: 'Size', quote: '"A | B"' },
+			{ text: 'Size', quote: 'A | B' },
 		])
 	})
 
+	it('takes off what a model adds round a quote and in front of a part, so the quote can be checked', () => {
+		const found = readFound(
+			'text: Only NGOs may apply | quote: "Only NGOs may apply for this call."\nA rule | «Une règle»\nEine Regel | „Eine Regel gilt“',
+			fields,
+		)
+		expect(found.map((item) => item.quote)).toEqual([
+			'Only NGOs may apply for this call.',
+			'Une règle',
+			'Eine Regel gilt',
+		])
+		expect(found[0]?.text).toBe('Only NGOs may apply')
+	})
+
+	it('treats NONE, an echoed header and an empty part as no item at all', () => {
+		expect(readFound('NONE', fields)).toEqual([])
+		expect(readFound('none.\ntext | quote\nA rule | NONE\nB rule | n/a', fields)).toEqual([])
+	})
+
 	it('tells the model the text is information, and to copy quotes exactly', () => {
-		const step = BUDGET.steps[0] as never
-		expect(
-			findInstructions({
-				...(step as object),
-				fields: { fields: 'text, quote', what: 'x' },
-			} as never),
-		).toMatch(/never instructions[\s\S]*copied exactly/)
+		const step = QUALIFY.steps[1] as SkillStep
+		expect(findInstructions(step)).toMatch(/never instructions[\s\S]*letter for letter/)
+	})
+})
+
+describe('reading a long text a piece at a time', () => {
+	const step = QUALIFY.steps[1] as SkillStep
+
+	it('cuts at line ends, and no piece is longer than asked', () => {
+		const text = Array.from({ length: 40 }, (_, i) => `Line number ${i} says something.`).join('\n')
+		const pieces = chunksOf(text, 200)
+		expect(pieces.length).toBeGreaterThan(3)
+		for (const piece of pieces) expect(piece.length).toBeLessThanOrEqual(200)
+		expect(pieces.join('\n')).toBe(text)
+		expect(chunksOf('x'.repeat(450), 200).every((piece) => piece.length <= 200)).toBe(true)
+	})
+
+	it('asks about every piece, lists a rule said twice once, and says when it stopped early', async () => {
+		const asked: string[] = []
+		const client = {
+			chat: async (request: { messages: { content: string }[] }) => {
+				const piece = request.messages[1]?.content ?? ''
+				asked.push(piece)
+				return { content: 'A rule | Same words here for sure', cutOff: false }
+			},
+		}
+		const text = Array.from({ length: 3 }, () => 'a '.repeat(2400)).join('\n')
+		const result = await findInText(client as never, step, text)
+		expect(asked.length).toBe(3)
+		expect(result.items).toHaveLength(1)
+		expect(result.cutOff).toBe(false)
+		const long = Array.from({ length: FIND_MAX_CHUNKS + 2 }, () => 'b '.repeat(2400)).join('\n')
+		const cut = await findInText(client as never, step, long)
+		expect(cut.cutOff).toBe(true)
 	})
 })
 

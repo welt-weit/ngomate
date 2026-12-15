@@ -21,7 +21,7 @@ why: Every condition is checked against these words, so nothing is guessed.
 kind: find
 from: call
 fields: text, quote
-what: Every condition of the call that decides who may apply, such as who, where, what size, what for and by when. Give each as one plain sentence, and the exact words of the call it comes from.
+what: Every rule in the text that an applicant has to meet, written as a full sentence that states the rule itself and starts from what the text says, never as a short heading. The rules are about the kind of organisation and where it is, amounts and size limits, what the money may be used for, how long the project may last, what has to be shown or submitted, and the deadline. A text that states no such rule, such as news or a letter, has none: reply NONE.
 
 ## answers
 kind: pick
