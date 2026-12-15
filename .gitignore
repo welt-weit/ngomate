@@ -15,3 +15,12 @@ apps/desktop/src-tauri/icons/ios/
 packages/tauri/Cargo.lock
 storybook-static/
 .DS_Store
+
+# Pages made from the skills by apps/site/scripts/pages.mjs
+apps/site/skills/
+apps/site/connectors/
+apps/site/de/
+apps/site/es/
+apps/site/fr/
+apps/site/pt/
+apps/site/public/skills/

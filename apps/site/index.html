@@ -6,12 +6,12 @@
 		<title>NGOmate: a free AI assistant for NGOs that runs on your own computer</title>
 		<meta
 			name="description"
-			content="NGOmate is a free, open-source AI assistant for the back-office work of NGOs. Responsible and low-carbon by design, it runs a small open-weight model on your own computer, with no subscription."
+			content="NGOmate is a free, open-source AI assistant for the back-office work of NGOs and community groups. Talk to it in your own language, let it walk you through proposals and budgets one question at a time, and keep everything on your own computer, with no subscription."
 		/>
 		<meta property="og:title" content="NGOmate" />
 		<meta
 			property="og:description"
-			content="A free, open-source AI assistant for NGO back-office work. Responsible, low-carbon, and running on your own computer."
+			content="A free, open-source AI assistant for NGO back-office work. Speak instead of typing, in your own language. Responsible, low-carbon, and running on your own computer."
 		/>
 		<meta property="og:type" content="website" />
 		<meta property="og:url" content="https://ngomate.org/" />
@@ -37,8 +37,13 @@
 					<img src="/mark-light.svg" alt="" width="36" height="36" />
 				</picture>
 				NGOmate
+				<span class="alpha">Alpha</span>
 			</a>
-			<a href="https://github.com/welt-weit/ngomate">GitHub</a>
+			<nav class="nav" aria-label="NGOmate">
+				<a href="skills/">Skills</a>
+				<a href="connectors/">Connectors</a>
+				<a href="https://github.com/welt-weit/ngomate">GitHub</a>
+			</nav>
 		</header>
 
 		<main>
@@ -52,12 +57,14 @@
 					<li>Responsible AI</li>
 					<li>Low-carbon by design</li>
 					<li>Private by default</li>
+					<li>Speak instead of typing</li>
 					<li>Free and open source</li>
 				</ul>
 				<p class="lead">
-					NGOmate is free and open source. It runs on an open-weight model on your computer, so there
-					is no subscription to pay, and what you type stays with you unless you connect something
-					else.
+					NGOmate is free and open source. You can talk to it instead of typing, in your own
+					language, and it walks you through the paperwork one question at a time. It runs on an
+					open-weight model on your computer, so there is no subscription to pay, and what you say
+					or type stays with you unless you connect something else.
 				</p>
 				<div class="actions">
 					<!-- Fixed file names on the latest release, attached by the Release workflow. -->
@@ -89,7 +96,7 @@
 					>
 				</div>
 				<p class="soon">
-					An early preview, free. The model is a separate download inside the app.
+					An alpha version, free. The model is a separate download inside the app.
 					<a href="https://github.com/welt-weit/ngomate/releases">All downloads</a>, including .deb
 					and .rpm · <a href="https://github.com/welt-weit/ngomate">Code on GitHub</a>
 				</p>
@@ -116,6 +123,63 @@
 					finding funding, drafting and reporting with a model small enough for an ordinary laptop.
 					No hosted AI service is needed, and you decide what, if anything, leaves your computer.
 				</p>
+				<p>
+					It is made for people who run community organisations with little money and little time,
+					often in a second language: someone who would rather say what they need than write a
+					prompt, and who needs a funder's call or a budget made plain before they spend a week on
+					it.
+				</p>
+			</section>
+
+			<section>
+				<h2>Step by step, in your own words</h2>
+				<ul class="features">
+					<li>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+						<h3>Speak instead of typing</h3>
+						<p>
+							Press the microphone and say it. It is turned into text on your computer, and the recording is not kept.
+						</p>
+					</li>
+					<li>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>
+						<h3>In your language</h3>
+						<p>
+							Choose your language once. Speech and answers follow it. The welcome screens and guided skills come in five languages; the rest of the app is still English. The translations are first versions, and we are looking for native readers to check them.
+						</p>
+					</li>
+					<li>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h3M4 12h3M4 18h3M11 6h9M11 12h9M11 18h9"/></svg></span>
+						<h3><a href="skills/">Guided skills</a></h3>
+						<p>
+							Seven skills ask one plain question at a time. You can stop and pick up later. Each has a
+							<a href="skills/">page of its own</a>, in five languages.
+						</p>
+					</li>
+					<li>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
+						<h3>Do we qualify?</h3>
+						<p>
+							Bring a funder's call. NGOmate lists its conditions, each with the words it comes from, and asks you about each one. Sums are added up by the app, not the model.
+						</p>
+					</li>
+					<li>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span>
+						<h3>Skills you can read, change and share</h3>
+						<p>
+							A skill is a plain text file in the open
+							<a href="https://agentskills.io">Agent Skills</a> layout. Read it before you add it, or have one drafted and try it first.
+						</p>
+					</li>
+					<li>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5"/></svg></span>
+						<h3>It learns about your work once</h3>
+						<p>
+							Tell it about your organisation by talking or typing, or give it notes and links. It
+							keeps that as a page you can read and change, and offers the skills that fit first.
+						</p>
+					</li>
+				</ul>
 			</section>
 
 			<section class="principles">
@@ -169,14 +233,17 @@
 				<h2>What it does</h2>
 				<ul class="features">
 					<li>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
 						<h3>Chat with a local model</h3>
 						<p>The model is a separate download. You can also point NGOmate at a model server you run.</p>
 					</li>
 					<li>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span>
 						<h3>Draft from your documents</h3>
 						<p>It reads the PDF, Word and text files you give it and drafts from them.</p>
 					</li>
 					<li>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5"/></svg></span>
 						<h3>Memory you can read</h3>
 						<p>
 							Memory is kept as plain Markdown files you can read, edit and delete. It asks before
@@ -184,7 +251,8 @@
 						</p>
 					</li>
 					<li>
-						<h3>Connect your other tools</h3>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg></span>
+						<h3><a href="connectors/">Connect your other tools</a></h3>
 						<p>
 							Connectors use the open
 							<a href="https://modelcontextprotocol.io">Model Context Protocol</a>. Anything that
@@ -192,10 +260,35 @@
 						</p>
 					</li>
 					<li>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></svg></span>
 						<h3>Ready-made tasks</h3>
 						<p>
 							Find funding opportunities, draft a proposal section, or write an update or report. A
 							connected service can bring ready-made tasks of its own.
+						</p>
+					</li>
+					<li>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+						<h3>Tasks that run on a schedule</h3>
+						<p>
+							A weekly status every Monday, written to a note or a file. A job never changes
+							anything on its own: what it asks to change waits for you.
+						</p>
+					</li>
+					<li>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14a6.5 6.5 0 0 1 3.5 6"/></svg></span>
+						<h3>Work as a team</h3>
+						<p>
+							Share notes and tasks through storage you already have, such as a shared folder,
+							Nextcloud or an S3 bucket. Nothing goes through us.
+						</p>
+					</li>
+					<li>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span>
+						<h3>Follows your AI-use policy</h3>
+						<p>
+							Pick an Open, Standard or Strict policy. What your policy keeps on your computer is
+							only ever read by the local model, and connectors are held to the same rules.
 						</p>
 					</li>
 				</ul>
@@ -233,7 +326,7 @@
 				<h2>The engine: a commons of what works</h2>
 				<p class="lead">
 					Small organizations keep learning the same lessons on their own: what a funder really
-					wants, how a pilot actually went, what failed and why. We are building the largest open
+					wants, how a pilot actually went, what failed and why. We are building an open
 					knowledge graph of civil society's field experience, a commons that belongs to the sector,
 					and it is what NGOmate draws on. The model on your laptop stays small; what it can look up
 					keeps growing.
@@ -303,6 +396,7 @@
 				</figure>
 				<ul class="features">
 					<li>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14a6.5 6.5 0 0 1 3.5 6"/></svg></span>
 						<h3>Projects share what they learned</h3>
 						<p>
 							When a project ends, the team writes down what worked and what didn't, in its own words,
@@ -311,6 +405,7 @@
 						</p>
 					</li>
 					<li>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></span>
 						<h3>A graph, not a pile of documents</h3>
 						<p>
 							Case studies, guides and funder knowledge, sorted the way the sector already works: by
@@ -319,6 +414,7 @@
 						</p>
 					</li>
 					<li>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span>
 						<h3>Your assistant draws on it</h3>
 						<p>
 							Connect the commons and NGOmate looks things up before it answers, naming the entries
@@ -343,23 +439,27 @@
 				<ul class="features roadmap">
 					<li>
 						<span class="stage">Next</span>
-						<h3>Follows your AI-use policy</h3>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h3M4 12h3M4 18h3M11 6h9M11 12h9M11 18h9"/></svg></span>
+						<h3>The rest of the paperwork, as skills</h3>
 						<p>
-							Pick an Open, Standard or Strict policy and NGOmate keeps to it: what your policy keeps
-							on your computer is only ever read by the local model, and connectors are held to the
-							same rules.
+							Explain a funder's call in plain words, answer an application within its limits, turn
+							a meeting into actions, report to a funder, and match receipts to a budget. Skills
+							that read a call or a document, and a way to share skills between organisations.
 						</p>
 					</li>
 					<li>
 						<span class="stage">Next</span>
-						<h3>One memory for the whole team</h3>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>
+						<h3>More languages, read by the people who speak them</h3>
 						<p>
-							Everyone works from the same rules, funders and decisions. Keep it on storage you run,
-							with the sign-in you already use, or let us host it.
+							More of the app in more languages, with every translation checked by a native speaker
+							before it is called finished. A language we do not have can be added as a plain
+							table.
 						</p>
 					</li>
 					<li>
 						<span class="stage">Later</span>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span>
 						<h3>A model trained for NGO work</h3>
 						<p>
 							An open-weight model tuned for funding calls, deadlines, eligibility and reporting, in
@@ -369,6 +469,7 @@
 					</li>
 					<li>
 						<span class="stage">Later</span>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/></svg></span>
 						<h3>An open benchmark for the sector</h3>
 						<p>
 							Real NGO tasks, public results. So anyone can see which models actually do this work,
@@ -377,6 +478,7 @@
 					</li>
 					<li>
 						<span class="stage">Later</span>
+						<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5 4.8 4.8 0 0 1 17 18z"/></svg></span>
 						<h3>With you in the field</h3>
 						<p>
 							A mobile app for teams on the move, and NGOmate built into the
@@ -475,11 +577,14 @@
 			<section>
 				<h2>Where it stands</h2>
 				<p>
-					NGOmate is an early preview: chat, drafting from your documents, memory, connectors and
-					the three ready-made tasks work. The plans under “Where it's going” are still to come.
+					NGOmate is an alpha version: chat, speaking instead of typing, drafting from your
+					documents, memory, connectors, jobs, teams, the AI-use policy and seven guided skills
+					work. The plans under “Where it's going” are still to come. We have tested it on our own
+					computers, with made-up data; how it does on an old computer, with a real microphone and
+					real funder calls, is what we are checking next, and we will say what we find.
 				</p>
 				<p>
-					The installers are not signed yet, so your computer will warn you the first time. On a
+					Not every installer is signed yet, so your computer may warn you the first time. If it does, on a
 					Mac, open it once, then choose <strong>Open Anyway</strong> under System Settings →
 					Privacy &amp; Security. On Windows, choose <strong>More info</strong> →
 					<strong>Run anyway</strong>.

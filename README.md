@@ -10,7 +10,7 @@
 [![Check](https://github.com/welt-weit/ngomate/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/welt-weit/ngomate/actions/workflows/check.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2f8c7a.svg)](LICENSE)
 [![Website](https://img.shields.io/badge/website-ngomate.org-0f2a2e.svg)](https://ngomate.org)
-![Status: early preview](https://img.shields.io/badge/status-early%20preview-e8a33d.svg)
+![Status: alpha](https://img.shields.io/badge/status-alpha-e8a33d.svg)
 
 [Download](#download) · [Website](https://ngomate.org) · [Report an issue](https://github.com/welt-weit/ngomate/issues) · [Getting started](#getting-started)
 
@@ -20,10 +20,12 @@
 
 NGOmate helps the people who run small NGOs with the writing and searching that eat their week. You give it your notes, a funder's question or a report you wrote last year, and it drafts the proposal section, the supporter update or the report for you to check and finish. Connected to a search service, it looks for open funding calls that fit your organization.
 
+You can speak to it instead of typing, in your own language, and it can walk you through the paperwork one question at a time: shaping an idea into a project, planning the work, building a small budget, checking whether you qualify for a call.
+
 It does this with an AI model that runs on your own laptop. There is no subscription, no account, and your documents do not go to anyone's servers unless you connect something yourself.
 
 > [!NOTE]
-> NGOmate is an early preview, and things will change.
+> NGOmate is in alpha, and things will change.
 
 ## Download
 
@@ -45,6 +47,7 @@ These always point to the latest release. Every version, with the files named by
 - [Download](#download)
 - [What you can do with it](#what-you-can-do-with-it)
 - [Features](#features)
+- [Guided skills](#guided-skills)
 - [Working as a team](#working-as-a-team)
 - [Knowledge base](#knowledge-base)
 - [What leaves your computer](#what-leaves-your-computer)
@@ -78,7 +81,9 @@ Each task is a plain text file, so you can read what it tells the model and chan
 - **At home on a Mac**: its commands are in the menu bar with the usual shortcuts, including Settings (⌘,) and switching teams (⌘1 to ⌘9).
 - **Flags what it can't back up**: dates and links that don't come from your material or a tool are marked, so you know what to check.
 - **Speak instead of typing**: press the microphone in the message field and what you say is written into it, for you to read before sending. Speech is turned into text on your computer with Whisper (whisper.cpp, built into the app); the voice model, 30 to 550 MB depending on the one you pick under **Built-in tools**, is downloaded once, after you agree, on the first press. The recording is not kept.
-- **Your language**: choose it under **Built-in tools** and speech is heard as that language and answers are written in it. If it is heard badly, add a speech model made for it (a Whisper model in whisper.cpp's format). The app's own labels are in English.
+- **Your language**: choose it under **Built-in tools** and speech is heard as that language and answers are written in it. If it is heard badly, add a speech model made for it (a Whisper model in whisper.cpp's format). The welcome screens and the guided skills are in English, German, French, Spanish and Portuguese (first versions, not yet read by native speakers); the rest of the app's labels are in English.
+- **Learns about your work once**: tell it about your organization by talking or typing, or give it notes and links, in any language. It keeps that as a page you can read and change, offers the skills that fit first, and uses it as background.
+- **Guided skills**: step-by-step skills that ask one plain question at a time, by voice or typing, and keep what you answered. See [Guided skills](#guided-skills).
 - **Your own tasks**: make a task in a short form, or say what you want and the assistant drafts it with you in a chat, shown as a card above it until you save it. The same works for jobs, and from any answer with **Make a task or job from this**. Built-in tasks can be copied and changed.
 - **Follows your AI-use policy**: NGOmate keeps to **Standard** until you choose otherwise under **Set up → AI-use policy** (Open, Strict, or none); everything beyond the choice and a few questions sits under **Advanced settings**. Before a conversation leaves for a model server, it can swap names, email addresses and phone numbers for stand-ins such as `[PERSON_1]` and put them back in the answer; the table of who is who stays here. A model server you approve can be trusted more than others, and an organisation can place a policy on its computers that the app cannot loosen (a `policy.json` in the policy format, in `/Library/Application Support/NGOmate/` on macOS, `%ProgramData%\NGOmate\` on Windows or `/etc/ngomate/` on Linux; one that cannot be read counts as Strict). A team sees monthly counts of what was held back, never content. You can also keep any one conversation on this computer. You label a few places once (your notes, each team, each connector, and the documents you attach) as public, internal, confidential, personal, sensitive personal or secret. What the policy keeps here is only ever read by the model on this computer: a conversation holding it answers there, even when you chose a model server, and calls no connector; secrets are never used at all. Above the message box it says where the conversation will go, and why, before you send; under **Open**, personal data leaves only once you have taken out who it is about and confirmed. It keeps to the policy from the start; **Watch only**, under Advanced settings, instead says underneath each answer what it would have held back. A team can share its policy as the least every member keeps to. A record of what it held back stays on your computer, without anything a conversation said. The written policy for each template can be downloaded beside it. The format is the JSON Schema in `packages/core/schema/ai-use-policy.schema.json`.
 
@@ -87,6 +92,29 @@ Each task is a plain text file, so you can read what it tells the model and chan
 
 > [!WARNING]
 > Local models make mistakes, including mixing up real figures. Check names and numbers before you use a draft.
+
+## Guided skills
+
+A guided skill is a short list of steps the app walks you through, one card at a time: a question, why it is asked, and one way to answer (type it, say it, or press a button). What you answer is kept as you go, so you can stop and pick it up where you left off. At the end you get a file to save and one next step.
+
+Seven come with the app:
+
+| Skill | What you get |
+|---|---|
+| Shape an idea into a project | The problem, who it is for and what changes, in a short text |
+| Ask your community | Questions to take into the field, and how to note the answers |
+| Plan the work | Activities, who does them and when, by month |
+| Say how you will know it worked | Two or three things to count, how, how often and who counts |
+| Build a small budget | Lines and totals, added up by the app, not by the model |
+| First message to a funder or partner | A short message for you to change and send yourself |
+| Do we qualify? | A funder's call broken into its conditions, each with the words of the call it comes from, checked against the text |
+
+- **What the model does and does not do.** It reads a call and lists conditions, and writes a short text from your answers. Sums, limits and the check that quoted words are really in the text are done by the app. A condition whose words cannot be found is shown, never counted. The text you read is yours to change before it counts.
+- **Notes between skills.** A skill can read what an earlier one left, and leaves its result only when you press **Keep this for later**; the assistant reads those notes too.
+- **In your own language.** The cards, the saved file and the seven skills are in English, German, French, Spanish and Portuguese. A sentence without words in your language shows in English; a table for another language can be added with `addLanguage`.
+- **Where to find them.** On the first screen, and under **Tasks → Skills, step by step**, where a row's menu can set a reminder job to do one on a day you choose (a skill asks you things, so a job can only remind you).
+- **A skill is a file you can read.** It is a folder with a `SKILL.md` in the open [Agent Skills](https://agentskills.io) layout: a header, instructions, and the steps, each under a `## id` heading starting with a `kind:` line (say, ask, pick, read, find, rows, compute, write, check, keep). A skill file cannot hold code. Our own fields (title, notes read and left, author, version, language, licence) sit inside `metadata`.
+- **Add, share, make.** **Add a skill from a file** shows what it does, step by step, and the file word for word, and adds it only when you press the button; **Export** writes the file. **Make a skill of your own** drafts one from what you say you want help with, reads it back, lets you try it first, and keeps it only if you add it. A skill you made or took in is unreviewed: read it before you rely on it, especially if it touches law, money or safety.
 
 ## Working as a team
 

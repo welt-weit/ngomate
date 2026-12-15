@@ -410,6 +410,17 @@ figcaption {
 	margin-bottom: 0;
 }
 
+.roadmap li {
+	position: relative;
+}
+
+.roadmap .stage {
+	position: absolute;
+	top: 1.25rem;
+	inset-inline-end: 1.35rem;
+	margin: 0;
+}
+
 .stage {
 	display: inline-block;
 	margin-bottom: 0.4rem;
@@ -504,4 +515,64 @@ footer p {
 	width: 100%;
 	height: 100%;
 	pointer-events: none;
+}
+
+/* The pages made from the skills and connectors: a row of links in the header, the language links, and the
+   numbered steps. */
+.nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.25rem;
+	justify-content: flex-end;
+}
+
+.languages {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	margin: 0 0 1rem;
+	color: var(--muted);
+	font-size: 0.95rem;
+}
+
+.languages strong {
+	color: var(--text);
+}
+
+.steps {
+	margin: 0;
+	padding-inline-start: 1.5rem;
+}
+
+.steps li {
+	margin-block: 0.5rem;
+}
+
+.hero.skill {
+	text-align: start;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 3rem;
+	height: 3rem;
+	margin-block-end: var(--ngm-space-2, 0.5rem);
+	border-radius: 0.6rem;
+	background: color-mix(in srgb, var(--accent) 22%, transparent);
+	color: var(--link);
+}
+
+.alpha {
+	margin-inline-start: 0.5rem;
+	padding: 0.1rem 0.55rem;
+	border-radius: 999px;
+	background: var(--accent);
+	color: var(--accent-text);
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	vertical-align: middle;
 }
