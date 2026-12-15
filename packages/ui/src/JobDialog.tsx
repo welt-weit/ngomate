@@ -14,6 +14,7 @@ import {
 import { useEffect, useId, useState } from 'react'
 import type { JobDraft } from './drafts.js'
 import { usePrimitives } from './primitives.js'
+import { isSkillTask } from './skillTasks.js'
 import { isOwnTask } from './useOwnTasks.js'
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
@@ -209,7 +210,7 @@ export function JobDialog({
 						setProblem('Pick the task this job runs.')
 						return
 					}
-					if (forTeam && isOwnTask(choice.task.id)) {
+					if (forTeam && (isOwnTask(choice.task.id) || isSkillTask(choice.task.id))) {
 						setProblem(
 							"A job for the team cannot run one of your own tasks: the others' computers do not have it.",
 						)
@@ -291,7 +292,7 @@ export function JobDialog({
 						)}
 						{tasks
 							// A team job runs on any member's computer, which has none of this person's own tasks.
-							.filter((each) => !forTeam || !isOwnTask(each.task.id))
+							.filter((each) => !forTeam || !(isOwnTask(each.task.id) || isSkillTask(each.task.id)))
 							.map((each) => (
 								<option key={each.task.id} value={each.task.id}>
 									{each.task.title}
@@ -316,8 +317,11 @@ export function JobDialog({
 								const team = event.target.value === 'team'
 								setForTeam(team)
 								// A team job cannot run one of this person's own tasks: another is picked.
-								if (team && isOwnTask(taskId))
-									setTaskId(tasks.find((each) => !isOwnTask(each.task.id))?.task.id ?? '')
+								if (team && (isOwnTask(taskId) || isSkillTask(taskId)))
+									setTaskId(
+										tasks.find((each) => !(isOwnTask(each.task.id) || isSkillTask(each.task.id)))
+											?.task.id ?? '',
+									)
 							}}
 						>
 							<option value="me">Just me, on this computer</option>

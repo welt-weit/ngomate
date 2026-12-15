@@ -16,6 +16,7 @@ import {
 import { makeId } from './format.js'
 import type { AnswerNotice } from './host.js'
 import { effectivePolicy, mayCallConnector, ownPolicy } from './policyCheck.js'
+import { isSkillTask } from './skillTasks.js'
 import { type ChatDeps, answerRequest, makeChange, newConversation } from './useChat.js'
 import type { TeamTask } from './useTeam.js'
 
@@ -152,6 +153,84 @@ export type JobRunDeps = {
 }
 
 /**
+ * A job for a skill: when it is due it leaves a note saying so. No model is asked and nothing is read, so
+ * the AI-use policy has nothing to hold back. The skill itself is done by the person, with the app open.
+ */
+async function remindOfSkill(
+	deps: JobRunDeps,
+	job: JobFile,
+	state: JobState,
+	run: JobRun,
+	ranAt: Date,
+	dueAt: Date,
+): Promise<JobState> {
+	const task = deps.tasks.find((each) => each.id === job.task)
+	if (!task)
+		return afterFailure(
+			state,
+			job,
+			{
+				...run,
+				outcome: 'failed',
+				reason: `The skill "${job.task}" is not there any more. If it is gone for good, delete this job and make it again.`,
+			},
+			ranAt,
+		)
+	const destination = job.destination
+	if (deps.by !== undefined || (destination.kind !== 'note' && destination.kind !== 'file'))
+		return afterRun(
+			state,
+			job,
+			{
+				...run,
+				outcome: 'held',
+				reason:
+					'A reminder to do a skill goes to a note or a file of your own. Make the job again with one of those.',
+			},
+			ranAt,
+		)
+	if (destination.kind === 'file' && !deps.chat.host.files)
+		return afterRun(
+			state,
+			job,
+			{
+				...run,
+				outcome: 'held',
+				reason: 'This app cannot write files to a folder. Make the job again with a note.',
+			},
+			ranAt,
+		)
+	const skill = task.title.replace(/^Remind me: /, '')
+	const late = latenessNote(dueAt, ranAt)
+	const text = [
+		`It is time to do the skill "${skill}" (${dayOf(dueAt)}).`,
+		job.inputs.trim() ? `Why: ${job.inputs.trim()}` : '',
+		late ?? '',
+		'Open Tasks, then Skills, and start it. It picks up what your earlier skills left.',
+	]
+		.filter(Boolean)
+		.join('\n\n')
+	let note = destinationNote(destination, dueAt, job.zone)
+	try {
+		if (destination.kind === 'file')
+			note = (await deps.chat.host.files?.writeNew(destination.folder, `${note}.md`, text)) ?? note
+		else await deps.chat.host.memory.write(note, text)
+	} catch (err) {
+		return afterFailure(
+			state,
+			job,
+			{
+				...run,
+				outcome: 'failed',
+				reason: `The reminder could not be written to "${note}": ${err instanceof Error ? err.message : String(err)}`,
+			},
+			ranAt,
+		)
+	}
+	return afterRun(state, job, { ...run, outcome: 'done', note }, ranAt)
+}
+
+/**
  * Runs a job once and returns its state after: the next date, and this run at the top of its list.
  * Nothing is ever changed on the model's say-so: a change it asks for is refused and listed in what the
  * run writes. A run that could not write is tried again shortly, then left until the next date.
@@ -187,6 +266,7 @@ export async function runJob(
 	// it would write to the wrong team, or run another team's task of the same name.
 	if (deps.by === undefined && job.team !== undefined && job.team !== deps.teamId)
 		return held('This job uses a team that is not open now. Open that team for it to run.')
+	if (isSkillTask(job.task)) return remindOfSkill(deps, job, state, run, ranAt, dueAt)
 	const teamTask = deps.teamTasks.find((item) => item.task.id === job.task)
 	const task = deps.tasks.find((each) => each.id === job.task) ?? teamTask?.task
 	// Tried again rather than held: a team's tasks are read a moment after the team opens, and a date

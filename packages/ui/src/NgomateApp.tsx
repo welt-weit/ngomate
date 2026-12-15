@@ -79,6 +79,7 @@ import {
 	usePrimitives,
 } from './primitives.js'
 import { selectAllInConversation } from './select-all.js'
+import { skillAsTask, useSkillList } from './skillTasks.js'
 import { monthOf, teamCounts } from './teamCounts.js'
 import { listConnectorTools } from './useChat.js'
 import { useIdleUnload } from './useIdleUnload.js'
@@ -497,7 +498,13 @@ function AppContent({
 	// A job keeps the model loaded while it runs, without counting as a conversation it would wait for.
 	const own = useOwnTasks(host)
 	// The built-in tasks and the person's own: what a chat or a job can run, beside the team's.
-	const allTasks = useMemo(() => [...host.tasks, ...own.tasks], [host.tasks, own.tasks])
+	// The guided skills too, as the reminders a job can make: they are not listed as ready-made tasks.
+	const skillList = useSkillList(host, settings?.workGroup)
+	const skillTasks = useMemo(() => skillList.map(skillAsTask), [skillList])
+	const allTasks = useMemo(
+		() => [...host.tasks, ...own.tasks, ...skillTasks],
+		[host.tasks, own.tasks, skillTasks],
+	)
 	// Set once the conversation list's own delete is defined, further down.
 	const removeRunRef = useRef<(id: string) => Promise<void>>(async () => {})
 	const teamConnectors = useMemo(
@@ -1174,6 +1181,24 @@ function AppContent({
 	})
 
 	const taskGroups: { title: string; tasks: WorkTask[] }[] = [
+		{
+			title: 'Skills, step by step',
+			tasks: skillList.map((skill) => ({
+				key: `skill:${skill.id}`,
+				label: skill.title,
+				text: skill.title,
+				title: skill.description,
+				run: () => startNew({ skill: skill.id }),
+				actions: jobs.available
+					? [
+							{
+								label: 'Remind me to do this…',
+								onClick: () => setJobForm({ initial: { task: `skill:${skill.id}` } }),
+							},
+						]
+					: undefined,
+			})),
+		},
 		{
 			title: 'Yours',
 			tasks: own.tasks.map((task) => ({

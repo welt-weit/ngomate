@@ -533,6 +533,8 @@ function fitToText(field: HTMLTextAreaElement) {
 
 export type ChatStart = {
 	task?: TaskFile
+	/** A guided skill to open in this chat, by its id. */
+	skill?: string
 	prompt?: { definition: PromptDefinition; text: string }
 	/**
 	 * Something to make in this chat: the draft, given to it once it has been read, and the person's
@@ -610,6 +612,8 @@ export function Chat({
 
 	useEffect(() => {
 		if (!start || start.making) return
+		// A skill is opened further down, once the chat has its skills in hand.
+		if (start.skill) return
 		setTask(start.task)
 		setPrompt(start.prompt)
 		onStarted()
@@ -805,6 +809,17 @@ export function Chat({
 	}
 
 	const skillRun = useSkillRun(deps.host, factReader, language)
+
+	// A skill chosen from the list of tasks opens here, once.
+	const { start: startSkill, skills: skillsInHand } = skillRun
+	useEffect(() => {
+		if (!start?.skill) return
+		const found = skillsInHand.find((each) => each.id === start.skill)
+		// The skills in hand are read as the chat opens: wait for them rather than drop the request.
+		if (!found && !skillsInHand.length) return
+		if (found) startSkill(found)
+		onStarted()
+	}, [start, skillsInHand, startSkill, onStarted])
 
 	// A question about their work is on screen. A task or a sent message takes the box back.
 	const answering =

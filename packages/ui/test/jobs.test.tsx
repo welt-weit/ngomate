@@ -5,6 +5,7 @@ import {
 	type ModelReply,
 	newJobState,
 	parseSchedule,
+	parseSkillFile,
 } from '@ngomate/core'
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
@@ -13,6 +14,7 @@ import { NgomateApp } from '../src/NgomateApp.js'
 import { DEFAULT_SETTINGS, type Settings } from '../src/host.js'
 import { createFakeHost } from '../src/preview-host.js'
 import { checkLines, forTeamRun, runJob } from '../src/runJob.js'
+import { skillAsTask } from '../src/skillTasks.js'
 import type { ChatDeps } from '../src/useChat.js'
 import { type ListedJob, droppedRuns } from '../src/useJobs.js'
 
@@ -546,5 +548,86 @@ describe('the chats of runs a job no longer lists', () => {
 		const before = [listed([ran(1, 'a')], true)]
 		expect(droppedRuns(before, [listed([ran(4, 'd')], true)], false)).toEqual([])
 		expect(droppedRuns(before, [listed([ran(4, 'd')], true)], true)).toEqual(['a'])
+	})
+})
+
+describe('a skill in the list of tasks and jobs', () => {
+	const SKILL = parseSkillFile(`---
+name: plan-the-work
+description: "Plans the work."
+metadata:
+  title: "Plan the work"
+---
+
+## months
+kind: ask
+ask: How many months?
+why: The plan fits inside them.
+
+## file
+kind: keep
+file: Our work plan
+`)
+	const reminder = (overrides: Partial<JobFile> = {}) =>
+		job({
+			id: 'plan',
+			title: 'Plan the work',
+			task: 'skill:plan-the-work',
+			inputs: 'The funder asks for a plan next week.',
+			destination: { kind: 'note', name: 'Plan reminder {date}' },
+			...overrides,
+		})
+
+	it('is listed among the tasks, and opens the skill when chosen', async () => {
+		const host = createFakeHost()
+		render(<NgomateApp host={{ ...host, skills: [SKILL] }} />)
+		const work = await screen.findByRole('complementary', { name: 'Your work' })
+		await userEvent.click(within(work).getByRole('button', { name: 'Tasks' }))
+		await userEvent.click(await within(work).findByRole('button', { name: 'Plan the work' }))
+		expect(await screen.findByLabelText('How many months?')).toBeTruthy()
+	})
+
+	it('can be made into a reminder from its row', async () => {
+		const host = createFakeHost()
+		render(<NgomateApp host={{ ...host, skills: [SKILL] }} />)
+		const work = await screen.findByRole('complementary', { name: 'Your work' })
+		await userEvent.click(within(work).getByRole('button', { name: 'Tasks' }))
+		await choose(work, 'Plan the work', /^Remind me to do this/)
+		expect(((await screen.findByLabelText('Task')) as HTMLSelectElement).value).toBe(
+			'skill:plan-the-work',
+		)
+	})
+
+	it('writes a note when it is due, asks no model, and says what to open', async () => {
+		const { host, deps } = setup([])
+		const task = skillAsTask(SKILL)
+		const after = await runJob(
+			{ ...deps, tasks: [...deps.tasks, task] },
+			reminder(),
+			state(),
+			signal,
+			() => due,
+		)
+		expect(after.runs[0]?.outcome).toBe('done')
+		const text = (await host.memory.read('Plan reminder 2026-11-30')) ?? ''
+		expect(text).toContain('It is time to do the skill "Plan the work"')
+		expect(text).toContain('The funder asks for a plan next week.')
+		expect(text).toContain('Tasks, then Skills')
+	})
+
+	it('fails with a reason when the skill is gone, and is held for a team or a tool', async () => {
+		const { deps } = setup([])
+		const task = skillAsTask(SKILL)
+		const gone = await runJob(deps, reminder(), state(), signal, () => due)
+		// A failure is tried again shortly, and the reason waits on the job meanwhile.
+		expect(gone.problem).toMatch(/not there any more/)
+		const tool = await runJob(
+			{ ...deps, tasks: [...deps.tasks, task] },
+			reminder({ destination: { kind: 'tool', name: 'save', field: 'body', args: {} } }),
+			state(),
+			signal,
+			() => due,
+		)
+		expect(tool.runs[0]?.outcome).toBe('held')
 	})
 })
