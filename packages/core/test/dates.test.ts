@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { extractDates, findDatesNotIn, findUnsourcedDates } from '../src/dates.js'
 
 describe('dates', () => {
+	it('does not read a day that the month does not have', () => {
+		expect(extractDates('31 June 2027').size).toBe(0)
+		expect(extractDates('30 February 2027').size).toBe(0)
+		expect(extractDates('29 February 2028').has('2028-02-29')).toBe(true)
+		expect(extractDates('29 February 2027').size).toBe(0)
+	})
+
 	it('reads a date as each language writes it', () => {
 		for (const written of [
 			'2027-03-15',

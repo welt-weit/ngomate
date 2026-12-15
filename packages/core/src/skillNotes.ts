@@ -25,7 +25,7 @@ export async function readSkillNotes(memory: MemoryStore, skill: SkillFile): Pro
 /**
  * Keeps what a skill made as the note it says it leaves, for later skills and for the assistant, which
  * reads every note. Returns the note's name, or null for a skill that leaves nothing. It replaces the
- * skill's own earlier note, and never touches another's.
+ * skill's own earlier note (marked with the skill's name), and never touches another's: it returns null then.
  */
 export async function keepSkillNote(
 	memory: MemoryStore,
@@ -34,6 +34,10 @@ export async function keepSkillNote(
 ): Promise<string | null> {
 	const name = noteNameOf(skill.leaves)
 	if (!name || name === PROFILE_NOTE) return null
-	await memory.write(name, text)
+	// A note somebody else wrote, or another skill, is not ours to replace: ours carries the skill's mark.
+	const mark = `<!-- skill: ${skill.id} -->`
+	const there = await memory.read(name).catch(() => null)
+	if (there?.trim() && !there.startsWith(mark)) return null
+	await memory.write(name, `${mark}\n${text}`)
 	return name
 }

@@ -121,14 +121,15 @@ function headerOf(block: string) {
 		const at = line.indexOf(':')
 		if (/^\s/.test(line)) {
 			if (inMetadata && at > 0) metadata.set(line.slice(0, at).trim(), scalar(line.slice(at + 1)))
-			else if (key && !inMetadata) top.set(key, `${top.get(key)} ${line.trim()}`)
+			else if (key && !inMetadata) top.set(key, `${top.get(key)} ${line.trim()}`.trim())
 			continue
 		}
 		if (at <= 0) continue
 		key = line.slice(0, at).trim()
 		const value = line.slice(at + 1).trim()
 		inMetadata = key === 'metadata' && value === ''
-		if (!inMetadata) top.set(key, scalar(value))
+		// A block scalar (`>` or `|`) holds its text on the lines under it, which are joined above.
+		if (!inMetadata) top.set(key, /^[>|][+-]?$/.test(value) ? '' : scalar(value))
 	}
 	return { top, metadata }
 }

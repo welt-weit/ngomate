@@ -112,7 +112,7 @@ export async function findInText(
 		const reply = await client.chat({
 			messages: [
 				{ role: 'system', content: findInstructions(step) },
-				{ role: 'user', content: `Text:\n"""\n${piece}\n"""` },
+				{ role: 'user', content: `Text:\n"""\n${piece.replaceAll('"""', "'''")}\n"""` },
 			],
 			tools: [],
 			maxOutputTokens: 1_500,

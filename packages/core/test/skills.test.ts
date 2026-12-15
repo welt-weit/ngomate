@@ -104,6 +104,13 @@ describe('a skill file', () => {
 		).toThrow(/Two steps/)
 	})
 
+	it('reads a description written as a block, the way other tools write it', () => {
+		const skill = parseSkillFile(
+			'---\nname: block-one\ndescription: >\n  Helps with\n  a thing.\n---\n## a\nkind: say\nsay: Hi.\n',
+		)
+		expect(skill.description).toBe('Helps with a thing.')
+	})
+
 	it('lets a long line go on over the next', () => {
 		const skill = parseSkillFile(`${head}## a\nkind: say\nsay: One\n  and two.\n`)
 		expect(skill.steps[0]?.fields.say).toBe('One and two.')
@@ -386,7 +393,14 @@ describe('notes a skill reads and leaves', () => {
 		const { notes, store } = memory()
 		const skill = load('small-budget')
 		expect(await keepSkillNote(store, skill, 'Total 50')).toBe('budget')
-		expect(notes.get('budget')).toBe('Total 50')
+		expect(notes.get('budget')).toBe('<!-- skill: small-budget -->\nTotal 50')
+		// Its own earlier note is replaced.
+		expect(await keepSkillNote(store, skill, 'Total 60')).toBe('budget')
+		expect(notes.get('budget')).toContain('Total 60')
+		// A note it did not make is left alone.
+		notes.set('budget', 'Our own words')
+		expect(await keepSkillNote(store, skill, 'Total 70')).toBeNull()
+		expect(notes.get('budget')).toBe('Our own words')
 		expect(await keepSkillNote(store, { ...skill, leaves: '' }, 'x')).toBeNull()
 		expect(await keepSkillNote(store, { ...skill, leaves: 'team-profile' }, 'x')).toBeNull()
 		expect(notes.has(PROFILE_NOTE)).toBe(false)

@@ -52,7 +52,10 @@ const SHORT_YEAR = /(^|[^\d./-])(\d{2})\.(\d{2})\.(\d{2})(?![\d./-]*\d)/g
 type Written = { start: number; end: number; readings: string[] }
 
 function reading(year: string, month: number, day: number): string[] {
-	if (month < 1 || month > 12 || day < 1 || day > 31) return []
+	if (month < 1 || month > 12 || day < 1) return []
+	// The day has to exist in that month: "31 June" and "30 February" are not dates.
+	const whole = year.length === 2 ? 2000 + Number(year) : Number(year)
+	if (day > new Date(Date.UTC(whole, month, 0)).getUTCDate()) return []
 	return [`${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`]
 }
 

@@ -353,7 +353,10 @@ describe('picking a skill up again', () => {
 		// Back at the second question, with the first answer still kept.
 		await userEvent.type(await screen.findByLabelText('Which money?'), 'USD')
 		await userEvent.click(screen.getByRole('button', { name: 'Back' }))
-		expect(await screen.findByLabelText('What is the money for?')).toBeTruthy()
+		// Back shows the answer the person gave, not an empty box.
+		expect(
+			((await screen.findByLabelText('What is the money for?')) as HTMLTextAreaElement).value,
+		).toBe('Pump repair')
 		await userEvent.click(screen.getByRole('button', { name: 'Stop for now' }))
 		// Back to the very first question with nothing answered: nothing to pick up.
 		await waitFor(async () => expect(await host.skillRuns?.list()).toHaveLength(0))

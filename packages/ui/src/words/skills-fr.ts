@@ -246,4 +246,6 @@ export const skillsFr: Record<string, string> = {
 		'Enregistré. Pour l’utiliser dans une autre application, placez-la dans un dossier nommé {id}, sous le nom SKILL.md.',
 	'That did not work. Try again.': 'Cela n’a pas fonctionné. Essayez à nouveau.',
 	'Guided skills': 'Compétences guidées',
+	'A note with that name is already there and this skill did not make it. It was not replaced.':
+		'Une note de ce nom existe déjà et cette compétence ne l’a pas créée. Elle n’a pas été remplacée.',
 }

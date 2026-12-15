@@ -242,4 +242,6 @@ export const skillsEs: Record<string, string> = {
 		'Guardado. Para usarla en otra app, ponla en una carpeta llamada {id}, con el nombre SKILL.md.',
 	'That did not work. Try again.': 'No funcionó. Inténtalo de nuevo.',
 	'Guided skills': 'Habilidades guiadas',
+	'A note with that name is already there and this skill did not make it. It was not replaced.':
+		'Ya hay una nota con ese nombre y esta habilidad no la creó. No se reemplazó.',
 }

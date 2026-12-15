@@ -37,6 +37,7 @@ import { ICONS, Icon } from './icons.js'
 import { linksIn, pageText } from './material.js'
 import { usePrimitives } from './primitives.js'
 import { spokenCard, useReadAloud } from './readAloud.js'
+import { skillsChanged } from './skillChange.js'
 import { budgetTable, outcomeWords, resultText, verdictList } from './skillFile.js'
 import { type Found, findInText, quoteChecks } from './skillFind.js'
 import { localizeSkill } from './skillLocal.js'
@@ -83,10 +84,16 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 	// What the person has typed or said for the step in front of them, to read before it is kept.
 	const [draft, setDraft] = useState('')
 	const asked = useRef<string | null>(null)
+	// Saves of the run go one after another, so a slow earlier one cannot land after the delete at the end.
+	const saving = useRef<Promise<unknown>>(Promise.resolve())
+	// What a step held when the person came back to it, so going back shows their answer, not an empty box.
+	const [restored, setRestored] = useState<{ skill: string; at: number; value: unknown } | null>(
+		null,
+	)
 	const starting = useRef<string | null>(null)
 	// Which saved run this is, and when it began; and the unfinished ones waiting to be picked up.
 	const identity = useRef<{ id: string; startedAt: string } | null>(null)
-	const latest = useRef({ reader, run, skill, skills: [] as SkillFile[], t })
+	const latest = useRef({ reader, run, skill, skills: [] as SkillFile[], t, restored })
 	const [waiting, setWaiting] = useState<SavedRun[]>([])
 	// Skills the person took in or made, read from their folder: id to the file as it was written.
 	const [own, setOwn] = useState<Record<string, string>>({})
@@ -114,17 +121,19 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		})
 		return [...shipped, ...ownParsed]
 	}, [own, shipped])
-	latest.current = { reader, run, skill, skills, t }
+	latest.current = { reader, run, skill, skills, t, restored }
 	/** The file a skill is, as it would be written to give away: what the person sees is what is saved. */
 	const sourceOf = (skill: SkillFile) => own[skill.id] ?? serializeSkillFile(skill)
 	const addOwn = async (skill: SkillFile, text: string) => {
 		await host.ownSkills?.write(skill.id, text)
 		setOwn((now) => ({ ...now, [skill.id]: text }))
+		skillsChanged()
 		setDrafted(null)
 	}
 	const removeOwn = async (id: string) => {
 		await host.ownSkills?.remove(id)
 		setOwn(({ [id]: _gone, ...rest }) => rest)
+		skillsChanged()
 	}
 
 	const start = useCallback(
@@ -197,6 +206,7 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		setRun(null)
 		setProposal(null)
 		setProblem(null)
+		setRestored(null)
 	}, [])
 	const answer = useCallback(
 		(value: unknown) => {
@@ -204,6 +214,7 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 			setDraft('')
 			setProblem(null)
 			setProposal(null)
+			setRestored(null)
 			setRun(submit(skill, run, value))
 		},
 		[skill, run],
@@ -214,7 +225,15 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		setProposal(null)
 		asked.current = null
 		setDraft('')
-		setRun(back(skill, run))
+		const earlier = back(skill, run)
+		const there = currentStep(skill, earlier)
+		const kept = there && run.data[there.id]
+		setRestored(
+			there && earlier.at !== run.at && kept !== undefined
+				? { skill: skill.id, at: earlier.at, value: kept }
+				: null,
+		)
+		setRun(earlier)
 	}, [skill, run])
 
 	const step = skill && run ? currentStep(skill, run) : null
@@ -227,7 +246,7 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		if (!store || !who || !skill || !run) return
 		// Nothing answered yet is nothing to pick up.
 		if (finished || (run.at === 0 && !Object.keys(run.data).length)) {
-			void store.remove(who.id).catch(() => {})
+			saving.current = saving.current.then(() => store.remove(who.id)).catch(() => {})
 			return
 		}
 		const saved: SavedRun = {
@@ -238,7 +257,9 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 			updatedAt: new Date().toISOString(),
 			run,
 		}
-		void store.write(who.id, serializeSavedRun(saved)).catch(() => {})
+		saving.current = saving.current
+			.then(() => store.write(who.id, serializeSavedRun(saved)))
+			.catch(() => {})
 	}, [host, skill, run, finished])
 	// The unfinished ones, read again whenever no skill is open or the skills in hand change.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `own` decides which saved runs can be read
@@ -309,6 +330,10 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		const step = current && now ? currentStep(current, now) : null
 		if (!writeKey || !current || !now || !step || asked.current === writeKey) return
 		asked.current = writeKey
+		// Coming back to a text the person already wrote shows that text; the model is not asked again.
+		const back = latest.current.restored
+		if (back && back.skill === current.id && back.at === now.at && typeof back.value === 'string')
+			return
 		const gathered = gatheredFor(current, now, step)
 		const controller = new AbortController()
 		setBusy(true)
@@ -365,9 +390,14 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 	const keep = useCallback(async () => {
 		if (!skill || !run) return
 		const today = new Date().toISOString().slice(0, 10)
-		setKept(
-			(await keepSkillNote(host.memory, skill, resultText(skill, run, locale, today, t))) !== null,
-		)
+		const name = await keepSkillNote(host.memory, skill, resultText(skill, run, locale, today, t))
+		setKept(name !== null)
+		if (name === null && skill.leaves.trim() && skill.leaves.trim() !== 'team-profile')
+			setProblem(
+				t(
+					'A note with that name is already there and this skill did not make it. It was not replaced.',
+				),
+			)
 	}, [skill, run, host, locale, t])
 
 	return {
@@ -401,6 +431,9 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		save,
 		keep,
 		t,
+		restored,
+		/** Whether the run is still the one the person was on, for work that finishes later. */
+		isCurrent: (was: Run | null) => latest.current.run === was,
 		language: locale,
 		rewrite,
 		make,
@@ -878,10 +911,17 @@ export function SkillCard({
 	const at = run?.at
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new step starts with empty boxes
 	useEffect(() => {
-		setText('')
-		setRows([])
+		const back = runner.restored
+		const mine = back && back.skill === skill?.id && back.at === at ? back.value : undefined
+		setText(typeof mine === 'string' ? mine : '')
+		setRows(Array.isArray(mine) ? (mine as Record<string, string>[]) : [])
 		setRow({})
 		setNote(null)
+	}, [at])
+	// A new step replaces the card, so the focus goes to its question instead of falling to the page.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: only a change of step moves the focus
+	useEffect(() => {
+		column.current?.querySelector('h3')?.focus({ preventScroll: true })
 	}, [at])
 	const { speak, stop: hush } = reader
 	const listening = voiceInput.status.kind === 'listening'
@@ -911,7 +951,7 @@ export function SkillCard({
 		</div>
 	)
 	const frame = (children: React.ReactNode, title?: string) => (
-		<section ref={column} className="ngm-about" aria-label={skill.title} aria-live="polite">
+		<section ref={column} className="ngm-about" aria-label={skill.title}>
 			{reader.available && (
 				<Button
 					variant="quiet"
@@ -935,7 +975,7 @@ export function SkillCard({
 					total,
 				})}
 			</p>
-			{title && <h3>{title}</h3>}
+			{title && <h3 tabIndex={-1}>{title}</h3>}
 			{children}
 			<KnownNotes notes={runner.notes} t={t} />
 			{stop}
@@ -1029,10 +1069,12 @@ export function SkillCard({
 				setNote(t('I could not read that address. Paste the words of the call here instead.'))
 			try {
 				const { text: page } = pageText(await host.fetchText(link))
+				// The person may have gone back, stopped or started another skill while the page loaded.
+				if (!runner.isCurrent(run)) return
 				if (page.trim()) runner.answer(page.slice(0, MAX_SOURCE_CHARS))
 				else unread()
 			} catch {
-				unread()
+				if (runner.isCurrent(run)) unread()
 			} finally {
 				setReading(false)
 			}

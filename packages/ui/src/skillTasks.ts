@@ -1,6 +1,7 @@
 import { type SkillFile, type TaskFile, parseSkillFile } from '@ngomate/core'
 import { useEffect, useMemo, useState } from 'react'
 import type { NgomateHost } from './host.js'
+import { onSkillsChanged } from './skillChange.js'
 
 /**
  * A skill shows in the list of tasks a job can run as a task of this id. A job for a skill is a reminder:
@@ -29,7 +30,10 @@ export function skillAsTask(skill: SkillFile): TaskFile {
 export function useSkillList(host: NgomateHost, again: unknown): SkillFile[] {
 	const [own, setOwn] = useState<SkillFile[]>([])
 	const shipped = host.skills
-	// biome-ignore lint/correctness/useExhaustiveDependencies: `again` is when to read the folder again
+	// Adding or removing a skill anywhere reads the folder again, not only a change of tab.
+	const [changes, setChanges] = useState(0)
+	useEffect(() => onSkillsChanged(() => setChanges((now) => now + 1)), [])
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `again` and `changes` are when to read the folder again
 	useEffect(() => {
 		let current = true
 		host.ownSkills
@@ -48,7 +52,7 @@ export function useSkillList(host: NgomateHost, again: unknown): SkillFile[] {
 		return () => {
 			current = false
 		}
-	}, [host, again])
+	}, [host, again, changes])
 	return useMemo(
 		() => [
 			...(shipped ?? []),

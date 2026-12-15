@@ -30,7 +30,7 @@ export async function writeText(
 	const reply = await client.chat({
 		messages: [
 			{ role: 'system', content: writeInstructions(step) },
-			{ role: 'user', content: `Answers:\n"""\n${gathered}\n"""` },
+			{ role: 'user', content: `Answers:\n"""\n${gathered.replaceAll('"""', "'''")}\n"""` },
 		],
 		tools: [],
 		maxOutputTokens: 1_200,
