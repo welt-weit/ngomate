@@ -115,6 +115,22 @@ describe('running a guided skill', () => {
 		expect(await screen.findByText('Explain this budget.', { selector: '.ngm-user' })).toBeTruthy()
 	})
 
+	it('takes a spoken answer into the box to read, and keeps it only on Next', async () => {
+		const host = createFakeHost({
+			voice: { heard: 'Pump repair for the well.', installed: ['whisper-base-q5'] },
+		})
+		await open(host, 'Build a small budget')
+		await userEvent.click(await screen.findByRole('button', { name: 'Speak your answer' }))
+		await userEvent.click(await screen.findByRole('button', { name: 'I am done speaking' }))
+		const box = (await screen.findByLabelText('What is the money for?')) as HTMLTextAreaElement
+		await waitFor(() => expect(box.value).toBe('Pump repair for the well.'))
+		// Heard words can be changed before they count.
+		await userEvent.type(box, ' Kanyama.')
+		await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+		expect(await screen.findByLabelText('Which money?')).toBeTruthy()
+		expect((screen.getByLabelText('Which money?') as HTMLTextAreaElement).value).toBe('')
+	})
+
 	it('finds the conditions of a call, asks about each and shows what the call says', async () => {
 		const host = createFakeHost({ settings: {} })
 		await open(host, 'Do we qualify')

@@ -17,12 +17,15 @@ import {
 	submit,
 } from '@ngomate/core'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { formatBytes } from './format.js'
 import type { NgomateHost } from './host.js'
 import { ICONS, Icon } from './icons.js'
 import { linksIn, pageText } from './material.js'
 import { usePrimitives } from './primitives.js'
+import { spokenCard, useReadAloud } from './readAloud.js'
 import { budgetTable, outcomeWords, resultText, verdictList } from './skillFile.js'
 import { type Found, findInText, quoteChecks } from './skillFind.js'
+import type { useVoice } from './useVoice.js'
 
 /** A call or a page is read in pieces up to this long. */
 const MAX_SOURCE_CHARS = 100_000
@@ -47,6 +50,8 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 	const [busy, setBusy] = useState(false)
 	const [proposal, setProposal] = useState<Proposal | null>(null)
 	const [saved, setSaved] = useState(false)
+	// What the person has typed or said for the step in front of them, to read before it is kept.
+	const [draft, setDraft] = useState('')
 	const asked = useRef<string | null>(null)
 	const latest = useRef({ reader, run, skill })
 	latest.current = { reader, run, skill }
@@ -60,6 +65,7 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		asked.current = null
 	}, [])
 	const close = useCallback(() => {
+		setDraft('')
 		setSkill(null)
 		setRun(null)
 		setProposal(null)
@@ -68,6 +74,7 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 	const answer = useCallback(
 		(value: unknown) => {
 			if (!skill || !run) return
+			setDraft('')
 			setProblem(null)
 			setProposal(null)
 			setRun(submit(skill, run, value))
@@ -79,6 +86,7 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		setProblem(null)
 		setProposal(null)
 		asked.current = null
+		setDraft('')
 		setRun(back(skill, run))
 	}, [skill, run])
 
@@ -115,6 +123,12 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		return () => controller.abort()
 	}, [findKey])
 
+	/** Words the microphone heard: added to the box, for the person to read and change. */
+	const hear = useCallback(
+		(heard: string) => setDraft((typed) => (typed.trim() ? `${typed.trimEnd()} ${heard}` : heard)),
+		[],
+	)
+
 	const save = useCallback(async () => {
 		if (!skill || !run) return
 		const today = new Date().toISOString().slice(0, 10)
@@ -129,6 +143,9 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		step,
 		problem,
 		busy,
+		draft,
+		setDraft,
+		hear,
 		proposal,
 		setProposal,
 		saved,
@@ -169,6 +186,69 @@ export function SkillHome({
 	)
 }
 
+/** Speaking an answer: the words go into the box above, for the person to read and change. */
+function Microphone({ voiceInput }: { voiceInput: ReturnType<typeof useVoice> }) {
+	const { Button } = usePrimitives()
+	if (!voiceInput.available) return null
+	const { status } = voiceInput
+	const wanted = voiceInput.needsSetup
+	const listening = status.kind === 'listening'
+	return (
+		<div className="ngm-about-talk">
+			{wanted ? (
+				<>
+					<Button
+						variant="primary"
+						className="ngm-about-mic"
+						data-listen
+						aria-label={`Download ${formatBytes(wanted.sizeBytes)}`}
+						onClick={() => void voiceInput.setUp(wanted)}
+					>
+						<Icon path={ICONS.down} size={40} />
+					</Button>
+					<p>
+						Press the arrow to get what I need to hear you: {formatBytes(wanted.sizeBytes)}, once.
+						Then it works without the internet.
+					</p>
+					<Button variant="quiet" onClick={voiceInput.dismissSetup}>
+						Not now
+					</Button>
+				</>
+			) : status.kind === 'getting-ready' ? (
+				<>
+					<Icon path={ICONS.down} size={40} />
+					<progress
+						aria-label="Getting voice ready…"
+						max={status.progress?.totalBytes}
+						value={status.progress?.receivedBytes}
+					/>
+					<output>Getting voice ready…</output>
+				</>
+			) : (
+				<>
+					<Button
+						variant={listening ? 'danger' : 'primary'}
+						className="ngm-about-mic"
+						data-listen
+						aria-label={listening ? 'I am done speaking' : 'Speak your answer'}
+						disabled={status.kind === 'writing'}
+						onClick={() => void voiceInput.press()}
+					>
+						<Icon path={listening ? ICONS.stop : ICONS.mic} size={40} />
+					</Button>
+					<output>
+						{listening
+							? 'Listening. Press again when you are done.'
+							: status.kind === 'writing'
+								? 'Writing it down…'
+								: ''}
+					</output>
+				</>
+			)}
+		</div>
+	)
+}
+
 function Words({ children }: { children: string }) {
 	return <p className="ngm-about-heard">{children}</p>
 }
@@ -178,10 +258,22 @@ export function SkillCard({
 	runner,
 	host,
 	onNext,
-}: { runner: SkillRunner; host: NgomateHost; onNext: (text: string) => void }) {
+	voiceInput,
+	aloud,
+	onAloud,
+}: {
+	runner: SkillRunner
+	host: NgomateHost
+	onNext: (text: string) => void
+	voiceInput: ReturnType<typeof useVoice>
+	aloud: boolean
+	onAloud: (on: boolean) => void
+}) {
 	const { Button } = usePrimitives()
 	const { skill, run, step } = runner
-	const [text, setText] = useState('')
+	const { draft: text, setDraft: setText } = runner
+	const column = useRef<HTMLElement>(null)
+	const reader = useReadAloud('en')
 	const [row, setRow] = useState({ item: '', quantity: '', unitCost: '' })
 	const [rows, setRows] = useState<{ item: string; quantity: string; unitCost: string }[]>([])
 	const itemBox = useRef<HTMLInputElement>(null)
@@ -195,6 +287,16 @@ export function SkillCard({
 		setRow({ item: '', quantity: '', unitCost: '' })
 		setNote(null)
 	}, [at])
+	const { speak, stop: hush } = reader
+	const listening = voiceInput.status.kind === 'listening'
+	const fetching = voiceInput.status.kind === 'getting-ready'
+	const wanted = voiceInput.needsSetup
+	const showing = `${at}:${runner.busy}:${Boolean(runner.proposal)}`
+	// biome-ignore lint/correctness/useExhaustiveDependencies: read again when another card is shown
+	useEffect(() => {
+		if (aloud && !listening && column.current) speak(spokenCard(column.current))
+		else hush()
+	}, [aloud, showing, listening, fetching, Boolean(wanted), speak, hush])
 	if (!skill || !run) return null
 
 	const total = skill.steps.filter(
@@ -213,7 +315,23 @@ export function SkillCard({
 		</div>
 	)
 	const frame = (children: React.ReactNode, title?: string) => (
-		<section className="ngm-about" aria-label={skill.title} aria-live="polite">
+		<section ref={column} className="ngm-about" aria-label={skill.title} aria-live="polite">
+			{reader.available && (
+				<Button
+					variant="quiet"
+					className="ngm-about-listen"
+					data-listen
+					aria-pressed={aloud}
+					aria-label={aloud ? 'Stop reading aloud' : 'Read this aloud'}
+					title={aloud ? 'Stop reading aloud' : 'Read this aloud'}
+					onClick={() => {
+						if (aloud) hush()
+						onAloud(!aloud)
+					}}
+				>
+					<Icon path={ICONS.speaker} size={24} />
+				</Button>
+			)}
 			<p className="ngm-muted">
 				{skill.title} · step {Math.min(position + 1, total)} of {total}
 			</p>
@@ -250,6 +368,7 @@ export function SkillCard({
 					value={text}
 					onChange={(event) => setText(event.target.value)}
 				/>
+				<Microphone voiceInput={voiceInput} />
 				<div className="ngm-about-actions">
 					<Button
 						variant="primary"
@@ -322,6 +441,7 @@ export function SkillCard({
 					value={text}
 					onChange={(event) => setText(event.target.value)}
 				/>
+				<Microphone voiceInput={voiceInput} />
 				{note && <p role="alert">{note}</p>}
 				<div className="ngm-about-actions">
 					<Button variant="primary" disabled={!text.trim() || reading} onClick={() => void take()}>

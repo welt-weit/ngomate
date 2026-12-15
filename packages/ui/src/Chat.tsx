@@ -814,7 +814,10 @@ export function Chat({
 		!chat.conversation.messages.length
 	// A question's card shows the voice download itself.
 	const onCard = answering && knowing.step.at === 'asking'
-	hearAnswer.current = onCard ? knowing.hear : null
+	// A skill's question that takes words takes what is heard, too.
+	const skillAsks =
+		!skillRun.done && (skillRun.step?.kind === 'ask' || skillRun.step?.kind === 'read')
+	hearAnswer.current = onCard ? knowing.hear : skillAsks ? skillRun.hear : null
 	// Files added then are shown to get to know them, not attached to a message.
 	const { take } = knowing
 	useEffect(() => {
@@ -989,6 +992,9 @@ export function Chat({
 							runner={skillRun}
 							host={deps.host}
 							onNext={(text) => void chat.send(text, {})}
+							voiceInput={voice}
+							aloud={Boolean(deps.settings.readAloud)}
+							onAloud={(on) => onReadAloud?.(on)}
 						/>
 					</div>
 				)}
@@ -1286,7 +1292,7 @@ export function Chat({
 						{voice.problem}
 					</p>
 				)}
-				{voice.needsSetup && !onCard && (
+				{voice.needsSetup && !onCard && !skillAsks && (
 					<Dialog
 						title={welcome('Speak instead of typing')}
 						onClose={voice.dismissSetup}
