@@ -274,7 +274,9 @@ function AppContent({
 
 	const direction = directionOf(welcomeLanguage(settings?.language))
 	useEffect(() => {
-		if (root.current) root.current.dir = direction
+		// Only a right-to-left language sets it: otherwise the page or app around this one decides.
+		if (direction === 'rtl') root.current?.setAttribute('dir', 'rtl')
+		else root.current?.removeAttribute('dir')
 	}, [root, direction])
 	const addons = settings?.addons
 	// biome-ignore lint/correctness/useExhaustiveDependencies: asks again when connectors change

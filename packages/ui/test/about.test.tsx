@@ -9,6 +9,7 @@ import { proposeFacts, readFacts, withFacts } from '../src/facts.js'
 import { material } from '../src/material.js'
 import { createFakeHost } from '../src/preview-host.js'
 import { spokenCard } from '../src/readAloud.js'
+import { addLanguage } from '../src/words/index.js'
 
 afterEach(cleanup)
 
@@ -299,6 +300,20 @@ describe('the one page', () => {
 				'## Who we are\n\n### Our work\nWe dig wells.\n\n### Our projects\nThree wells.',
 				'## What we need\n\nA pump.',
 			].join('\n\n')}\n`,
+		)
+	})
+})
+
+describe('the direction of the screen', () => {
+	it('turns round for a language written from right to left, and leaves it to the page otherwise', async () => {
+		addLanguage({ code: 'qab', label: 'Made up', dir: 'rtl' }, {})
+		const host = createFakeHost({ settings: { language: 'qab' } })
+		const { container } = render(<NgomateApp host={host} />)
+		await screen.findByRole('combobox', { name: 'Your language' })
+		expect(container.querySelector('.ngm-app')?.getAttribute('dir')).toBe('rtl')
+		await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Your language' }), 'de')
+		await waitFor(() =>
+			expect(container.querySelector('.ngm-app')?.hasAttribute('dir')).toBe(false),
 		)
 	})
 })

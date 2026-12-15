@@ -894,8 +894,10 @@ export function GetToKnow({
 					{groups.map((group) => (
 						<div key={group.heading}>
 							<p className="ngm-about-group">{group.heading}</p>
-							{group.items.map((item) => (
-								<p key={item.answer}>
+							{group.items.map((item, at) => (
+								// Two answers can be the same words, so the place is the key.
+								// biome-ignore lint/suspicious/noArrayIndexKey: a fixed list in a fixed order
+								<p key={at}>
 									{item.heading && <strong>{item.heading}: </strong>}
 									{item.answer}
 								</p>
