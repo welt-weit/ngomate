@@ -1,6 +1,6 @@
 [package]
 name = "ngomate-desktop"
-version = "0.0.5"
+version = "0.0.6"
 description = "NGOmate desktop app"
 license = "MIT"
 edition = "2021"
