@@ -334,7 +334,8 @@ pub fn pptx_text(bytes: &[u8], limit: usize) -> Result<String> {
         if text.full() {
             break;
         }
-        let xml = entry_text(&mut archive, name).ok_or_else(|| Error::msg(UNREADABLE))?;
+        // A slide listed in the deck but missing from it is left out; the others are still read.
+        let Some(xml) = entry_text(&mut archive, name) else { continue };
         text.push(&format!("## Slide {}\n", at + 1));
         let before = text.chars;
         slide_text(&xml, &mut text).ok_or_else(|| Error::msg(UNREADABLE))?;
@@ -480,6 +481,24 @@ mod tests {
     fn reads_slides_in_the_order_shown_with_table_rows_on_a_line() {
         let text = pptx_text(&presentation(), 10_000).unwrap();
         assert_eq!(text, "## Slide 1\nWater for all\nYear  | Tanks\n\n## Slide 2\nSecond & last\n\n");
+    }
+
+    #[test]
+    fn leaves_out_a_slide_the_deck_lists_but_does_not_hold() {
+        let slide = r#"<p:sld xmlns:a="a" xmlns:p="p"><a:p><a:r><a:t>Only slide</a:t></a:r></a:p></p:sld>"#;
+        let deck = zipped(&[
+            (
+                "ppt/presentation.xml",
+                r#"<p:presentation xmlns:p="p" xmlns:r="r"><p:sldIdLst><p:sldId id="256" r:id="rId1"/><p:sldId id="257" r:id="rId2"/></p:sldIdLst></p:presentation>"#,
+            ),
+            (
+                "ppt/_rels/presentation.xml.rels",
+                r#"<Relationships><Relationship Id="rId1" Target="slides/slide1.xml"/><Relationship Id="rId2" Target="slides/slide2.xml"/></Relationships>"#,
+            ),
+            ("ppt/slides/slide1.xml", slide),
+        ]);
+        let text = pptx_text(&deck, 10_000).unwrap();
+        assert!(text.contains("Only slide"), "{text}");
     }
 
     #[test]

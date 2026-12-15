@@ -598,6 +598,21 @@ file: Our work plan
 		)
 	})
 
+	it('offers a reminder only a note or a file, never a connector tool or the team notes', async () => {
+		// Connected tools and a team are both there, so a job could be offered every destination.
+		const host = createFakeHost({ teams: ['Riverside'], settings: CONNECTED })
+		render(<NgomateApp host={{ ...host, skills: [SKILL] }} />)
+		const work = await screen.findByRole('complementary', { name: 'Your work' })
+		await userEvent.click(within(work).getByRole('button', { name: 'Tasks' }))
+		await choose(work, 'Plan the work', /^Remind me to do this/)
+		await screen.findByLabelText('Task')
+		const where = (await screen.findByLabelText('Write the result to')) as HTMLSelectElement
+		const offered = [...where.options].map((option) => option.textContent)
+		expect(offered).toContain('My notes')
+		expect(offered).not.toContain('A connector tool')
+		expect(offered.join()).not.toMatch(/team/i)
+	})
+
 	it('writes a note when it is due, asks no model, and says what to open', async () => {
 		const { host, deps } = setup([])
 		const task = skillAsTask(SKILL)

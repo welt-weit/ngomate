@@ -11,6 +11,7 @@ import {
 } from '@ngomate/core'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
+import { StrictMode } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { NgomateApp } from '../src/NgomateApp.js'
 import { PROFILE_NOTE, aboutText } from '../src/about.js'
@@ -100,8 +101,9 @@ kind: keep
 file: Do we qualify
 `)
 
-const open = async (host: ReturnType<typeof createFakeHost>, title: string) => {
-	render(<NgomateApp host={{ ...host, skills: [BUDGET, QUALIFY] }} />)
+const open = async (host: ReturnType<typeof createFakeHost>, title: string, strict = false) => {
+	const app = <NgomateApp host={{ ...host, skills: [BUDGET, QUALIFY] }} />
+	render(strict ? <StrictMode>{app}</StrictMode> : app)
 	await userEvent.click(await screen.findByRole('button', { name: new RegExp(`^${title}`) }))
 }
 
@@ -165,6 +167,19 @@ describe('running a guided skill', () => {
 		await userEvent.click(await screen.findByRole('button', { name: 'not known' }))
 		expect(await screen.findByText(/rules you out/)).toBeTruthy()
 		expect(screen.getByText(/may apply for this call: no/)).toBeTruthy()
+	})
+})
+
+describe('a find step when React runs every effect twice', () => {
+	it('still lists what it found, as the desktop app does in development', async () => {
+		const host = createFakeHost({ settings: {} })
+		await open(host, 'Do we qualify', true)
+		await userEvent.type(
+			await screen.findByLabelText('Bring the call.'),
+			'Only registered non-profits in East Africa may apply for this call.',
+		)
+		await userEvent.click(screen.getByRole('button', { name: 'Read it' }))
+		expect(await screen.findByRole('button', { name: 'These are right' })).toBeTruthy()
 	})
 })
 

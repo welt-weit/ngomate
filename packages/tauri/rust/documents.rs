@@ -81,7 +81,9 @@ struct Pdf {
 
 /// The typed text of each page. The library's own page by page reading stops silently at the first
 /// page it cannot parse, so the pages are walked here.
-fn typed_pages(bytes: &[u8]) -> Result<Vec<String>> {
+/// The typed pages up to the first that takes the text past `limit`, and how many pages the file has: a file
+/// of thousands of pages is not read to the end only to be cut.
+fn typed_pages(bytes: &[u8], limit: usize) -> Result<(Vec<String>, usize)> {
     // The PDF library panics on some malformed files. That must not take the app down.
     let owned = bytes.to_vec();
     std::panic::catch_unwind(move || {
@@ -89,14 +91,20 @@ fn typed_pages(bytes: &[u8]) -> Result<Vec<String>> {
         if document.is_encrypted() {
             document.decrypt("").ok()?;
         }
-        (1..=document.get_pages().len() as u32)
-            .map(|number| {
-                let mut text = String::new();
-                let mut output = pdf_extract::PlainTextOutput::new(&mut text);
-                pdf_extract::output_doc_page(&document, &mut output, number).ok()?;
-                Some(text)
-            })
-            .collect::<Option<Vec<_>>>()
+        let total = document.get_pages().len();
+        let mut pages = Vec::new();
+        let mut chars = 0;
+        for number in 1..=total as u32 {
+            let mut text = String::new();
+            let mut output = pdf_extract::PlainTextOutput::new(&mut text);
+            pdf_extract::output_doc_page(&document, &mut output, number).ok()?;
+            chars += text.chars().count() + 1;
+            pages.push(text);
+            if chars > limit {
+                break;
+            }
+        }
+        Some((pages, total))
     })
     .ok()
     .flatten()
@@ -155,7 +163,11 @@ fn recogniser(_bytes: &[u8]) -> impl FnMut(usize) -> Option<String> + '_ {
 }
 
 fn pdf_text(bytes: &[u8]) -> Result<Pdf> {
-    let pdf = merge_pages(typed_pages(bytes)?, recogniser(bytes), MAX_TEXT_CHARS);
+    let (typed, total) = typed_pages(bytes, MAX_TEXT_CHARS)?;
+    let read = typed.len();
+    let mut pdf = merge_pages(typed, recogniser(bytes), MAX_TEXT_CHARS);
+    // Pages that were never extracted are cut as well.
+    pdf.cut |= read < total;
     if letters(&pdf.text) == 0 {
         return Err(Error::msg(if cfg!(target_os = "macos") {
             "No words could be read on the pages of this PDF."

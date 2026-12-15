@@ -148,6 +148,8 @@ pub fn entries_of(list: &'static [Model], dir: &Path, downloads: &Downloads) -> 
 /// Starts the name of a speech model the person added themselves, which no catalog lists. The file
 /// name is its id.
 const OWN_VOICE: &str = "own-voice-";
+/// The largest voice file taken in: the biggest Whisper models are about three gigabytes.
+const MAX_OWN_VOICE_BYTES: u64 = 4 * 1024 * 1024 * 1024;
 
 /// The file of a speech model the person added, if this id names one that is there. An id from the
 /// window is never used as a path unless it is a plain file name of ours.
@@ -221,6 +223,9 @@ pub async fn add_own_voice(
         }
     }
     let size = tokio::fs::metadata(source).await?.len();
+    if size > MAX_OWN_VOICE_BYTES {
+        return Err(Error::msg("That file is too large to be a voice model."));
+    }
     if let Some(problem) = disk_problem(size, free_disk_bytes(dir)) {
         return Err(Error::msg(problem));
     }
