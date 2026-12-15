@@ -132,6 +132,9 @@ export function JobDialog({
 				? 'team-note'
 				: 'note',
 	)
+	// A reminder to do a skill only ever leaves a note or a file of the person's own.
+	const reminder = isSkillTask(taskId)
+	const place = reminder && (where === 'team-note' || where === 'tool') ? 'note' : where
 	const [folder, setFolder] = useState(before?.kind === 'file' ? before.folder : '')
 	const [toolName, setToolName] = useState(before?.kind === 'tool' ? before.name : '')
 	const [toolField, setToolField] = useState(before?.kind === 'tool' ? before.field : '')
@@ -145,7 +148,7 @@ export function JobDialog({
 	const [wake, setWake] = useState(initialWake)
 	const [tools, setTools] = useState<ToolOption[] | null>(null)
 	const [toolsProblem, setToolsProblem] = useState<string | null>(null)
-	const needsTools = where === 'tool' || sendMode === 'own'
+	const needsTools = place === 'tool' || sendMode === 'own'
 	useEffect(() => {
 		if (!needsTools || tools || !listTools) return
 		listTools().then(setTools, (err) =>
@@ -183,9 +186,9 @@ export function JobDialog({
 
 	const destinationChoices = [
 		!forTeam,
-		forTeam || canWriteTeamNotes || where === 'team-note',
+		!reminder && (forTeam || canWriteTeamNotes || where === 'team-note'),
 		!forTeam && Boolean(chooseFolder || where === 'file'),
-		Boolean(listTools || where === 'tool'),
+		!reminder && Boolean(listTools || where === 'tool'),
 	].filter(Boolean).length
 	return (
 		<Dialog
@@ -218,7 +221,7 @@ export function JobDialog({
 					}
 					const name = title.trim() || choice.task.title
 					// A team job writes where every member sees it: the team's notes or a connector tool.
-					const kind = forTeam ? (where === 'tool' ? 'tool' : 'team-note') : where
+					const kind = forTeam ? (where === 'tool' ? 'tool' : 'team-note') : place
 					const destination: JobDestination =
 						kind === 'file'
 							? { kind, name: noteName.trim() || name, folder }
@@ -404,11 +407,11 @@ export function JobDialog({
 					<label>
 						Write the result to
 						<Select
-							value={forTeam && where !== 'tool' ? 'team-note' : where}
+							value={forTeam && where !== 'tool' ? 'team-note' : place}
 							onChange={(event) => setWhere(event.target.value as typeof where)}
 						>
 							{!forTeam && <option value="note">My notes</option>}
-							{(forTeam || canWriteTeamNotes || where === 'team-note') && (
+							{!reminder && (forTeam || canWriteTeamNotes || where === 'team-note') && (
 								// Shown as it is, even with that team closed: the form never says one thing and
 								// saves another.
 								<option value="team-note">
@@ -421,11 +424,13 @@ export function JobDialog({
 							{!forTeam && (chooseFolder || where === 'file') && (
 								<option value="file">A new file in a folder</option>
 							)}
-							{(listTools || where === 'tool') && <option value="tool">A connector tool</option>}
+							{!reminder && (listTools || where === 'tool') && (
+								<option value="tool">A connector tool</option>
+							)}
 						</Select>
 					</label>
 				)}
-				{where === 'file' && !forTeam && (
+				{place === 'file' && !forTeam && (
 					<div className="ngm-row">
 						<span className={folder ? undefined : 'ngm-muted'}>
 							{folder || 'No folder chosen yet'}
@@ -440,7 +445,7 @@ export function JobDialog({
 						</Button>
 					</div>
 				)}
-				{where === 'tool' ? (
+				{place === 'tool' ? (
 					<ToolFields
 						tools={tools}
 						problem={toolsProblem}
@@ -460,7 +465,7 @@ export function JobDialog({
 					/>
 				) : (
 					<label>
-						{where === 'file' ? 'File name' : forTeam ? 'Team note' : 'Note'}
+						{place === 'file' ? 'File name' : forTeam ? 'Team note' : 'Note'}
 						<Input
 							placeholder={title || choice?.task.title || ''}
 							value={noteName}

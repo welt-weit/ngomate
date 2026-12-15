@@ -86,6 +86,8 @@ export function problemWith(skill: SkillFile, taken: string[]): string | null {
 		)
 	)
 		return 'Use only say, ask, pick, rows, write and keep.'
+	// A skill the model drafted never asks for the connected tools: it only talks and keeps a note.
+	if (skill.tools !== 'none') return 'It must not ask for tools: set tools to none.'
 	if (taken.includes(skill.id)) return `The name ${skill.id} is taken: give it another name.`
 	return null
 }

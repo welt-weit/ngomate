@@ -70,6 +70,8 @@ function page({ lang, path, title, description, body, same }) {
 		<meta property="og:description" content="${esc(description)}" />
 		<meta property="og:type" content="website" />
 		<meta property="og:image" content="https://ngomate.org/og-image.png" />
+		<link rel="canonical" href="https://ngomate.org/${folderOf(lang, same)}${folderOf(lang, same) ? '/' : ''}" />
+		<link rel="alternate" hreflang="x-default" href="https://ngomate.org/${folderOf('en', same)}${folderOf('en', same) ? '/' : ''}" />
 ${LANGS.map(({ code }) => `		<link rel="alternate" hreflang="${code}" href="https://ngomate.org/${folderOf(code, same)}${folderOf(code, same) ? '/' : ''}" />`).join('\n')}
 		<link rel="icon" href="/favicon.ico" sizes="48x48" />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -94,9 +96,9 @@ ${LANGS.map(({ code }) => `		<link rel="alternate" hreflang="${code}" href="http
 			</nav>
 		</header>
 		<main>
-			<p class="languages" aria-label="Language">
+			<nav class="languages" aria-label="${esc(L.languageLabel)}">
 ${LANGS.map(({ code, label }) => (code === lang ? `				<strong lang="${code}">${label}</strong>` : `				<a lang="${code}" hreflang="${code}" href="${toLang(code, same)}">${label}</a>`)).join('\n')}
-			</p>
+			</nav>
 ${body}
 ${lang === 'en' ? '' : `			<p class="muted note"><a href="https://github.com/welt-weit/ngomate/issues">${esc(L.unreviewed)}</a></p>`}
 		</main>
@@ -183,6 +185,8 @@ for (const { code: lang } of LANGS) {
 		.sort((a, b) => a.skill.title.localeCompare(b.skill.title, lang))
 
 	for (const { id, file, skill, english } of local) {
+		// The skill file is only copied once, in English, so every language links to that one copy.
+		const fileLink = `${'../'.repeat(depthOf(folderOf(lang, 'skills', id)))}skills/${id}/SKILL.md`
 		const keep = skill.steps.find((step) => step.kind === 'keep')
 		const asked = skill.steps.filter((step) => ['ask', 'pick', 'rows', 'read'].includes(step.kind))
 		const body = `			<section class="hero skill">
@@ -191,7 +195,7 @@ for (const { code: lang } of LANGS) {
 				<p class="lead">${esc(skill.description)}</p>
 				<div class="actions">
 					<a class="button" href="https://github.com/welt-weit/ngomate/releases/latest">${esc(L.getApp)}</a>
-					<a class="button secondary" href="SKILL.md" download>${esc(L.download)}</a>
+					<a class="button secondary" href="${fileLink}" download>${esc(L.download)}</a>
 				</div>
 			</section>
 			<section>
@@ -216,7 +220,7 @@ ${[...cautions(english, L), L.draft].map((line) => `					<li>${esc(line)}</li>`)
 			<section>
 				<h2>${esc(L.share)}</h2>
 				<p>${esc(L.shareText).replace('Agent Skills', '<a href="https://agentskills.io">Agent Skills</a>').replace('Agent-Skills', '<a href="https://agentskills.io">Agent-Skills</a>')}</p>
-				<p><a href="SKILL.md" download>${esc(id)}/SKILL.md</a> · <a href="https://github.com/welt-weit/ngomate/blob/development/apps/desktop/src/skills/${esc(id)}/SKILL.md">${esc(L.onGithub)}</a></p>
+				<p><a href="${fileLink}" download>${esc(id)}/SKILL.md</a> · <a href="https://github.com/welt-weit/ngomate/blob/development/apps/desktop/src/skills/${esc(id)}/SKILL.md">${esc(L.onGithub)}</a></p>
 			</section>`
 		const path = folderOf(lang, 'skills', id)
 		write(
@@ -246,7 +250,7 @@ ${local
 	.map(
 		({ id, skill }) => `					<li>
 						${icon(SKILL_ICONS[id] ?? 'steps')}
-						<h3><a href="${esc(id)}/">${esc(skill.title)}</a></h3>
+						<h2><a href="${esc(id)}/">${esc(skill.title)}</a></h2>
 						<p>${esc(skill.description)}</p>
 					</li>`,
 	)
@@ -274,7 +278,7 @@ ${local
 	const C = L.conn
 	const item = ([name, text], at) => `					<li>
 						${icon(CONNECTOR_ICONS[at] ?? 'plug')}
-						<h3>${esc(name)}</h3>
+						<h2>${esc(name)}</h2>
 						<p>${esc(text)}</p>
 					</li>`
 	const connectors = `			<section class="hero skill">

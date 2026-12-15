@@ -17,7 +17,7 @@ export const runIdOf = (skill: SkillFile, now: Date): string =>
 	`${skill.id}-${now
 		.toISOString()
 		.replace(/[^0-9]/g, '')
-		.slice(0, 14)}`
+		.slice(0, 17)}`
 
 export const serializeSavedRun = (saved: SavedRun): string => JSON.stringify(saved)
 
@@ -35,6 +35,8 @@ export function parseSavedRun(text: string, skills: SkillFile[]): SavedRun | nul
 	}
 	const saved = found as Partial<SavedRun> | null
 	if (!saved || typeof saved !== 'object' || typeof saved.id !== 'string') return null
+	// The id names a file: only letters, digits and hyphens, so a damaged or crafted run cannot name another path.
+	if (!/^[a-z0-9-]+$/.test(saved.id)) return null
 	const skill = skills.find((each) => each.id === saved.skill)
 	const run = saved.run
 	if (!skill || !run || typeof run.at !== 'number' || !run.data || typeof run.data !== 'object') {

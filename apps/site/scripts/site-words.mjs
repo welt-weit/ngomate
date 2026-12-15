@@ -10,6 +10,7 @@ export const LANGS = [
 
 export const WORDS = {
 	en: {
+		languageLabel: 'Language',
 		skills: 'Skills',
 		connectors: 'Connectors',
 		allSkills: 'All skills',
@@ -107,6 +108,7 @@ export const WORDS = {
 		},
 	},
 	de: {
+		languageLabel: 'Sprache',
 		skills: 'Fähigkeiten',
 		connectors: 'Verbindungen',
 		allSkills: 'Alle Fähigkeiten',
@@ -208,6 +210,7 @@ export const WORDS = {
 		},
 	},
 	es: {
+		languageLabel: 'Idioma',
 		skills: 'Habilidades',
 		connectors: 'Conexiones',
 		allSkills: 'Todas las habilidades',
@@ -309,6 +312,7 @@ export const WORDS = {
 		},
 	},
 	fr: {
+		languageLabel: 'Langue',
 		skills: 'Compétences',
 		connectors: 'Connexions',
 		allSkills: 'Toutes les compétences',
@@ -409,6 +413,7 @@ export const WORDS = {
 		},
 	},
 	pt: {
+		languageLabel: 'Idioma',
 		skills: 'Habilidades',
 		connectors: 'Conexões',
 		allSkills: 'Todas as habilidades',

@@ -41,13 +41,18 @@ function computeStep(step: SkillStep, data: Record<string, unknown>): unknown {
 	const input = data[step.fields.from as string]
 	switch (step.fields.use) {
 		case 'budget_totals':
-			return budgetTotals(input as BudgetRow[]) satisfies Budget
+			return budgetTotals(Array.isArray(input) ? (input as BudgetRow[]) : []) satisfies Budget
 		case 'qualify_summary': {
-			const conditions = (data[step.fields.conditions as string] ?? []) as {
-				text: string
-				quote: string
-			}[]
-			const answers = (input ?? []) as Answer[]
+			const found = data[step.fields.conditions as string]
+			const conditions = (Array.isArray(found) ? found : []).map((each) => ({
+				text: String(each?.text ?? ''),
+				quote: String(each?.quote ?? ''),
+			}))
+			const given = Array.isArray(input) ? input : []
+			// Any answer that is not one of the three counts as not known, never as a yes.
+			const answers = given.map(
+				(each): Answer => (each === 'yes' || each === 'no' ? each : 'unknown'),
+			)
 			const call = String(data[step.fields.against as string] ?? '')
 			const checked = checkConditions(
 				conditions.map((condition, index) => ({
@@ -59,12 +64,12 @@ function computeStep(step: SkillStep, data: Record<string, unknown>): unknown {
 			return { conditions: checked, summary: summarize(checked) } satisfies Verdicts
 		}
 		case 'within_limit': {
-			const [amount, unit] = (step.fields.limit ?? '').split(/\s+/)
-			const limit = Number(amount)
-			const kind = unit?.startsWith('char') ? 'characters' : 'words'
 			const text = String(input ?? '')
-			const count = kind === 'words' ? words(text) : text.length
-			return { count, limit, unit: kind, over: count > limit } satisfies LimitCheck
+			// A step with no limit set only counts: nothing is over.
+			return (
+				limitOf(step, text) ??
+				({ count: words(text), limit: 0, unit: 'words', over: false } satisfies LimitCheck)
+			)
 		}
 		default:
 			throw new Error(`The app has no sum or check called ${step.fields.use}`)
@@ -75,8 +80,12 @@ function computeStep(step: SkillStep, data: Record<string, unknown>): unknown {
 function settle(skill: SkillFile, run: Run): Run {
 	let { at } = run
 	const data = { ...run.data }
-	for (let step = skill.steps[at]; step && AUTOMATIC.has(step.kind); step = skill.steps[at]) {
-		data[step.id] = computeStep(step, data)
+	for (let step = skill.steps[at]; step; step = skill.steps[at]) {
+		if (AUTOMATIC.has(step.kind)) data[step.id] = computeStep(step, data)
+		// A step that goes through items has nothing to ask when the earlier step found none.
+		else if (step.fields.over && itemsOf(step, { ...run, at, data })?.length === 0)
+			data[step.id] = []
+		else break
 		at += 1
 	}
 	return { ...run, at, data }

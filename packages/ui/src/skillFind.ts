@@ -28,7 +28,12 @@ One item per line: if a sentence holds two items, make two lines. Keep the text'
 const WRAPPING = /^["'“”‘’«»„‚]+|["'“”‘’«»„‚]+$/g
 const unwrap = (part: string, field = '') => {
 	// A model often starts a part with the name it was given: "quote: ...".
-	const named = field ? part.replace(new RegExp(`^\\s*${field}\\s*[:=-]\\s*`, 'i'), '') : part
+	const named = field
+		? part.replace(
+				new RegExp(`^\\s*${field.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[:=-]\\s*`, 'i'),
+				'',
+			)
+		: part
 	return named.trim().replace(WRAPPING, '').trim()
 }
 
@@ -114,8 +119,10 @@ export async function findInText(
 			signal,
 		})
 		for (const item of readFound(reply.content ?? '', fields)) {
-			const quote = (item.quote ?? '').toLowerCase()
-			if (quote && items.some((each) => (each.quote ?? '').toLowerCase() === quote)) continue
+			// The same item read in two pieces is listed once: by its quote, or by its first part without one.
+			const same = item.quote === undefined ? (fields[0] as string) : 'quote'
+			const key = (item[same] ?? '').toLowerCase()
+			if (key && items.some((each) => (each[same] ?? '').toLowerCase() === key)) continue
 			items.push(item)
 		}
 	}

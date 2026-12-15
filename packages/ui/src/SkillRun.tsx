@@ -29,7 +29,7 @@ import {
 	submit,
 	summarizeSkill,
 } from '@ngomate/core'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { type About, PROFILE_NOTE, readAbout } from './about.js'
 import { formatBytes } from './format.js'
 import type { NgomateHost } from './host.js'
@@ -102,16 +102,18 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 			current = false
 		}
 	}, [host])
-	const shipped = host.skills ?? []
-	const ownParsed = Object.values(own).flatMap((text) => {
-		try {
-			const skill = parseSkillFile(text)
-			return shipped.some((each) => each.id === skill.id) ? [] : [skill]
-		} catch {
-			return []
-		}
-	})
-	const skills = [...shipped, ...ownParsed]
+	const shipped = useMemo(() => host.skills ?? [], [host.skills])
+	const skills = useMemo(() => {
+		const ownParsed = Object.values(own).flatMap((text) => {
+			try {
+				const skill = parseSkillFile(text)
+				return shipped.some((each) => each.id === skill.id) ? [] : [skill]
+			} catch {
+				return []
+			}
+		})
+		return [...shipped, ...ownParsed]
+	}, [own, shipped])
 	latest.current = { reader, run, skill, skills, t }
 	/** The file a skill is, as it would be written to give away: what the person sees is what is saved. */
 	const sourceOf = (skill: SkillFile) => own[skill.id] ?? serializeSkillFile(skill)
@@ -273,22 +275,29 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		void (async () => {
 			try {
 				const model = await read([{ text: source }])
+				if (controller.signal.aborted) return
 				if ('why' in model) {
 					setProblem(model.why)
 					return
 				}
 				const { items, cutOff } = await findInText(model.client, step, source, controller.signal)
+				if (controller.signal.aborted) return
 				const checks = quoteChecks(items, source)
 				setProposal({ items, checks, cutOff, kept: items.map(() => true) })
 			} catch (error) {
-				setProblem(
-					error instanceof Error ? error.message : latest.current.t('I could not read it.'),
-				)
+				if (!controller.signal.aborted)
+					setProblem(
+						error instanceof Error ? error.message : latest.current.t('I could not read it.'),
+					)
 			} finally {
-				setBusy(false)
+				if (!controller.signal.aborted) setBusy(false)
 			}
 		})()
-		return () => controller.abort()
+		return () => {
+			// Leaving the step (or React running the effect twice) must let the next run ask again.
+			controller.abort()
+			asked.current = null
+		}
 	}, [findKey])
 
 	const [tries, setTries] = useState(0)
@@ -307,11 +316,13 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		void (async () => {
 			try {
 				const model = await read([{ text: gathered }])
+				if (controller.signal.aborted) return
 				if ('why' in model) {
 					setProblem(model.why)
 					return
 				}
 				const { text } = await writeText(model.client, step, gathered, controller.signal)
+				if (controller.signal.aborted) return
 				if (!text) throw new Error(latest.current.t('The model wrote nothing.'))
 				setDraft(text)
 			} catch (error) {
@@ -320,10 +331,13 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 						error instanceof Error ? error.message : latest.current.t('I could not write it.'),
 					)
 			} finally {
-				setBusy(false)
+				if (!controller.signal.aborted) setBusy(false)
 			}
 		})()
-		return () => controller.abort()
+		return () => {
+			controller.abort()
+			asked.current = null
+		}
 	}, [writeKey])
 
 	/** Writes the same step again, for a person who wants another try. */
@@ -500,7 +514,7 @@ export function SkillHome({
 
 	if (wish !== null) {
 		return (
-			<section className="ngm-about" aria-label="Make a skill">
+			<section className="ngm-about" aria-label={t('Make a skill of your own')}>
 				<h3>{t('Make a skill of your own')}</h3>
 				<p className="ngm-muted">
 					{t(
@@ -532,7 +546,7 @@ export function SkillHome({
 	const shown = picked.slice(0, HOME_SKILLS)
 	const rest = picked.slice(HOME_SKILLS)
 	return (
-		<section className="ngm-about" aria-label="Guided skills">
+		<section className="ngm-about" aria-label={t('Guided skills')}>
 			{waiting.length > 0 && (
 				<>
 					<h3>{t('Pick up where you left off')}</h3>
@@ -627,15 +641,26 @@ function SkillDetails({
 	onTry?: () => void
 }) {
 	const { Button } = usePrimitives()
+	const { t } = runner
 	const summary = summarizeSkill(skill)
 	const [done, setDone] = useState<string | null>(null)
+	const [problem, setProblem] = useState<string | null>(null)
+	/** A write that fails (a full disk, no permission) is told to the person, never left unhandled. */
+	const attempt = async (work: () => Promise<void>) => {
+		setProblem(null)
+		try {
+			await work()
+		} catch {
+			setProblem(t('That did not work. Try again.'))
+		}
+	}
 	const clash = isNew && (host.skills ?? []).some((each) => each.id === skill.id)
 	const replaces = isNew && runner.isOwn(skill.id)
 	const meta = [
-		skill.author && `by ${skill.author}`,
-		skill.version && `version ${skill.version}`,
-		skill.license && `licence ${skill.license}`,
-		skill.lang && `written in ${skill.lang}`,
+		skill.author && t('by {name}', { name: skill.author }),
+		skill.version && t('version {version}', { version: skill.version }),
+		skill.license && t('licence {licence}', { licence: skill.license }),
+		skill.lang && t('written in {lang}', { lang: skill.lang }),
 	].filter(Boolean)
 	return (
 		<section className="ngm-about" aria-label={skill.title}>
@@ -644,7 +669,7 @@ function SkillDetails({
 			{meta.length > 0 && <p className="ngm-muted">{meta.join(' · ')}</p>}
 			{summary.cautions.length > 0 && (
 				<>
-					<p className="ngm-about-group">What to know before you use it</p>
+					<p className="ngm-about-group">{t('What to know before you use it')}</p>
 					<ul className="ngm-about-shown">
 						{summary.cautions.map((line) => (
 							<li key={line}>{line}</li>
@@ -654,7 +679,7 @@ function SkillDetails({
 			)}
 			{summary.steps.length > 0 && (
 				<>
-					<p className="ngm-about-group">What it does, step by step</p>
+					<p className="ngm-about-group">{t('What it does, step by step')}</p>
 					<ol className="ngm-about-steps">
 						{summary.steps.map((line) => (
 							<li key={line}>{line}</li>
@@ -663,64 +688,76 @@ function SkillDetails({
 				</>
 			)}
 			<details>
-				<summary>The file, word for word</summary>
+				<summary>{t('The file, word for word')}</summary>
 				<pre className="ngm-about-file">{text}</pre>
 			</details>
 			{clash && (
 				<p role="alert">
-					A skill called {skill.id} already comes with the app. Change its name in the file to add
-					it.
+					{t(
+						'A skill called {id} already comes with the app. Change its name in the file to add it.',
+						{ id: skill.id },
+					)}
 				</p>
 			)}
 			<div className="ngm-about-actions">
 				{onTry && (
 					<Button variant="primary" onClick={onTry}>
-						Try it first
+						{t('Try it first')}
 					</Button>
 				)}
 				{isNew ? (
 					<Button
 						variant={onTry ? undefined : 'primary'}
 						disabled={clash}
-						onClick={async () => {
-							await runner.addOwn(skill, text)
-							onClose()
-						}}
+						onClick={() =>
+							attempt(async () => {
+								await runner.addOwn(skill, text)
+								onClose()
+							})
+						}
 					>
-						{replaces ? 'Replace my copy' : 'Add this skill'}
+						{replaces ? t('Replace my copy') : t('Add this skill')}
 					</Button>
 				) : (
 					<>
 						<Button
-							onClick={async () => {
-								const saved = await host.saveDocument(`${skill.id}-SKILL.md`, text)
-								setDone(saved ? 'Saved. To use it in another app, put it in a folder called' : null)
-							}}
+							onClick={() =>
+								attempt(async () => {
+									const saved = await host.saveDocument(`${skill.id}-SKILL.md`, text)
+									setDone(
+										saved
+											? t(
+													'Saved. To use it in another app, put it in a folder called {id}, named SKILL.md.',
+													{ id: skill.id },
+												)
+											: null,
+									)
+								})
+							}
 						>
-							Export
+							{t('Export')}
 						</Button>
 						{!shipped && (
 							<Button
 								variant="quiet"
-								onClick={async () => {
-									await runner.removeOwn(skill.id)
-									onClose()
-								}}
+								onClick={() =>
+									attempt(async () => {
+										await runner.removeOwn(skill.id)
+										onClose()
+									})
+								}
 							>
-								Remove
+								{t('Remove')}
 							</Button>
 						)}
 					</>
 				)}
 				<Button variant="quiet" onClick={onClose}>
-					{isNew ? 'Cancel' : 'Close'}
+					{isNew ? t('Cancel') : t('Close')}
 				</Button>
 			</div>
-			{done && (
-				<output>
-					{done} {skill.id}, named SKILL.md.
-				</output>
-			)}
+			{done && <output>{done}</output>}
+			{problem && <p role="alert">{problem}</p>}
 		</section>
 	)
 }

@@ -5,6 +5,8 @@
 
 /** "1.200,50", "1,200.50", "1 200", "40 USD" and "€ 12,5" as cents, or null when it is no amount. */
 export function parseCents(text: string): number | null {
+	// A credit or a discount is not a cost to add: refuse it, so the person sees the row and corrects it.
+	if (/^\s*[-\u2212(]/.test(text)) return null
 	// The currency can be a sign or a code, in front or behind.
 	const digits = text.replace(/[\s  ']/g, '').replace(/^[^\d.,]+|[^\d.,]+$/g, '')
 	if (!digits || !/^\d[\d.,]*$/.test(digits)) return null
@@ -35,6 +37,8 @@ export function parseCents(text: string): number | null {
 export function parseQuantity(text: string): number | null {
 	const clean = text.replace(/[\s ]/g, '').replace(',', '.')
 	if (!/^\d+(\.\d{1,3})?$/.test(clean)) return null
+	// "1,000" could be one thousand or one: three digits after a lone separator is not guessed at.
+	if (/\.\d{3}$/.test(clean)) return null
 	const value = Number(clean)
 	return value > 0 ? value : null
 }
@@ -66,9 +70,10 @@ export function budgetTotals(rows: BudgetRow[]): Budget {
 	const problems: BudgetProblem[] = []
 	rows.forEach((row, index) => {
 		const number = index + 1
-		const item = row.item.trim()
-		const quantity = parseQuantity(row.quantity)
-		const unitCents = parseCents(row.unitCost)
+		// Rows from a saved run or an edited skill may not be shaped as asked: a missing part is a problem row.
+		const item = typeof row?.item === 'string' ? row.item.trim() : ''
+		const quantity = parseQuantity(String(row?.quantity ?? ''))
+		const unitCents = parseCents(String(row?.unitCost ?? ''))
 		const before = problems.length
 		if (!item) problems.push({ row: number, what: 'item' })
 		if (quantity === null) problems.push({ row: number, what: 'quantity' })

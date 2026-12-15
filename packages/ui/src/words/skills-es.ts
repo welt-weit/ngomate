@@ -222,4 +222,24 @@ export const skillsEs: Record<string, string> = {
 	'Our budget': 'Nuestro presupuesto',
 	'Add what this budget means to the one page about our work.':
 		'Añade lo que significa este presupuesto en la página única sobre nuestro trabajo.',
+	'What to know before you use it': 'Lo que conviene saber antes de usarla',
+	'What it does, step by step': 'Qué hace, paso a paso',
+	'The file, word for word': 'El archivo, palabra por palabra',
+	'Try it first': 'Probarla primero',
+	'Add this skill': 'Añadir esta habilidad',
+	'Replace my copy': 'Reemplazar mi copia',
+	Export: 'Exportar',
+	Remove: 'Quitar',
+	Cancel: 'Cancelar',
+	Close: 'Cerrar',
+	'by {name}': 'de {name}',
+	'version {version}': 'versión {version}',
+	'licence {licence}': 'licencia {licence}',
+	'written in {lang}': 'escrita en {lang}',
+	'A skill called {id} already comes with the app. Change its name in the file to add it.':
+		'Ya viene con la app una habilidad llamada {id}. Cambia su nombre en el archivo para añadirla.',
+	'Saved. To use it in another app, put it in a folder called {id}, named SKILL.md.':
+		'Guardado. Para usarla en otra app, ponla en una carpeta llamada {id}, con el nombre SKILL.md.',
+	'That did not work. Try again.': 'No funcionó. Inténtalo de nuevo.',
+	'Guided skills': 'Habilidades guiadas',
 }

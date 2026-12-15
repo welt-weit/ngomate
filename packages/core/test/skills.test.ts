@@ -124,6 +124,25 @@ describe('money', () => {
 		expect(parseCents('1.234.567,89')).toBe(123456789)
 	})
 
+	it('does not add a credit or a discount as a cost', () => {
+		expect(parseCents('-50')).toBeNull()
+		expect(parseCents('(50)')).toBeNull()
+		expect(parseCents('\u221250')).toBeNull()
+	})
+
+	it('does not guess whether 1,000 is one thousand or one', () => {
+		expect(parseQuantity('1,000')).toBeNull()
+		expect(parseQuantity('1.000')).toBeNull()
+		expect(parseQuantity('1,5')).toBe(1.5)
+		expect(parseQuantity('2,25')).toBe(2.25)
+	})
+
+	it('leaves a row that is not shaped as asked out instead of failing', () => {
+		const budget = budgetTotals([{ description: 'Pump', qty: 2 }] as never)
+		expect(budget.lines).toEqual([])
+		expect(budget.problems.length).toBeGreaterThan(0)
+	})
+
 	it('reads a quantity, and not zero or less', () => {
 		expect(parseQuantity('3')).toBe(3)
 		expect(parseQuantity('2,5')).toBe(2.5)
@@ -215,6 +234,22 @@ describe('running "Do we qualify?"', () => {
 		expect(currentStep(skill, run)?.id).toBe('file')
 		const verdict = run.data.verdict as { summary: { outcome: string; yes: number; no: number } }
 		expect(verdict.summary).toMatchObject({ outcome: 'blocked', yes: 1, no: 1 })
+	})
+
+	it('counts an answer that is not yes or no as not known, and skips what has nothing to ask', () => {
+		let run = startRun(skill)
+		run = submit(skill, run, call)
+		run = submit(skill, run, found)
+		run = submit(skill, run, 'Yes please')
+		run = submit(skill, run, 'maybe')
+		const verdict = run.data.verdict as { summary: { yes: number; no: number; unknown: number } }
+		expect(verdict.summary).toMatchObject({ yes: 0, no: 0, unknown: 2 })
+
+		// A call with no conditions found: nothing to ask about, so the run moves on.
+		let empty = startRun(skill)
+		empty = submit(skill, empty, call)
+		empty = submit(skill, empty, [])
+		expect(currentStep(skill, empty)?.id).toBe('file')
 	})
 
 	it('goes back one answer, then one step, forgetting what came after', () => {
