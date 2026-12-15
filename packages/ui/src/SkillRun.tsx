@@ -17,6 +17,7 @@ import {
 	submit,
 } from '@ngomate/core'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { type About, PROFILE_NOTE, readAbout } from './about.js'
 import { formatBytes } from './format.js'
 import type { NgomateHost } from './host.js'
 import { ICONS, Icon } from './icons.js'
@@ -25,6 +26,7 @@ import { usePrimitives } from './primitives.js'
 import { spokenCard, useReadAloud } from './readAloud.js'
 import { budgetTable, outcomeWords, resultText, verdictList } from './skillFile.js'
 import { type Found, findInText, quoteChecks } from './skillFind.js'
+import { HOME_SKILLS, chooseSkills } from './skillPicks.js'
 import type { useVoice } from './useVoice.js'
 
 /** A call or a page is read in pieces up to this long. */
@@ -164,23 +166,51 @@ const answerOf = (option: string) => {
 	return lower === 'not known' ? 'unknown' : lower === 'yes' || lower === 'no' ? lower : option
 }
 
-/** The guided skills, as plain buttons by what the person wants to do. */
+/**
+ * The guided skills, as plain buttons by what the person wants to do: the ones their own answers point to
+ * first, and the rest under "More".
+ */
 export function SkillHome({
 	skills,
+	host,
 	onStart,
-}: { skills: SkillFile[]; onStart: (skill: SkillFile) => void }) {
+}: { skills: SkillFile[]; host: NgomateHost; onStart: (skill: SkillFile) => void }) {
 	const { Button } = usePrimitives()
+	const [about, setAbout] = useState<About | null>(null)
+	const [more, setMore] = useState(false)
+	useEffect(() => {
+		let current = true
+		host.memory
+			.read(PROFILE_NOTE)
+			.then((text) => current && setAbout(text ? readAbout(text) : null))
+			.catch(() => current && setAbout(null))
+		return () => {
+			current = false
+		}
+	}, [host])
 	if (!skills.length) return null
+	const picked = chooseSkills(skills, about)
+	const shown = picked.slice(0, HOME_SKILLS)
+	const rest = picked.slice(HOME_SKILLS)
 	return (
 		<section className="ngm-about" aria-label="Guided skills">
-			<h3>Work through it with me</h3>
+			<h3>{about ? 'Where I can help first' : 'Work through it with me'}</h3>
 			<div className="ngm-about-try">
-				{skills.map((skill) => (
+				{(more ? picked : shown).map(({ skill, because }) => (
 					<Button key={skill.id} onClick={() => onStart(skill)}>
 						{skill.title}
-						<span className="ngm-muted"> · {skill.description}</span>
+						<span className="ngm-muted">
+							{' '}
+							· {skill.description}
+							{because && ` You told me about: ${because.toLowerCase()}.`}
+						</span>
 					</Button>
 				))}
+				{!more && rest.length > 0 && (
+					<Button variant="quiet" onClick={() => setMore(true)}>
+						More ({rest.length})
+					</Button>
+				)}
 			</div>
 		</section>
 	)

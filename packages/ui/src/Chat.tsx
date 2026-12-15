@@ -1012,7 +1012,7 @@ export function Chat({
 							</>
 						)}
 						{knowing.step.at === 'closed' && deps.host.skills && (
-							<SkillHome skills={deps.host.skills} onStart={skillRun.start} />
+							<SkillHome skills={deps.host.skills} host={deps.host} onStart={skillRun.start} />
 						)}
 						<GetToKnow
 							knowing={knowing}

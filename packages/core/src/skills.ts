@@ -59,6 +59,10 @@ export type SkillFile = {
 	reads: string[]
 	/** What it leaves for later skills to read. */
 	leaves: string
+	/** What a person told us about (the ids of the questions about their work) that make it worth offering. */
+	when: string[]
+	/** Words in those answers that make it more so, in any language the skill is meant for. */
+	words: string[]
 	/**
 	 * For sharing. All optional, so a skill written for oneself needs none; a skill offered to others should
 	 * name its author and licence, and say which language it is written in and which skill it translates.
@@ -210,6 +214,8 @@ export function parseSkillFile(source: string): SkillFile {
 		tools: tools === 'none' || tools === 'all' ? tools : list(tools),
 		reads: list(metadata.get('reads')),
 		leaves: metadata.get('leaves') ?? '',
+		when: list(metadata.get('when')),
+		words: list(metadata.get('words')),
 		...Object.fromEntries(
 			SHARING.flatMap((key) => {
 				const value = key === 'license' ? license : metadata.get(key)
@@ -231,6 +237,8 @@ export function serializeSkillFile(skill: SkillFile): string {
 		['tools', Array.isArray(skill.tools) ? skill.tools.join(', ') : skill.tools],
 		['reads', skill.reads.join(', ')],
 		['leaves', skill.leaves],
+		['when', skill.when.join(', ')],
+		['words', skill.words.join(', ')],
 		['author', skill.author],
 		['version', skill.version],
 		['lang', skill.lang],

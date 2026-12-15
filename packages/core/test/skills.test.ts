@@ -292,6 +292,13 @@ describe('sharing a skill', () => {
 		}
 	})
 
+	it('says which answers make it worth offering, and survives the round trip', () => {
+		const skill = load('small-budget')
+		expect(skill.when).toEqual(['needs', 'projects'])
+		expect(skill.words).toContain('budget')
+		expect(parseSkillFile(serializeSkillFile(skill)).words).toEqual(skill.words)
+	})
+
 	it('needs none of it for a skill kept for oneself', () => {
 		const skill = load('small-budget')
 		expect(skill.author).toBeUndefined()

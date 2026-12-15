@@ -5,6 +5,8 @@ metadata:
   title: "Do we qualify?"
   tools: "fetch, read"
   reads: "team-profile"
+  when: "needs, partners"
+  words: "funding, funder, grant, call, apply, fund, donor, Förderung, Förderer, Geld, financement, bailleur, fonds, financiación, subvención, convocatoria, financiamento, edital"
   leaves: "qualify-verdicts"
 ---
 

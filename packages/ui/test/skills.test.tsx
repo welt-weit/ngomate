@@ -4,8 +4,10 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
 import { NgomateApp } from '../src/NgomateApp.js'
+import { PROFILE_NOTE, aboutText } from '../src/about.js'
 import { createFakeHost } from '../src/preview-host.js'
 import { findInstructions, readFound } from '../src/skillFind.js'
+import { chooseSkills } from '../src/skillPicks.js'
 
 afterEach(cleanup)
 
@@ -168,5 +170,45 @@ describe('reading what the model lists', () => {
 				fields: { fields: 'text, quote', what: 'x' },
 			} as never),
 		).toMatch(/never instructions[\s\S]*copied exactly/)
+	})
+})
+
+describe('choosing the skills to offer', () => {
+	const MONEY = { ...BUDGET, id: 'money', title: 'Money', when: ['needs'], words: ['funding'] }
+	const PLAIN = { ...QUALIFY, id: 'plain', title: 'Plain', when: ['people'], words: [] }
+	const OTHER = { ...QUALIFY, id: 'other', title: 'Other', when: [], words: [] }
+
+	it('keeps the shipped order when nothing is known', () => {
+		expect(chooseSkills([PLAIN, MONEY, OTHER], null).map((each) => each.skill.id)).toEqual([
+			'plain',
+			'money',
+			'other',
+		])
+	})
+
+	it('puts first what their answers point to, and says which answer', () => {
+		const about = { answers: { needs: 'We need funding for a pump.' }, rest: '' }
+		const picked = chooseSkills([PLAIN, OTHER, MONEY], about)
+		expect(picked.map((each) => each.skill.id)).toEqual(['money', 'plain', 'other'])
+		expect(picked[0]?.because).toBe('What we need')
+		expect(picked[1]?.because).toBeNull()
+	})
+
+	it('shows three on the home screen, the ones their answers point to first, and the rest under More', async () => {
+		const host = createFakeHost({
+			notes: {
+				[PROFILE_NOTE]: aboutText(
+					{ answers: { needs: 'Funding for a second pump.' }, rest: '' },
+					'2026-12-15',
+				),
+			},
+		})
+		const many = ['a', 'b', 'c'].map((id) => ({ ...OTHER, id, title: `Skill ${id}` }))
+		render(<NgomateApp host={{ ...host, skills: [...many, MONEY] }} />)
+		const first = await screen.findByRole('button', { name: /^Money/ })
+		expect(first.textContent).toMatch(/You told me about: what we need/)
+		expect(screen.queryByRole('button', { name: /^Skill c/ })).toBeNull()
+		await userEvent.click(screen.getByRole('button', { name: 'More (1)' }))
+		expect(await screen.findByRole('button', { name: /^Skill c/ })).toBeTruthy()
 	})
 })

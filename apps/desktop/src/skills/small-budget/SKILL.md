@@ -5,6 +5,8 @@ metadata:
   title: "Build a small budget"
   tools: "none"
   reads: "team-profile"
+  when: "needs, projects"
+  words: "budget, cost, price, pay, buy, money, Budget, Kosten, Geld, coût, argent, presupuesto, coste, dinero, orçamento, custo, dinheiro"
   leaves: "budget"
 ---
 
