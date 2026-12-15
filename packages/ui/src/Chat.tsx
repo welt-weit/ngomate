@@ -6,6 +6,8 @@ import {
 	type PromptDefinition,
 	type TaskFile,
 	decide,
+	extractLinks,
+	findMarkdownTable,
 } from '@ngomate/core'
 import {
 	type FormEvent,
@@ -14,6 +16,7 @@ import {
 	memo,
 	useCallback,
 	useEffect,
+	useMemo,
 	useRef,
 	useState,
 } from 'react'
@@ -431,6 +434,8 @@ const MessageView = memo(function MessageView({
 	changed,
 	host,
 	onProblem,
+	index,
+	onOpenTable,
 }: {
 	message: ChatMessage
 	notice?: AnswerNotice
@@ -445,6 +450,10 @@ const MessageView = memo(function MessageView({
 	changed?: string[]
 	host: NgomateHost
 	onProblem: (err: unknown) => void
+	/** Where this message is in the conversation. */
+	index: number
+	/** Opens an answer's table in a tab of its own. Left out where a host has no such tab. */
+	onOpenTable?: (index: number) => void
 }) {
 	const [copied, setCopied] = useState(false)
 	const [editing, setEditing] = useState(false)
@@ -492,6 +501,7 @@ const MessageView = memo(function MessageView({
 		onSelect: () =>
 			void saveExport(host, answerDocument(text, notice), 'draft', format).catch(onProblem),
 	})
+	const hasTable = (findMarkdownTable(text)?.rows.length ?? 0) >= 3
 	return (
 		<div className="ngm-message ngm-assistant">
 			{/* Model text is never rendered as HTML, and its links do not navigate this window. */}
@@ -516,6 +526,9 @@ const MessageView = memo(function MessageView({
 				timeTitle={notice?.timing ? describeTiming(notice.timing) : undefined}
 				items={[
 					copy(text),
+					...(onOpenTable && hasTable
+						? [{ label: 'Open as table', onSelect: () => onOpenTable(index) }]
+						: []),
 					...(host.saveFile ? [save('Save as Word', 'word')] : []),
 					save('Save as Markdown', 'markdown'),
 					...(onRetry ? [{ label: 'Retry', onSelect: onRetry }] : []),
@@ -581,6 +594,7 @@ export function Chat({
 	onDismissAbout,
 	onReadAloud,
 	onLanguage,
+	onOpenTable,
 }: {
 	deps: ChatDeps
 	conversationId: string
@@ -596,9 +610,15 @@ export function Chat({
 	onReadAloud?: (on: boolean) => void
 	/** The person pressed their language on the first screen. */
 	onLanguage?: (code: string) => void
+	/** Opens the table in an answer, by the answer's place in this conversation, in a tab of its own. */
+	onOpenTable?: (conversationId: string, index: number) => void
 }) {
 	const { Button, Checkbox, TextArea, Chip, Dialog, Select } = usePrimitives()
 	const chat = useChat(deps, conversationId)
+	const openTable = useMemo(
+		() => (onOpenTable ? (index: number) => onOpenTable(conversationId, index) : undefined),
+		[onOpenTable, conversationId],
+	)
 	const [text, setText] = useState('')
 	const [documents, setDocuments] = useState<PickedDocument[]>([])
 	const [task, setTask] = useState<TaskFile | undefined>()
@@ -840,6 +860,8 @@ export function Chat({
 		take(documents)
 		setDocuments([])
 	}, [answering, documents, take])
+	const linksInText = useMemo(() => extractLinks(text), [text])
+
 	const submit = async (event?: FormEvent) => {
 		event?.preventDefault()
 		// An answer to a question about their work goes into the note, not to the model.
@@ -1064,6 +1086,8 @@ export function Chat({
 						changed={message.role === 'user' ? changesFrom(chat.conversation, index) : undefined}
 						host={deps.host}
 						onProblem={onProblem}
+						index={index}
+						onOpenTable={openTable}
 					/>
 				))}
 				{chat.streaming && !whole && (
@@ -1335,6 +1359,23 @@ export function Chat({
 							)}
 						</p>
 					</Dialog>
+				)}
+				{!chat.busy && !answering && !task && linksInText.length > 0 && (
+					<div className="ngm-chip-line ngm-links-found">
+						<span className="ngm-muted">
+							{linksInText.length === 1 ? '1 link found.' : `${linksInText.length} links found.`}
+						</span>
+						<Button
+							variant="quiet"
+							onClick={() => {
+								const pasted = text.trim()
+								setText('')
+								void chat.followPasted(pasted)
+							}}
+						>
+							Follow {linksInText.length === 1 ? 'it' : 'them'} and answer
+						</Button>
+					</div>
 				)}
 				{/* One frame for the text and its actions, so no row of buttons sits under it. */}
 				<div className="ngm-composer-box" ref={composerBox}>

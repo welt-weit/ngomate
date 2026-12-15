@@ -5,8 +5,9 @@ import {
 	isKnowledgeTool,
 } from '@ngomate/core'
 import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from 'react'
+import { BUILTIN_CONNECTORS, type BuiltinInfo, connectAddonSource } from './builtinConnectors.js'
 import { makeId } from './format.js'
-import type { Addon, AddonConnection, NgomateHost, Settings } from './host.js'
+import type { Addon, AddonConnection, BuiltinConnectorId, NgomateHost, Settings } from './host.js'
 import { usePrimitives } from './primitives.js'
 
 type PanelProps = { host: NgomateHost; settings: Settings; onChange: (settings: Settings) => void }
@@ -26,6 +27,19 @@ const SUGGESTED: { name: string; url: string; about: string; note?: string; toke
 			about: 'Search the web and read pages.',
 			note: 'Apify bills your account by use.',
 			tokenHelp: 'An API token from your Apify account.',
+		},
+		{
+			name: 'Airtable',
+			url: 'https://mcp.airtable.com/mcp',
+			about: 'Read and update the bases and tables in your Airtable account.',
+			tokenHelp:
+				'A personal access token from your Airtable account, with the scopes you want to allow.',
+		},
+		{
+			name: 'GitHub',
+			url: 'https://api.githubcopilot.com/mcp/',
+			about: 'Read repositories, issues and pull requests, and write to them when you allow it.',
+			tokenHelp: 'A personal access token from your GitHub account, with only the scopes you need.',
 		},
 	]
 
@@ -126,6 +140,13 @@ function ConnectedAddon({ addon, host, settings, onChange }: PanelProps & { addo
 	)
 	const [open, setOpen] = useState(false)
 	const [token, setToken] = useState('')
+	// A built-in connector has a key only when it reaches a service that needs one.
+	const takesToken =
+		addon.connection.kind === 'http' ||
+		(addon.connection.kind === 'builtin' &&
+			Boolean(
+				BUILTIN_CONNECTORS.find((item) => item.id === (addon.connection as { id: string }).id)?.key,
+			))
 
 	const update = (change: Partial<Addon>) =>
 		onChange({
@@ -141,7 +162,7 @@ function ConnectedAddon({ addon, host, settings, onChange }: PanelProps & { addo
 		const thisCheck = ++latestCheck.current
 		setStatus({ state: 'checking' })
 		try {
-			const source = await host.connectAddon(addon)
+			const source = await connectAddonSource(host, addon)
 			try {
 				const tools = await source.listTools()
 				if (thisCheck === latestCheck.current) setStatus({ state: 'connected', tools })
@@ -301,10 +322,12 @@ function ConnectedAddon({ addon, host, settings, onChange }: PanelProps & { addo
 							<dd>
 								{addon.connection.kind === 'http'
 									? addon.connection.url
-									: [addon.connection.command, ...addon.connection.args].join(' ')}
+									: addon.connection.kind === 'command'
+										? [addon.connection.command, ...addon.connection.args].join(' ')
+										: 'Comes with the app'}
 							</dd>
 						</dl>
-						{!isProgram && (
+						{takesToken && (
 							<form
 								className="ngm-row"
 								onSubmit={async (event) => {
@@ -340,7 +363,17 @@ function ConnectedAddon({ addon, host, settings, onChange }: PanelProps & { addo
 }
 
 type Draft =
-	| { kind: 'suggested'; name: string; url: string; note?: string; tokenHelp: string }
+	| {
+			kind: 'suggested'
+			name: string
+			url: string
+			note?: string
+			tokenHelp: string
+			/** Set for a connector that comes with the app, which has no address. */
+			builtin?: BuiltinConnectorId
+			/** For a built-in that can be self-hosted: where the address starts and what to say about it. */
+			server?: { default: string; help: string }
+	  }
 	/** Prefilled when the person's team suggests it. */
 	| { kind: 'own'; name?: string; url?: string }
 
@@ -367,6 +400,9 @@ function ConnectForm({
 	const [url, setUrl] = useState(draft.kind === 'own' ? (draft.url ?? '') : '')
 	const [command, setCommand] = useState('')
 	const [token, setToken] = useState('')
+	const [server, setServer] = useState(
+		draft.kind === 'suggested' ? (draft.server?.default ?? '') : '',
+	)
 	const [connecting, setConnecting] = useState(false)
 	const [problem, setProblem] = useState<string | null>(null)
 
@@ -382,7 +418,13 @@ function ConnectForm({
 		const [program = '', ...args] = splitCommand(command)
 		const connection: AddonConnection = isProgram
 			? { kind: 'command', command: program, args }
-			: { kind: 'http', url: suggested?.url ?? url.trim() }
+			: suggested?.builtin
+				? {
+						kind: 'builtin',
+						id: suggested.builtin,
+						...(suggested.server ? { server: server.trim().replace(/\/+$/, '') } : {}),
+					}
+				: { kind: 'http', url: suggested?.url ?? url.trim() }
 		const addon: Addon = {
 			id,
 			name: suggested?.name ?? name.trim(),
@@ -394,7 +436,7 @@ function ConnectForm({
 		try {
 			if (token && !isProgram) await host.setSecret(`addon:${id}`, token)
 			// Checked before it is kept, so a wrong token is found here and not on a later message.
-			const source = await host.connectAddon(addon)
+			const source = await connectAddonSource(host, addon)
 			await source.close()
 			onChange({ ...settings, addons: [...settings.addons, addon] })
 			onDone()
@@ -451,6 +493,18 @@ function ConnectForm({
 							onChange={(event) => setUrl(event.target.value)}
 							required
 						/>
+					</label>
+				)}
+				{suggested?.server && (
+					<label>
+						Where is your KoboToolbox?
+						<Input
+							type="url"
+							value={server}
+							onChange={(event) => setServer(event.target.value)}
+							required
+						/>
+						<span className="ngm-muted">{suggested.server.help}</span>
 					</label>
 				)}
 				{isProgram ? (
@@ -511,6 +565,36 @@ export function AddonsPanel({
 		(item) => !connected(item.url) && !SUGGESTED.some((known) => known.url === item.url),
 	)
 	const teamUrls = new Set(teamSuggests.map((item) => item.url))
+	const hasBuiltin = (id: BuiltinConnectorId) =>
+		settings.addons.some(
+			(addon) => addon.connection.kind === 'builtin' && addon.connection.id === id,
+		)
+	const readyToUse = BUILTIN_CONNECTORS.filter(
+		(item) => !hasBuiltin(item.id) && (item.id !== 'web-browse' || host.browsePage),
+	)
+	const addBuiltin = (item: BuiltinInfo) => {
+		if (item.key) {
+			setDraft({
+				kind: 'suggested',
+				name: item.name,
+				url: '',
+				note: item.note,
+				tokenHelp: item.key.help,
+				builtin: item.id,
+				server: item.server,
+			})
+			return
+		}
+		const addon: Addon = {
+			id: makeId('addon'),
+			name: item.name,
+			connection: { kind: 'builtin', id: item.id },
+			enabled: true,
+			allowDestructive: false,
+			note: item.note,
+		}
+		onChange({ ...settings, addons: [...settings.addons, addon] })
+	}
 
 	return (
 		<section className="ngm-panel">
@@ -530,6 +614,23 @@ export function AddonsPanel({
 						settings={settings}
 						onChange={onChange}
 					/>
+				))}
+				{readyToUse.map((item) => (
+					<div className="ngm-card ngm-addon-card" key={item.id}>
+						<strong>{item.name}</strong>
+						<p className="ngm-muted">{item.about}</p>
+						<p className="ngm-muted">Comes with the app.</p>
+						{item.note && <p className="ngm-muted">{item.note}</p>}
+						<div className="ngm-addon-card-action">
+							<Button
+								variant="primary"
+								aria-label={`Add ${item.name}`}
+								onClick={() => addBuiltin(item)}
+							>
+								Add
+							</Button>
+						</div>
+					</div>
 				))}
 				{available.map((item) => (
 					<div className="ngm-card ngm-addon-card" key={item.name}>

@@ -15,19 +15,24 @@ import {
 	type ToolDefinition,
 	type ToolSource,
 	type WriteRequest,
+	answerLinks,
+	answerTable,
 	buildMemoryContext,
 	combineToolSources,
 	createMemoryToolSource,
 	filterToolSource,
 	fitHistory,
+	followLinks,
 	isDestructiveTool,
 	mostSensitive,
 	reachesTeamNotes,
 	readDocument,
 	runTask,
+	startLinkRun,
 	taskFileToProfile,
 } from '@ngomate/core'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { connectAddonSource } from './builtinConnectors.js'
 import {
 	type Draft,
 	type MakingContext,
@@ -46,6 +51,7 @@ import type {
 	Settings,
 } from './host.js'
 import { answerLanguage } from './languages.js'
+import { pageText } from './material.js'
 import {
 	CONNECTOR_REFUSED,
 	type PolicyRecordEntry,
@@ -364,7 +370,7 @@ function connectTools(
 			: []
 		for (const addon of addons.filter((candidate) => candidate.enabled)) {
 			try {
-				const source = await host.connectAddon(addon)
+				const source = await connectAddonSource(host, addon)
 				sources.push({
 					id: addon.id,
 					source: noteUse(
@@ -992,6 +998,24 @@ export async function answerRequest(
 	}
 }
 
+/** A store with nothing in it, so a request that must not carry the person's notes reads none. */
+const NO_NOTES: NgomateHost['memory'] = {
+	list: async () => [],
+	read: async () => null,
+	write: async () => {},
+	remove: async () => {},
+}
+
+/** One question put to one page: no tools, and the page is all it may use. */
+const PAGE_TASK: TaskFile = {
+	id: 'page-question',
+	title: 'Answer from a page',
+	description: 'Answers one question from the text of one web page.',
+	ask: '',
+	tools: 'none',
+	instructions: 'Use only the page text you are given. Reply in exactly the format asked for.',
+}
+
 export function useChat(deps: ChatDeps, conversationId: string) {
 	const { host } = deps
 	const depsRef = useRef(deps)
@@ -1249,6 +1273,114 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 		[conversation, save],
 	)
 
+	/**
+	 * Follows the links in `text` and answers what it asks of each page, as a table with a row for every
+	 * link. Each page goes to the model as a request of its own through the same path as a chat message, so
+	 * the AI-use policy applies to it; a request that needs the person's confirmation is not asked here and
+	 * counts as refused.
+	 */
+	const followPasted = useCallback(
+		async (text: string) => {
+			if (!loaded) return setError('This chat is not read yet. Wait a moment and send again.')
+			const first = startLinkRun(text)
+			if (!first.links.length) return
+			if (!host.fetchText) return setError('This app cannot open web pages.')
+			setBusy(true)
+			depsRef.current.onBusyChange?.(true)
+			setError(null)
+			setStreaming('')
+			const controller = new AbortController()
+			abort.current = controller
+			const question =
+				text
+					.replace(/https?:\/\/\S+/g, '')
+					.replace(/\s+/g, ' ')
+					.trim() || 'What is this page about?'
+			let refused = false
+			try {
+				const run = await followLinks(
+					first,
+					{
+						fetch: (url) => host.fetchText?.(url) as Promise<string>,
+						read: pageText,
+						browse: host.browsePage
+							? (url) => host.browsePage?.(url) as Promise<string>
+							: undefined,
+						readPdf: host.fetchPdfText
+							? (url) => host.fetchPdfText?.(url) as Promise<string>
+							: undefined,
+					},
+					{
+						signal: controller.signal,
+						onProgress: (now) =>
+							setStreaming(
+								`Reading the links: ${now.links.filter((row) => row.status !== 'waiting').length} of ${now.links.length}`,
+							),
+					},
+				)
+				// A page question is about the page alone: none of the person's notes, connectors or team go with it.
+				const scratch: ChatDeps = {
+					...depsRef.current,
+					host: { ...host, memory: NO_NOTES },
+					settings: { ...depsRef.current.settings, addons: [] },
+					team: undefined,
+				}
+				const answers = await answerLinks(
+					run,
+					question,
+					async (prompt, signal) => {
+						const result = await answerRequest(
+							scratch,
+							{ id: `links-${Date.now()}`, title: '', updatedAt: '', messages: [], notices: {} },
+							prompt,
+							{ task: PAGE_TASK },
+							{
+								signal: signal ?? controller.signal,
+								confirmWrite: async () => false,
+								save: async () => {},
+							},
+						)
+						if (result.refused) refused = true
+						if (result.error || result.answer === null) throw new Error(result.error ?? 'no answer')
+						return result.answer
+					},
+					{
+						signal: controller.signal,
+						onProgress: (done, total) =>
+							setStreaming(`Reading each page for your question: ${done} of ${total}`),
+					},
+				)
+				const table = answerTable(answers, run.skipped)
+				const note = controller.signal.aborted
+					? '\n\nStopped before every page was read. The rows without an answer were not asked.'
+					: refused
+						? '\n\nThe AI-use policy kept some pages from the model, so those have no answer.'
+						: ''
+				const now = new Date().toISOString()
+				const at = conversation.messages.length
+				await save({
+					...conversation,
+					title: conversation.messages.length ? conversation.title : makeTitle(question),
+					updatedAt: now,
+					messages: [
+						...conversation.messages,
+						{ role: 'user', content: text },
+						{ role: 'assistant', content: `${table}${note}` },
+					],
+					times: { ...conversation.times, [at]: now, [at + 1]: now },
+				})
+			} catch (err) {
+				setError(err instanceof Error ? err.message : 'The links could not be followed.')
+			} finally {
+				depsRef.current.onBusyChange?.(false)
+				setStreaming('')
+				setBusy(false)
+				abort.current = null
+			}
+		},
+		[conversation, save, loaded, host],
+	)
+
 	return {
 		conversation,
 		streaming,
@@ -1262,6 +1394,7 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 		pendingWrite,
 		pendingLeave,
 		send,
+		followPasted,
 		resend,
 		retry,
 		stop,

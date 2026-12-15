@@ -23,6 +23,7 @@
 		"build-storybook": "storybook build -o storybook-static"
 	},
 	"dependencies": {
+		"@mozilla/readability": "^0.6.0",
 		"@ngomate/core": "workspace:*",
 		"docx": "^9.16.2",
 		"mdast-util-from-markdown": "^2.0.3",

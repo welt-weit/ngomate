@@ -700,6 +700,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@mozilla/readability@npm:^0.6.0":
+  version: 0.6.0
+  resolution: "@mozilla/readability@npm:0.6.0"
+  checksum: 10c0/05c0fdb837f6bddd307b9dbc396538cdf17ab6a0d3bec96971c2dfc079737fb7ab830a0797c5fad3d66db71cb9c305d8e05fe68d9b7eb0be951d4b802e43e588
+  languageName: node
+  linkType: hard
+
 "@napi-rs/wasm-runtime@npm:^1.1.4, @napi-rs/wasm-runtime@npm:^1.1.5":
   version: 1.2.7
   resolution: "@napi-rs/wasm-runtime@npm:1.2.7"
@@ -786,6 +793,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@ngomate/ui@workspace:packages/ui"
   dependencies:
+    "@mozilla/readability": "npm:^0.6.0"
     "@ngomate/core": "workspace:*"
     "@storybook/react-vite": "npm:^10.6.5"
     "@testing-library/dom": "npm:^10.4.0"

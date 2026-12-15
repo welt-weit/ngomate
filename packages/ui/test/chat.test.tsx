@@ -105,6 +105,103 @@ const typeAndSend = async (text: string) => {
 	await userEvent.click(screen.getByRole('button', { name: 'Send' }))
 }
 
+describe('table tab', () => {
+	const table = [
+		'Here are the calls.',
+		'',
+		'| Call | Amount |',
+		'| --- | --- |',
+		'| Seeds | 1,200 |',
+		'| Water | 300 |',
+		'| Training | 45 |',
+		'| Radio | 9,000 |',
+	].join('\n')
+
+	it("opens an answer's table in its own tab, with filter and sorting", async () => {
+		const { host } = makeHost([say(table)])
+		render(<NgomateApp host={host} />)
+		await typeAndSend('List the calls')
+		await screen.findByText('Here are the calls.')
+		await userEvent.click(
+			screen.getAllByRole('button', { name: 'More actions' }).at(-1) as HTMLElement,
+		)
+		await userEvent.click(await screen.findByRole('button', { name: 'Open as table' }))
+		const view = await screen.findByRole('region', { name: /Table|List the calls/ })
+		const rowsOf = () =>
+			within(view)
+				.getAllByRole('row')
+				.slice(1)
+				.map((row) => within(row).getAllByRole('cell')[0]?.textContent)
+		expect(rowsOf()).toEqual(['Seeds', 'Water', 'Training', 'Radio'])
+		// Numbers sort as numbers: 45, 300, 1,200, 9,000.
+		await userEvent.click(within(view).getByRole('button', { name: /Amount/ }))
+		expect(rowsOf()).toEqual(['Training', 'Water', 'Seeds', 'Radio'])
+		await userEvent.click(within(view).getByRole('button', { name: /Amount/ }))
+		expect(rowsOf()).toEqual(['Radio', 'Seeds', 'Water', 'Training'])
+		await userEvent.type(within(view).getByRole('textbox', { name: 'Filter rows' }), 'wat')
+		expect(rowsOf()).toEqual(['Water'])
+		expect(within(view).getByText('1 of 4 rows')).toBeTruthy()
+	})
+
+	it('offers no table for an answer without one', async () => {
+		const { host } = makeHost([say('Just words.')])
+		render(<NgomateApp host={host} />)
+		await typeAndSend('Hi')
+		await screen.findByText('Just words.')
+		await userEvent.click(
+			screen.getAllByRole('button', { name: 'More actions' }).at(-1) as HTMLElement,
+		)
+		expect(screen.queryByRole('button', { name: 'Open as table' })).toBeNull()
+	})
+})
+
+describe('pasted links', () => {
+	const article = (words: string) =>
+		`<!doctype html><html><head><title>Call</title></head><body><main><article><h1>Call</h1><p>${words}</p><p>${words}</p></article></main></body></html>`
+	const words =
+		'The deadline for applications is 15 March 2027 and grants are open to small organisations. '.repeat(
+			4,
+		)
+
+	it('follows the links, answers per page with its quote, and lists every link', async () => {
+		const pages: Record<string, string | Error> = {
+			'https://example.org/a': article(words),
+			'https://example.org/b': new Error('example.org answered 404.'),
+		}
+		const { host, chat, conversations, notes } = makeHost(
+			[say('ANSWER: 15 March 2027\nQUOTE: The deadline for applications is 15 March 2027')],
+			{},
+			{
+				fetchText: async (url) => {
+					const found = pages[url]
+					if (found instanceof Error) throw found
+					return found ?? ''
+				},
+			},
+		)
+		notes.set('profile', 'Private note about Maria at the Example Foundation.')
+		render(<NgomateApp host={host} />)
+		await userEvent.type(
+			await screen.findByRole('textbox', { name: 'Message' }),
+			'When is the deadline? https://example.org/a https://example.org/b',
+			{ delay: null },
+		)
+		expect(await screen.findByText('2 links found.')).toBeTruthy()
+		await userEvent.click(screen.getByRole('button', { name: /Follow them and answer/ }))
+		await waitFor(() => expect([...conversations.values()][0]?.messages).toHaveLength(2))
+		const table = [...conversations.values()][0]?.messages[1]?.content ?? ''
+		expect(table).toContain('https://example.org/a | 15 March 2027')
+		expect(table).toContain('Found, with its source')
+		expect(table).toContain('https://example.org/b')
+		expect(table).toContain('Failed: The page is not there any more.')
+		expect(chat).toHaveBeenCalledTimes(1)
+		// The question the page was asked, without the links in it.
+		expect(JSON.stringify(chat.mock.calls[0]?.[0])).toContain('When is the deadline?')
+		// None of the person's notes goes with a page question.
+		expect(JSON.stringify(chat.mock.calls[0]?.[0])).not.toContain('Maria')
+	})
+})
+
 describe('chat', () => {
 	it('sends a message, shows the answer and keeps it for next time', async () => {
 		const { host, conversations } = makeHost([say('Hello there.')])

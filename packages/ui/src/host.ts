@@ -140,7 +140,15 @@ export interface ModelHost {
 	stop(): Promise<void>
 }
 
+/** The connectors that come with the app, and run in it. */
+export type BuiltinConnectorId = 'web-read' | 'web-browse' | 'tables' | 'web-search' | 'kobo'
+
 export type AddonConnection =
+	| {
+			kind: 'builtin'
+			id: BuiltinConnectorId /** The service's address, for one that can be self-hosted. */
+			server?: string
+	  }
 	| { kind: 'http'; url: string }
 	| { kind: 'command'; command: string; args: string[] }
 
@@ -231,6 +239,24 @@ export interface TextFileStore {
 export type OwnTaskStore = TextFileStore
 
 export const DEFAULT_SETTINGS: Settings = { model: null, addons: [] }
+
+/**
+ * What a first start begins with: the web page reader, because pasted links are followed without asking
+ * for anything. It needs no account and only reads. A person who removes it keeps it removed, since
+ * these are used only when nothing has been saved yet.
+ */
+export const FIRST_SETTINGS: Settings = {
+	...DEFAULT_SETTINGS,
+	addons: [
+		{
+			id: 'addon-web-read',
+			name: 'Read a web page',
+			connection: { kind: 'builtin', id: 'web-read' },
+			enabled: true,
+			allowDestructive: false,
+		},
+	],
+}
 
 export type Conversation = {
 	id: string
@@ -475,7 +501,17 @@ export interface NgomateHost {
 	loadSettings(): Promise<Settings>
 	saveSettings(settings: Settings): Promise<void>
 	/** Reads a public page as text, past the window's limits on where it may fetch from. */
-	fetchText?(url: string): Promise<string>
+	fetchText?(url: string, headers?: Record<string, string>): Promise<string>
+	/**
+	 * The text of a PDF at a web address, read on this computer. Throws when it is not a PDF, is too big, or
+	 * has no text a reader can get.
+	 */
+	fetchPdfText?(url: string): Promise<string>
+	/**
+	 * Opens a public page in a hidden browser window, waits for its scripts, and returns the page's HTML as it
+	 * stands then. Read only: nothing on the page is clicked or typed into.
+	 */
+	browsePage?(url: string): Promise<string>
 	/**
 	 * The AI-use policy an organisation set for this computer in a system folder, as text; null when there
 	 * is none. It is a ceiling like a team's, and nothing in the app can change it.

@@ -50,6 +50,8 @@ const COMMANDS: &[&str] = &[
     "team_file_read",
     "team_file_write",
     "managed_policy",
+    "browse_page",
+    "reader_deliver",
 ];
 
 fn main() {

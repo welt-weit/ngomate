@@ -2017,3 +2017,64 @@ select.ngm-input {
 .ngm-about-draft {
 	min-block-size: 12rem;
 }
+
+/* A table opened beside the chat: its own scroll, a header that stays, cells that wrap. */
+.ngm-table-view {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--ngm-space-4);
+	min-width: 0;
+	min-height: 0;
+	padding: var(--ngm-space-4);
+}
+
+.ngm-table-bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ngm-space-2);
+	align-items: center;
+}
+
+.ngm-table-bar h2 {
+	flex: 1 1 100%;
+	margin: 0;
+}
+
+.ngm-table-scroll {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	border: 1px solid var(--ngm-line);
+	border-radius: var(--ngm-radius);
+}
+
+.ngm-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.ngm-table th,
+.ngm-table td {
+	padding: var(--ngm-space-2) var(--ngm-space-3, var(--ngm-space-2));
+	text-align: start;
+	vertical-align: top;
+	border-bottom: 1px solid var(--ngm-line);
+	overflow-wrap: anywhere;
+}
+
+.ngm-table th {
+	position: sticky;
+	top: 0;
+	background: var(--ngm-panel);
+}
+
+.ngm-table-sort {
+	padding: 0;
+	font: inherit;
+	font-weight: 600;
+	color: inherit;
+	cursor: pointer;
+	background: none;
+	border: 0;
+}

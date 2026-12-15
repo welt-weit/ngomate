@@ -54,4 +54,5 @@ permissions = [
   "allow-team-file-read",
   "allow-team-file-write",
   "allow-managed-policy",
+  "allow-browse-page",
 ]

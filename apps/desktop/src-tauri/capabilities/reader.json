@@ -1,0 +1,8 @@
+{
+	"$schema": "../gen/schemas/desktop-schema.json",
+	"identifier": "reader",
+	"description": "The hidden window that reads one public page: it may hand the page back, and do nothing else",
+	"windows": ["reader-*"],
+	"remote": { "urls": ["https://*", "http://*"] },
+	"permissions": ["ngomate:allow-reader-deliver"]
+}

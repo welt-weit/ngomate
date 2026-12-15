@@ -9,6 +9,7 @@ mod files;
 mod guard;
 mod models;
 mod office;
+mod reader;
 mod runtime;
 #[cfg(target_os = "macos")]
 mod scan;
@@ -923,6 +924,8 @@ pub fn init<R: TauriRuntime>() -> TauriPlugin<R> {
             team_file_read,
             team_file_write,
             managed_policy,
+            reader::browse_page,
+            reader::reader_deliver,
         ])
         .setup(|app, _api| {
             let started = StartedForJobs::default();
@@ -934,6 +937,7 @@ pub fn init<R: TauriRuntime>() -> TauriPlugin<R> {
             app.manage(Downloads::default());
             app.manage(FolderChange::default());
             app.manage(Addons::default());
+            app.manage(reader::Reader::default());
             app.manage(std::sync::Arc::new(voice::Voice::default()));
             Ok(())
         })

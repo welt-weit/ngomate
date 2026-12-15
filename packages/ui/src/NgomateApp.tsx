@@ -33,6 +33,7 @@ import { PolicyPanel } from './PolicyPanel.js'
 import { ProfileMenu } from './ProfileMenu.js'
 import { SettingsPage, type SettingsSection } from './Settings.js'
 import { TabBar, startConversationDrag } from './TabBar.js'
+import { TableTab } from './TableView.js'
 import { TaskDialog, type TaskForm } from './TaskDialog.js'
 import { TeamPanel } from './TeamPanel.js'
 import { ToolsPanel } from './ToolsPanel.js'
@@ -106,6 +107,19 @@ const PAGE_TITLES: Record<Page, string> = {
 	about: 'About',
 }
 const pageTab = (page: Page) => `${PAGE_PREFIX}${page}`
+/** A table from an answer, open in a tab of its own: the conversation and the answer's place in it. */
+const TABLE_PREFIX = 'table:'
+const tableTab = (conversationId: string, index: number) =>
+	`${TABLE_PREFIX}${conversationId}:${index}`
+function tableOf(id: string | undefined): { conversationId: string; index: number } | null {
+	if (!id?.startsWith(TABLE_PREFIX)) return null
+	const rest = id.slice(TABLE_PREFIX.length)
+	const split = rest.lastIndexOf(':')
+	const index = Number(rest.slice(split + 1))
+	return split > 0 && Number.isInteger(index) && index >= 0
+		? { conversationId: rest.slice(0, split), index }
+		: null
+}
 function pageOf(id: string | undefined): Page | null {
 	const page = id?.startsWith(PAGE_PREFIX) ? id.slice(PAGE_PREFIX.length) : null
 	return page && page in PAGE_TITLES ? (page as Page) : null
@@ -239,10 +253,13 @@ function AppContent({
 			if (!current) return
 			setSettings(loaded)
 			setConversations(newestFirst(listed))
-			const kept = restoreLayout(
-				loaded.layout,
-				(id) => pageOf(id) !== null || listed.some((saved) => saved.id === id),
-			)
+			const kept = restoreLayout(loaded.layout, (id) => {
+				const table = tableOf(id)
+				return (
+					pageOf(id) !== null ||
+					listed.some((saved) => saved.id === (table ? table.conversationId : id))
+				)
+			})
 			if (kept) setLayout(kept)
 			setRestored(true)
 		})
@@ -282,7 +299,8 @@ function AppContent({
 	const addons = settings?.addons
 	// biome-ignore lint/correctness/useExhaustiveDependencies: asks again when connectors change
 	useEffect(() => {
-		const enabled = addons?.filter((addon) => addon.enabled) ?? []
+		const enabled =
+			addons?.filter((addon) => addon.enabled && addon.connection.kind !== 'builtin') ?? []
 		if (!enabled.length) {
 			setPrompts([])
 			return
@@ -636,11 +654,18 @@ function AppContent({
 			shown &&
 			!saved(shown) &&
 			!pageOf(shown) &&
+			!tableOf(shown) &&
 			!current.panes.some((pane) => pane.tabs.includes(id))
 		return blank ? replaceActive(current, id) : openTab(current, id)
 	}
 	/** A page opens once: asked again, its tab comes to the front wherever it is. */
 	const openPage = (page: Page) => setLayout((current) => showHere(current, pageTab(page)))
+	/** A table opens once, and beside the conversation it came from when there is room. */
+	const openTable = useCallback(
+		(conversationId: string, index: number) =>
+			setLayout((current) => openBeside(current, tableTab(conversationId, index))),
+		[],
+	)
 	openPageRef.current = openPage
 
 	const startNew = (begin: ChatStart | null = null, beside = false) => {
@@ -667,6 +692,9 @@ function AppContent({
 	const titleOf = (id: string) => {
 		const page = pageOf(id)
 		if (page) return PAGE_TITLES[page]
+		const table = tableOf(id)
+		if (table)
+			return `Table: ${conversations.find((each) => each.id === table.conversationId)?.title ?? 'answer'}`
 		return conversations.find((conversation) => conversation.id === id)?.title ?? 'New conversation'
 	}
 	const shown = activeId(layout)
@@ -743,7 +771,7 @@ function AppContent({
 			case 'show':
 				if (command.page === 'chat') {
 					// The newest conversation open, or a new one.
-					const chat = [...opened.current].reverse().find((id) => !pageOf(id))
+					const chat = [...opened.current].reverse().find((id) => !pageOf(id) && !tableOf(id))
 					return chat ? show(chat) : startNew()
 				}
 				return openPage(command.page)
@@ -1525,7 +1553,19 @@ function AppContent({
 								onFocusCapture={() => focusPane(paneIndex)}
 								onMouseDownCapture={() => focusPane(paneIndex)}
 							>
-								{pageOf(id) ? (
+								{tableOf(id) ? (
+									<TableTab
+										host={host}
+										conversationId={(tableOf(id) as { conversationId: string }).conversationId}
+										index={(tableOf(id) as { index: number }).index}
+										version={
+											conversations.find(
+												(each) =>
+													each.id === (tableOf(id) as { conversationId: string }).conversationId,
+											)?.updatedAt
+										}
+									/>
+								) : pageOf(id) ? (
 									pageContent(pageOf(id) as Page)
 								) : (
 									<Chat
@@ -1539,6 +1579,7 @@ function AppContent({
 										onReadAloud={(readAloud) => patchSettings(() => ({ readAloud }))}
 										onLanguage={(language) => patchSettings(() => ({ language }))}
 										making={making}
+										onOpenTable={openTable}
 									/>
 								)}
 							</div>

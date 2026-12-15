@@ -9,6 +9,7 @@ import {
 	type TeamStore,
 	connectMcpToolSource,
 	createOpenAiCompatibleClient,
+	fetchPublic,
 	parseJobState,
 	parseTeamFile,
 	serializeTeamFile,
@@ -16,6 +17,7 @@ import {
 import {
 	type Conversation,
 	DEFAULT_SETTINGS,
+	FIRST_SETTINGS,
 	type FilesHost,
 	type ModelHost,
 	type NgomateHost,
@@ -30,6 +32,23 @@ import {
 import { Channel, invoke } from '@tauri-apps/api/core'
 import { fetch as tauriFetch } from '@tauri-apps/plugin-http'
 
+const MAX_PDF_BYTES = 25 * 1024 * 1024
+/**
+ * A public page, with each redirect checked as the first address was (a page may not send the reader to
+ * this computer or its network). Headers, which may hold a key, go only to the address first asked for.
+ */
+const fetchPage = (url: string, timeoutMs: number, headers?: Record<string, string>) => {
+	const first = new URL(url).origin
+	return fetchPublic(
+		(next) =>
+			tauriFetch(next, {
+				headers: new URL(next).origin === first ? headers : undefined,
+				signal: AbortSignal.timeout(timeoutMs),
+				maxRedirections: 0,
+			}),
+		url,
+	)
+}
 const call = <T>(command: string, args?: Record<string, unknown>) =>
 	invoke<T>(`plugin:ngomate|${command}`, args)
 
@@ -293,7 +312,7 @@ export function createTauriHost(options: {
 			const stored = await call<string | null>('store_read', { area: 'settings', name: 'settings' })
 			return stored
 				? { ...DEFAULT_SETTINGS, ...(JSON.parse(stored) as Partial<Settings>) }
-				: DEFAULT_SETTINGS
+				: FIRST_SETTINGS
 		},
 		saveSettings: (settings) =>
 			call('store_write', {
@@ -330,8 +349,25 @@ export function createTauriHost(options: {
 			invoke<boolean>('plugin:ngomate|save_file', bytes, {
 				headers: { 'x-file-name': encodeURIComponent(suggestedName) },
 			}),
-		async fetchText(url) {
-			const response = await tauriFetch(url, { signal: AbortSignal.timeout(20_000) })
+		// A page that needs its scripts, read in a hidden private window: see rust/reader.rs.
+		browsePage: (url) => call<string>('browse_page', { url }),
+		async fetchPdfText(url) {
+			const response = await fetchPage(url, 30_000)
+			if (!response.ok) throw new Error(`${new URL(url).host} answered ${response.status}.`)
+			const size = Number(response.headers.get('content-length') ?? 0)
+			if (size > MAX_PDF_BYTES) throw new Error('This PDF is too big to read here.')
+			const bytes = new Uint8Array(await response.arrayBuffer())
+			if (bytes.length > MAX_PDF_BYTES) throw new Error('This PDF is too big to read here.')
+			// %PDF-, checked before anything is handed to the reader.
+			if (![0x25, 0x50, 0x44, 0x46].every((byte, at) => bytes[at] === byte))
+				throw new Error('This is not a PDF.')
+			const document = await invoke<PickedDocument>('plugin:ngomate|read_dropped_document', bytes, {
+				headers: { 'x-file-name': encodeURIComponent('page.pdf') },
+			})
+			return document.text
+		},
+		async fetchText(url, headers) {
+			const response = await fetchPage(url, 20_000, headers)
 			if (!response.ok) throw new Error(`${new URL(url).host} answered ${response.status}.`)
 			return response.text()
 		},
@@ -363,6 +399,8 @@ export function createTauriHost(options: {
 					clientName: options.appName,
 				})
 			}
+			if (addon.connection.kind === 'builtin')
+				throw new Error('A connector that comes with the app is not reached over the network.')
 			const token = await call<string | null>('secret_get', { name: `addon:${addon.id}` })
 			return connectMcpToolSource({
 				url: addon.connection.url,
