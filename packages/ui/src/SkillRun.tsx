@@ -2,6 +2,7 @@ import {
 	type Budget,
 	type ModelClient,
 	type Run,
+	type SavedRun,
 	type SkillFile,
 	type SkillNote,
 	type SkillStep,
@@ -14,10 +15,16 @@ import {
 	itemsOf,
 	keepSkillNote,
 	optionsOf,
+	parseSavedRun,
+	parseSkillFile,
 	readDocument,
 	readSkillNotes,
+	runIdOf,
+	serializeSavedRun,
+	serializeSkillFile,
 	startRun,
 	submit,
+	summarizeSkill,
 } from '@ngomate/core'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { type About, PROFILE_NOTE, readAbout } from './about.js'
@@ -62,11 +69,50 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 	const [draft, setDraft] = useState('')
 	const asked = useRef<string | null>(null)
 	const starting = useRef<string | null>(null)
-	const latest = useRef({ reader, run, skill })
-	latest.current = { reader, run, skill }
+	// Which saved run this is, and when it began; and the unfinished ones waiting to be picked up.
+	const identity = useRef<{ id: string; startedAt: string } | null>(null)
+	const latest = useRef({ reader, run, skill, skills: [] as SkillFile[] })
+	const [waiting, setWaiting] = useState<SavedRun[]>([])
+	// Skills the person took in or made, read from their folder: id to the file as it was written.
+	const [own, setOwn] = useState<Record<string, string>>({})
+	useEffect(() => {
+		let current = true
+		host.ownSkills
+			?.list()
+			.then(
+				(files) => current && setOwn(Object.fromEntries(files.map((file) => [file.id, file.text]))),
+			)
+			.catch(() => {})
+		return () => {
+			current = false
+		}
+	}, [host])
+	const shipped = host.skills ?? []
+	const ownParsed = Object.values(own).flatMap((text) => {
+		try {
+			const skill = parseSkillFile(text)
+			return shipped.some((each) => each.id === skill.id) ? [] : [skill]
+		} catch {
+			return []
+		}
+	})
+	const skills = [...shipped, ...ownParsed]
+	latest.current = { reader, run, skill, skills }
+	/** The file a skill is, as it would be written to give away: what the person sees is what is saved. */
+	const sourceOf = (skill: SkillFile) => own[skill.id] ?? serializeSkillFile(skill)
+	const addOwn = async (skill: SkillFile, text: string) => {
+		await host.ownSkills?.write(skill.id, text)
+		setOwn((now) => ({ ...now, [skill.id]: text }))
+	}
+	const removeOwn = async (id: string) => {
+		await host.ownSkills?.remove(id)
+		setOwn(({ [id]: _gone, ...rest }) => rest)
+	}
 
 	const start = useCallback(
 		(next: SkillFile) => {
+			const now = new Date()
+			identity.current = { id: runIdOf(next, now), startedAt: now.toISOString() }
 			setSkill(next)
 			setRun(startRun(next))
 			setProblem(null)
@@ -81,6 +127,37 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 					if (starting.current === next.id) setNotes(found)
 				})
 				.catch(() => {})
+		},
+		[host],
+	)
+	/** Picks up a run left unfinished, where it stopped. */
+	const resume = useCallback(
+		(saved: SavedRun) => {
+			const next = latest.current.skills.find((each) => each.id === saved.skill)
+			if (!next) return
+			identity.current = { id: saved.id, startedAt: saved.startedAt }
+			setSkill(next)
+			setRun(saved.run)
+			setProblem(null)
+			setProposal(null)
+			setSaved(false)
+			setKept(false)
+			setNotes([])
+			asked.current = null
+			starting.current = next.id
+			void readSkillNotes(host.memory, next)
+				.then((found) => {
+					if (starting.current === next.id) setNotes(found)
+				})
+				.catch(() => {})
+		},
+		[host],
+	)
+	/** Lets an unfinished run go. */
+	const discard = useCallback(
+		(saved: SavedRun) => {
+			setWaiting((now) => now.filter((each) => each.id !== saved.id))
+			void host.skillRuns?.remove(saved.id).catch(() => {})
 		},
 		[host],
 	)
@@ -111,6 +188,48 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 	}, [skill, run])
 
 	const step = skill && run ? currentStep(skill, run) : null
+	const finished = Boolean(skill && run && (isDone(skill, run) || step?.kind === 'keep'))
+	// What is answered so far is kept as it goes, so closing the app or the skill loses nothing. Once the
+	// result is on the screen the run is over and its file is the person's to keep.
+	useEffect(() => {
+		const store = host.skillRuns
+		const who = identity.current
+		if (!store || !who || !skill || !run) return
+		// Nothing answered yet is nothing to pick up.
+		if (finished || (run.at === 0 && !Object.keys(run.data).length)) {
+			void store.remove(who.id).catch(() => {})
+			return
+		}
+		const saved: SavedRun = {
+			id: who.id,
+			skill: skill.id,
+			title: skill.title,
+			startedAt: who.startedAt,
+			updatedAt: new Date().toISOString(),
+			run,
+		}
+		void store.write(who.id, serializeSavedRun(saved)).catch(() => {})
+	}, [host, skill, run, finished])
+	// The unfinished ones, read again whenever no skill is open or the skills in hand change.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `own` decides which saved runs can be read
+	useEffect(() => {
+		if (skill || !host.skillRuns) return
+		let current = true
+		host.skillRuns
+			.list()
+			.then((files) => {
+				const known = latest.current.skills
+				const found = files.flatMap((file) => {
+					const parsed = parseSavedRun(file.text, known)
+					return parsed ? [parsed] : []
+				})
+				if (current) setWaiting(found.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)))
+			})
+			.catch(() => current && setWaiting([]))
+		return () => {
+			current = false
+		}
+	}, [host, skill, own])
 	const findKey = skill && run && step?.kind === 'find' ? `${skill.id}:${run.at}` : null
 
 	// A find step asks the model once for each time it is reached, never again while the person reviews.
@@ -183,6 +302,15 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		close,
 		answer,
 		back: goBack,
+		skills,
+		sourceOf,
+		isOwn: (id: string) => id in own,
+		canTakeIn: Boolean(host.ownSkills),
+		addOwn,
+		removeOwn,
+		waiting,
+		resume,
+		discard,
 		notes,
 		kept,
 		save,
@@ -201,13 +329,21 @@ const answerOf = (option: string) => {
  * first, and the rest under "More".
  */
 export function SkillHome({
-	skills,
 	host,
 	onStart,
-}: { skills: SkillFile[]; host: NgomateHost; onStart: (skill: SkillFile) => void }) {
+	runner,
+}: {
+	host: NgomateHost
+	onStart: (skill: SkillFile) => void
+	runner: SkillRunner
+}) {
 	const { Button } = usePrimitives()
 	const [about, setAbout] = useState<About | null>(null)
 	const [more, setMore] = useState(false)
+	const [viewing, setViewing] = useState<{ skill: SkillFile; text: string; isNew: boolean } | null>(
+		null,
+	)
+	const [problem, setProblem] = useState<string | null>(null)
 	useEffect(() => {
 		let current = true
 		host.memory
@@ -218,30 +354,216 @@ export function SkillHome({
 			current = false
 		}
 	}, [host])
+	const skills = runner.skills
 	if (!skills.length) return null
+
+	/** A skill someone gave them: read as a file, and shown in full before it is theirs. */
+	const takeIn = async () => {
+		setProblem(null)
+		try {
+			const file = await host.pickDocument()
+			if (!file) return
+			if (file.truncated) throw new Error('That file is too long to be a skill.')
+			setViewing({ skill: parseSkillFile(file.text), text: file.text, isNew: true })
+		} catch (error) {
+			setProblem(
+				`That file is not a skill I can read. ${error instanceof Error ? error.message : ''}`.trim(),
+			)
+		}
+	}
+
+	if (viewing) {
+		return (
+			<SkillDetails
+				{...viewing}
+				runner={runner}
+				host={host}
+				shipped={!viewing.isNew && !runner.isOwn(viewing.skill.id)}
+				onClose={() => setViewing(null)}
+			/>
+		)
+	}
+
+	const waiting = runner.waiting
 	const picked = chooseSkills(skills, about)
 	const shown = picked.slice(0, HOME_SKILLS)
 	const rest = picked.slice(HOME_SKILLS)
 	return (
 		<section className="ngm-about" aria-label="Guided skills">
+			{waiting.length > 0 && (
+				<>
+					<h3>Pick up where you left off</h3>
+					<ul className="ngm-about-shown">
+						{waiting.map((saved) => (
+							<li key={saved.id}>
+								<span>
+									{saved.title}
+									<span className="ngm-muted"> · {saved.updatedAt.slice(0, 10)}</span>
+								</span>
+								<span className="ngm-about-actions">
+									<Button variant="primary" onClick={() => runner.resume(saved)}>
+										Continue
+									</Button>
+									<Button variant="quiet" onClick={() => runner.discard(saved)}>
+										Discard
+									</Button>
+								</span>
+							</li>
+						))}
+					</ul>
+				</>
+			)}
 			<h3>{about ? 'Where I can help first' : 'Work through it with me'}</h3>
-			<div className="ngm-about-try">
+			<ul className="ngm-about-shown">
 				{(more ? picked : shown).map(({ skill, because }) => (
-					<Button key={skill.id} onClick={() => onStart(skill)}>
-						{skill.title}
-						<span className="ngm-muted">
-							{' '}
-							· {skill.description}
-							{because && ` You told me about: ${because.toLowerCase()}.`}
-						</span>
-					</Button>
+					<li key={skill.id}>
+						<Button onClick={() => onStart(skill)}>
+							{skill.title}
+							<span className="ngm-muted">
+								{' '}
+								· {skill.description}
+								{because && ` You told me about: ${because.toLowerCase()}.`}
+							</span>
+						</Button>
+						<Button
+							variant="quiet"
+							aria-label={`What ${skill.title} does`}
+							title="What it does, and its file"
+							onClick={() => setViewing({ skill, text: runner.sourceOf(skill), isNew: false })}
+						>
+							<Icon path={ICONS.info} size={20} />
+						</Button>
+					</li>
 				))}
+			</ul>
+			<div className="ngm-about-actions">
 				{!more && rest.length > 0 && (
 					<Button variant="quiet" onClick={() => setMore(true)}>
 						More ({rest.length})
 					</Button>
 				)}
+				{runner.canTakeIn && (
+					<Button variant="quiet" onClick={() => void takeIn()}>
+						Add a skill from a file
+					</Button>
+				)}
 			</div>
+			{problem && <p role="alert">{problem}</p>}
+		</section>
+	)
+}
+
+/**
+ * A skill in the open, before it is added or while it is looked at: what it says it does, step by step,
+ * what it can reach, and the file itself word for word. The file shown is the file that is saved or given.
+ */
+function SkillDetails({
+	skill,
+	text,
+	isNew,
+	shipped,
+	runner,
+	host,
+	onClose,
+}: {
+	skill: SkillFile
+	text: string
+	isNew: boolean
+	shipped: boolean
+	runner: SkillRunner
+	host: NgomateHost
+	onClose: () => void
+}) {
+	const { Button } = usePrimitives()
+	const summary = summarizeSkill(skill)
+	const [done, setDone] = useState<string | null>(null)
+	const clash = isNew && (host.skills ?? []).some((each) => each.id === skill.id)
+	const replaces = isNew && runner.isOwn(skill.id)
+	const meta = [
+		skill.author && `by ${skill.author}`,
+		skill.version && `version ${skill.version}`,
+		skill.license && `licence ${skill.license}`,
+		skill.lang && `written in ${skill.lang}`,
+	].filter(Boolean)
+	return (
+		<section className="ngm-about" aria-label={skill.title}>
+			<h3>{skill.title}</h3>
+			<p>{skill.description}</p>
+			{meta.length > 0 && <p className="ngm-muted">{meta.join(' · ')}</p>}
+			{summary.cautions.length > 0 && (
+				<>
+					<p className="ngm-about-group">What to know before you use it</p>
+					<ul className="ngm-about-shown">
+						{summary.cautions.map((line) => (
+							<li key={line}>{line}</li>
+						))}
+					</ul>
+				</>
+			)}
+			{summary.steps.length > 0 && (
+				<>
+					<p className="ngm-about-group">What it does, step by step</p>
+					<ol className="ngm-about-steps">
+						{summary.steps.map((line) => (
+							<li key={line}>{line}</li>
+						))}
+					</ol>
+				</>
+			)}
+			<details>
+				<summary>The file, word for word</summary>
+				<pre className="ngm-about-file">{text}</pre>
+			</details>
+			{clash && (
+				<p role="alert">
+					A skill called {skill.id} already comes with the app. Change its name in the file to add
+					it.
+				</p>
+			)}
+			<div className="ngm-about-actions">
+				{isNew ? (
+					<Button
+						variant="primary"
+						disabled={clash}
+						onClick={async () => {
+							await runner.addOwn(skill, text)
+							onClose()
+						}}
+					>
+						{replaces ? 'Replace my copy' : 'Add this skill'}
+					</Button>
+				) : (
+					<>
+						<Button
+							onClick={async () => {
+								const saved = await host.saveDocument(`${skill.id}-SKILL.md`, text)
+								setDone(saved ? 'Saved. To use it in another app, put it in a folder called' : null)
+							}}
+						>
+							Export
+						</Button>
+						{!shipped && (
+							<Button
+								variant="quiet"
+								onClick={async () => {
+									await runner.removeOwn(skill.id)
+									onClose()
+								}}
+							>
+								Remove
+							</Button>
+						)}
+					</>
+				)}
+				<Button variant="quiet" onClick={onClose}>
+					{isNew ? 'Cancel' : 'Close'}
+				</Button>
+			</div>
+			{done && (
+				<output>
+					{done} {skill.id}, named SKILL.md.
+				</output>
+			)}
 		</section>
 	)
 }
@@ -388,7 +710,7 @@ export function SkillCard({
 		<div className="ngm-about-actions">
 			{position > 0 && <Button onClick={runner.back}>Back</Button>}
 			<Button variant="quiet" onClick={runner.close}>
-				Stop
+				Stop for now
 			</Button>
 		</div>
 	)

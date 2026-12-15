@@ -21,6 +21,7 @@ import {
 	startRun,
 	submit,
 	summarize,
+	summarizeSkill,
 } from '../src/index.js'
 
 const FOLDER = new URL('../../../apps/desktop/src/skills/', import.meta.url)
@@ -342,5 +343,31 @@ describe('notes a skill reads and leaves', () => {
 		expect(await keepSkillNote(store, { ...skill, leaves: '' }, 'x')).toBeNull()
 		expect(await keepSkillNote(store, { ...skill, leaves: 'team-profile' }, 'x')).toBeNull()
 		expect(notes.has(PROFILE_NOTE)).toBe(false)
+	})
+})
+
+describe('describing a skill before it is used', () => {
+	it('says in plain lines what each step does, and never calls a model step a sum', () => {
+		const summary = summarizeSkill(load('do-we-qualify'))
+		expect(summary.steps.join('\n')).toMatch(/Has the model list from your text/)
+		expect(summary.steps.join('\n')).toMatch(/Checks in the app, not by the model: qualify_summary/)
+		expect(summarizeSkill(load('small-budget')).steps.join('\n')).toMatch(/Adds up in the app/)
+	})
+
+	it('names what it can reach: tools, the model, notes, and its result', () => {
+		const cautions = summarizeSkill(load('do-we-qualify')).cautions.join('\n')
+		expect(cautions).toMatch(/sends what you give it to the model you chose/)
+		expect(cautions).toMatch(/reads your notes: team-profile/)
+		expect(cautions).toMatch(/only if you say so/)
+		const none = summarizeSkill({ ...load('small-budget'), tools: 'none', reads: [], leaves: '' })
+		expect(none.cautions).toEqual([])
+		expect(summarizeSkill({ ...load('small-budget'), tools: 'all' }).cautions[0]).toMatch(
+			/every tool/,
+		)
+	})
+
+	it('warns that a skill without steps is only instructions', () => {
+		const plain = parseSkillFile('---\nname: x\ndescription: "y"\n---\n\nDo it well.')
+		expect(summarizeSkill(plain).cautions.join(' ')).toMatch(/no steps/)
 	})
 })

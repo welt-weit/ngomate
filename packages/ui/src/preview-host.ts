@@ -17,10 +17,10 @@ import {
 	type FilesHost,
 	type ModelHost,
 	type NgomateHost,
-	type OwnTaskStore,
 	type Settings,
 	type TeamHost,
 	type TeamMembership,
+	type TextFileStore,
 	type VoiceHost,
 } from './host.js'
 
@@ -224,6 +224,8 @@ export type FakeHostOptions = {
 	jobs?: Record<string, { text: string; state?: JobState }>
 	/** Tasks the person made, by id, as their files' text. */
 	ownTasks?: Record<string, string>
+	ownSkills?: Record<string, string>
+	skillRuns?: Record<string, string>
 	/** Files jobs write, by folder and name: given, a test can read what was written. */
 	files?: Map<string, string>
 	/** Voice input that "hears" this sentence; `installed` voice models are there from the start. */
@@ -306,7 +308,7 @@ export function fakeVoice(options: { heard: string; installed?: string[] }): Voi
 	}
 }
 
-export function memoryOwnTasks(initial: Record<string, string> = {}): OwnTaskStore {
+export function memoryOwnTasks(initial: Record<string, string> = {}): TextFileStore {
 	const tasks = new Map(Object.entries(initial))
 	return {
 		list: async () => [...tasks].map(([id, text]) => ({ id, text })),
@@ -431,6 +433,8 @@ export function createFakeHost(options: FakeHostOptions = {}): NgomateHost {
 		memory: memoryStore(options.notes ?? {}),
 		jobs: memoryJobStore(options.jobs),
 		ownTasks: memoryOwnTasks(options.ownTasks),
+		ownSkills: memoryOwnTasks(options.ownSkills),
+		skillRuns: memoryOwnTasks(options.skillRuns),
 		...(options.voice ? { voice: fakeVoice(options.voice) } : {}),
 		files: memoryFiles(options.files ?? new Map()),
 		models: options.models,

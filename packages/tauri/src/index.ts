@@ -23,6 +23,7 @@ import {
 	type PickedDocument,
 	type Settings,
 	type TeamHost,
+	type TextFileStore,
 	type VoiceHost,
 	type WakeHost,
 } from '@ngomate/ui'
@@ -240,30 +241,35 @@ export function programTransport(id: string, command: string, args: string[]): T
 /** Far more than any task needs; a bigger file in the tasks folder is not read. */
 const TASK_FILE_MAX_BYTES = 200_000
 
-/** Tasks the person made, as Markdown files beside their notes. */
-const ownTasks: OwnTaskStore = {
-	async list() {
-		const entries = await call<Entry[]>('store_list', { area: 'tasks' })
-		// One file that cannot be read, or is far too long for a task, is listed as broken rather than
-		// hiding all the others.
-		const read = await Promise.all(
-			entries.map(async (entry) => ({
-				id: entry.name,
-				text:
-					entry.bytes > TASK_FILE_MAX_BYTES
-						? ''
-						: await call<string | null>('store_read', { area: 'tasks', name: entry.name }).catch(
-								() => '',
-							),
-			})),
-		)
-		return read.flatMap((entry) =>
-			entry.text === null ? [] : [{ id: entry.id, text: entry.text }],
-		)
-	},
-	write: (id, text) => call('store_write', { area: 'tasks', name: id, text }),
-	remove: (id) => call('store_remove', { area: 'tasks', name: id }),
+/** Files of one kind in the app's own folder, as text, one per id. */
+function textFiles(area: string): TextFileStore {
+	return {
+		async list() {
+			const entries = await call<Entry[]>('store_list', { area })
+			// One file that cannot be read, or is far too long, is listed as broken rather than hiding all the others.
+			const read = await Promise.all(
+				entries.map(async (entry) => ({
+					id: entry.name,
+					text:
+						entry.bytes > TASK_FILE_MAX_BYTES
+							? ''
+							: await call<string | null>('store_read', { area, name: entry.name }).catch(() => ''),
+				})),
+			)
+			return read.flatMap((entry) =>
+				entry.text === null ? [] : [{ id: entry.id, text: entry.text }],
+			)
+		},
+		write: (id, text) => call('store_write', { area, name: id, text }),
+		remove: (id) => call('store_remove', { area, name: id }),
+	}
 }
+
+/** Tasks the person made, as Markdown files beside their notes. */
+const ownTasks: OwnTaskStore = textFiles('tasks')
+/** Skills the person made or took in, and runs not yet finished. */
+const ownSkills = textFiles('skills')
+const skillRuns = textFiles('skill-runs')
 
 /** Everything the interface needs from a Tauri window with the plugin installed. */
 export function createTauriHost(options: {
@@ -276,6 +282,8 @@ export function createTauriHost(options: {
 		memory,
 		jobs,
 		ownTasks,
+		ownSkills,
+		skillRuns,
 		voice,
 		files,
 		wake,

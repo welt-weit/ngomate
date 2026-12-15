@@ -223,11 +223,12 @@ export type PolicyLabels = {
 }
 
 /** Where a person's own tasks are kept: one Markdown file each, named by the task's id. */
-export interface OwnTaskStore {
+export interface TextFileStore {
 	list(): Promise<{ id: string; text: string }[]>
 	write(id: string, text: string): Promise<void>
 	remove(id: string): Promise<void>
 }
+export type OwnTaskStore = TextFileStore
 
 export const DEFAULT_SETTINGS: Settings = { model: null, addons: [] }
 
@@ -518,6 +519,10 @@ export interface NgomateHost {
 	jobs?: JobStore
 	/** Tasks the person made. A host without it leaves this out, and only built-in and team tasks show. */
 	ownTasks?: OwnTaskStore
+	/** Skills the person made or took in, one SKILL.md each. Left out, only the ones that ship show. */
+	ownSkills?: TextFileStore
+	/** Skills started and not finished, so they can be picked up again. Left out, a closed skill is gone. */
+	skillRuns?: TextFileStore
 	voice?: VoiceHost
 	/** Files a job writes its results to, in a folder the person chose. Left out, jobs write notes only. */
 	files?: FilesHost

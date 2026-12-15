@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { buildMemoryContext, parseSkillFile } from '@ngomate/core'
+import { buildMemoryContext, parseSavedRun, parseSkillFile, serializeSavedRun } from '@ngomate/core'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
 import { NgomateApp } from '../src/NgomateApp.js'
 import { PROFILE_NOTE, aboutText } from '../src/about.js'
+import type { NgomateHost } from '../src/host.js'
 import { createFakeHost } from '../src/preview-host.js'
 import { findInstructions, readFound } from '../src/skillFind.js'
 import { chooseSkills } from '../src/skillPicks.js'
@@ -84,7 +85,7 @@ file: Do we qualify
 
 const open = async (host: ReturnType<typeof createFakeHost>, title: string) => {
 	render(<NgomateApp host={{ ...host, skills: [BUDGET, QUALIFY] }} />)
-	await userEvent.click(await screen.findByRole('button', { name: new RegExp(title) }))
+	await userEvent.click(await screen.findByRole('button', { name: new RegExp(`^${title}`) }))
 }
 
 describe('running a guided skill', () => {
@@ -265,5 +266,150 @@ why: It builds on the budget.
 		await userEvent.click(known)
 		expect(screen.getByText(/We repair pumps/)).toBeTruthy()
 		expect(screen.getByText(/50.00 USD/)).toBeTruthy()
+	})
+})
+
+describe('picking a skill up again', () => {
+	it('keeps answers as they come, offers the run when the screen is opened again, and lets it go', async () => {
+		const host = createFakeHost()
+		const withSkills = { ...host, skills: [BUDGET, QUALIFY] }
+		const { unmount } = render(<NgomateApp host={withSkills} />)
+		await userEvent.click(await screen.findByRole('button', { name: /^Build a small budget/ }))
+		await userEvent.type(await screen.findByLabelText('What is the money for?'), 'Pump repair')
+		await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+		await screen.findByLabelText('Which money?')
+		expect(await host.skillRuns?.list()).toHaveLength(1)
+		// Closed for now, and the whole app closed.
+		await userEvent.click(screen.getByRole('button', { name: 'Stop for now' }))
+		unmount()
+
+		render(<NgomateApp host={withSkills} />)
+		expect(await screen.findByText('Pick up where you left off')).toBeTruthy()
+		await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+		// Back at the second question, with the first answer still kept.
+		await userEvent.type(await screen.findByLabelText('Which money?'), 'USD')
+		await userEvent.click(screen.getByRole('button', { name: 'Back' }))
+		expect(await screen.findByLabelText('What is the money for?')).toBeTruthy()
+		await userEvent.click(screen.getByRole('button', { name: 'Stop for now' }))
+		// Back to the very first question with nothing answered: nothing to pick up.
+		await waitFor(async () => expect(await host.skillRuns?.list()).toHaveLength(0))
+	})
+
+	it('lets an unfinished run go when asked', async () => {
+		const host = createFakeHost()
+		render(<NgomateApp host={{ ...host, skills: [BUDGET, QUALIFY] }} />)
+		await userEvent.click(await screen.findByRole('button', { name: /^Build a small budget/ }))
+		await userEvent.type(await screen.findByLabelText('What is the money for?'), 'Pump')
+		await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+		await screen.findByLabelText('Which money?')
+		await userEvent.click(screen.getByRole('button', { name: 'Stop for now' }))
+		await userEvent.click(await screen.findByRole('button', { name: 'Discard' }))
+		expect(screen.queryByText('Pick up where you left off')).toBeNull()
+		await waitFor(async () => expect(await host.skillRuns?.list()).toHaveLength(0))
+	})
+
+	it('drops a run that cannot continue: another skill, a finished one, a step that is gone', () => {
+		const good = serializeSavedRun({
+			id: 'small-budget-1',
+			skill: 'small-budget',
+			title: 'Build a small budget',
+			startedAt: 'a',
+			updatedAt: 'b',
+			run: { skill: 'small-budget', at: 1, data: { purpose: 'x', gone: 'y' } },
+		})
+		const read = parseSavedRun(good, [BUDGET])
+		expect(read?.run.at).toBe(1)
+		// An answer no step of the skill asks for any more is not carried.
+		expect(read?.run.data).toEqual({ purpose: 'x' })
+		expect(parseSavedRun(good, [QUALIFY])).toBeNull()
+		expect(parseSavedRun(good.replace('"at":1', '"at":9'), [BUDGET])).toBeNull()
+		expect(parseSavedRun('{not json', [BUDGET])).toBeNull()
+	})
+})
+
+describe('taking skills in and giving them out', () => {
+	const FOREIGN = `---
+name: thank-donors
+description: "Writes a thank-you note for each gift."
+license: CC-BY-4.0
+metadata:
+  title: "Thank our donors"
+  author: "A friend"
+  version: "1.0"
+  tools: "web_search"
+---
+
+## who
+kind: ask
+ask: Who gave?
+why: The note names them.
+
+## note
+kind: write
+from: who
+instructions: Write a warm two-line thank-you.
+`
+
+	const pick = (
+		host: { pickDocument: NgomateHost['pickDocument'] },
+		text: string,
+		truncated = false,
+	) => {
+		host.pickDocument = async () => ({ name: 'SKILL.md', text, truncated })
+	}
+
+	it('shows a skill in full before it is added, and adds it only on the button', async () => {
+		const host = createFakeHost()
+		pick(host, FOREIGN)
+		render(<NgomateApp host={{ ...host, skills: [BUDGET] }} />)
+		await userEvent.click(await screen.findByRole('button', { name: 'Add a skill from a file' }))
+		expect(await screen.findByText('Thank our donors')).toBeTruthy()
+		// What it can reach, what it does with their words, and the file itself.
+		expect(screen.getByText(/may use these tools and connectors: web_search/)).toBeTruthy()
+		expect(screen.getByText(/sends what you give it to the model you chose/)).toBeTruthy()
+		expect(screen.getByText(/Has the model write: Write a warm two-line thank-you/)).toBeTruthy()
+		expect(screen.getByText(/by A friend · version 1.0 · licence CC-BY-4.0/)).toBeTruthy()
+		expect(screen.getByText(/kind: write/)).toBeTruthy()
+		expect(await host.ownSkills?.list()).toEqual([])
+		await userEvent.click(screen.getByRole('button', { name: 'Add this skill' }))
+		expect(await screen.findByRole('button', { name: /^Thank our donors/ })).toBeTruthy()
+		// Kept exactly as it came.
+		expect(await host.ownSkills?.list()).toEqual([{ id: 'thank-donors', text: FOREIGN }])
+	})
+
+	it('says plainly when a file is not a skill, and refuses a name the app already has', async () => {
+		const fake = createFakeHost()
+		const host = { ...fake, skills: [BUDGET] }
+		render(<NgomateApp host={host} />)
+		pick(host, 'Just some words.')
+		await userEvent.click(await screen.findByRole('button', { name: 'Add a skill from a file' }))
+		expect(await screen.findByText(/not a skill I can read/)).toBeTruthy()
+		pick(host, FOREIGN.replace('name: thank-donors', 'name: small-budget'))
+		await userEvent.click(screen.getByRole('button', { name: 'Add a skill from a file' }))
+		expect(await screen.findByText(/already comes with the app/)).toBeTruthy()
+		expect(
+			(screen.getByRole('button', { name: 'Add this skill' }) as HTMLButtonElement).disabled,
+		).toBe(true)
+		expect(await host.ownSkills?.list()).toEqual([])
+	})
+
+	it('gives a skill out as the file that is shown, and lets a skill that was added go', async () => {
+		const host = createFakeHost({ ownSkills: { 'thank-donors': FOREIGN } })
+		const saved: [string, string][] = []
+		host.saveDocument = async (name, text) => saved.push([name, text]) > 0
+		render(<NgomateApp host={{ ...host, skills: [BUDGET] }} />)
+		await userEvent.click(await screen.findByRole('button', { name: 'What Thank our donors does' }))
+		await userEvent.click(screen.getByRole('button', { name: 'Export' }))
+		await waitFor(() => expect(saved).toHaveLength(1))
+		expect(saved[0]).toEqual(['thank-donors-SKILL.md', FOREIGN])
+		await userEvent.click(screen.getByRole('button', { name: 'Remove' }))
+		await waitFor(async () => expect(await host.ownSkills?.list()).toEqual([]))
+		expect(screen.queryByRole('button', { name: /^Thank our donors/ })).toBeNull()
+		// The ones that ship can be looked at and given out, never removed.
+		await userEvent.click(
+			await screen.findByRole('button', { name: 'What Build a small budget does' }),
+		)
+		expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull()
+		expect(screen.getByRole('button', { name: 'Export' })).toBeTruthy()
 	})
 })

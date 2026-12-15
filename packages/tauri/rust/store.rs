@@ -14,6 +14,10 @@ pub enum Area {
     JobStates,
     /// Tasks a person made, as Markdown like the built-in ones.
     Tasks,
+    /// Skills a person made or took in, each as the Markdown of its SKILL.md.
+    Skills,
+    /// Skills started and not finished, as JSON, so they can be picked up again.
+    SkillRuns,
 }
 
 impl Area {
@@ -25,6 +29,8 @@ impl Area {
             "jobs" => Ok(Area::Jobs),
             "job-states" => Ok(Area::JobStates),
             "tasks" => Ok(Area::Tasks),
+            "skills" => Ok(Area::Skills),
+            "skill-runs" => Ok(Area::SkillRuns),
             _ => Err(Error::msg(format!("Unknown storage area {name}"))),
         }
     }
@@ -36,12 +42,14 @@ impl Area {
             Area::Settings => "settings",
             Area::Jobs | Area::JobStates => "jobs",
             Area::Tasks => "tasks",
+            Area::Skills => "skills",
+            Area::SkillRuns => "skill-runs",
         }
     }
 
     fn extension(self) -> &'static str {
         match self {
-            Area::Memory | Area::Jobs | Area::Tasks => "md",
+            Area::Memory | Area::Jobs | Area::Tasks | Area::Skills => "md",
             _ => "json",
         }
     }
@@ -228,6 +236,19 @@ mod tests {
         assert_eq!(list(dir.path(), Area::Tasks).unwrap().len(), 1);
         assert_eq!(list(dir.path(), Area::Jobs).unwrap().len(), 0);
         assert!(write(dir.path(), Area::Tasks, "../escape", "x").is_err());
+    }
+
+    #[test]
+    fn keeps_skills_as_markdown_and_unfinished_runs_as_json_apart() {
+        let dir = tempfile::tempdir().unwrap();
+        write(dir.path(), Area::Skills, "small-budget", "---\nname: small-budget\n---\n").unwrap();
+        write(dir.path(), Area::SkillRuns, "small-budget-1", "{}").unwrap();
+        assert!(dir.path().join("skills/small-budget.md").exists());
+        assert!(dir.path().join("skill-runs/small-budget-1.json").exists());
+        assert_eq!(list(dir.path(), Area::Skills).unwrap().len(), 1);
+        assert_eq!(list(dir.path(), Area::SkillRuns).unwrap().len(), 1);
+        assert_eq!(list(dir.path(), Area::Tasks).unwrap().len(), 0);
+        assert!(write(dir.path(), Area::Skills, "../escape", "x").is_err());
     }
 
     #[test]
