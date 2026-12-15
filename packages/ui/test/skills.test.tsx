@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { parseSkillFile } from '@ngomate/core'
+import { buildMemoryContext, parseSkillFile } from '@ngomate/core'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -210,5 +210,60 @@ describe('choosing the skills to offer', () => {
 		expect(screen.queryByRole('button', { name: /^Skill c/ })).toBeNull()
 		await userEvent.click(screen.getByRole('button', { name: 'More (1)' }))
 		expect(await screen.findByRole('button', { name: /^Skill c/ })).toBeTruthy()
+	})
+})
+
+describe('notes between skills', () => {
+	const READER = parseSkillFile(`---
+name: next-step
+description: "Reads the budget."
+metadata:
+  title: "Next step"
+  reads: "team-profile, budget, missing-note"
+---
+
+## why
+kind: ask
+ask: What next?
+why: It builds on the budget.
+`)
+
+	it('keeps a result only when asked, and a later skill shows what it reads', async () => {
+		const host = createFakeHost({
+			notes: {
+				[PROFILE_NOTE]: aboutText(
+					{ answers: { work: 'We repair pumps.' }, rest: '' },
+					'2026-12-15',
+				),
+			},
+		})
+		const budget = { ...BUDGET, leaves: 'budget' }
+		render(<NgomateApp host={{ ...host, skills: [budget, READER] }} />)
+		await userEvent.click(await screen.findByRole('button', { name: /^Build a small budget/ }))
+		await userEvent.type(await screen.findByLabelText('What is the money for?'), 'Pump repair')
+		await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+		await userEvent.type(await screen.findByLabelText('Which money?'), 'USD')
+		await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+		await userEvent.type(await screen.findByLabelText('Item'), 'Seals')
+		await userEvent.type(screen.getByLabelText('Quantity'), '4')
+		await userEvent.type(screen.getByLabelText('Unit cost'), '12.50')
+		await userEvent.click(screen.getByRole('button', { name: 'That is everything' }))
+		await screen.findByText(/Total · 50.00 USD/)
+		// Nothing is kept until the person says so.
+		expect(await host.memory.read('budget')).toBeNull()
+		await userEvent.click(screen.getByRole('button', { name: 'Keep this for later' }))
+		await screen.findByText(/Kept\./)
+		expect(await host.memory.read('budget')).toContain('**50.00 USD**')
+		// The assistant reads it too, beside what they told us about their work.
+		const context = await buildMemoryContext(host.memory)
+		expect(context).toContain('50.00 USD')
+		expect(context).toContain('We repair pumps')
+		await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+
+		await userEvent.click(await screen.findByRole('button', { name: /^Next step/ }))
+		const known = await screen.findByText('What I already know (2)')
+		await userEvent.click(known)
+		expect(screen.getByText(/We repair pumps/)).toBeTruthy()
+		expect(screen.getByText(/50.00 USD/)).toBeTruthy()
 	})
 })

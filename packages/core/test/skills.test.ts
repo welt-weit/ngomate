@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
+	PROFILE_NOTE,
 	type SkillFile,
 	type SkillStep,
 	back,
@@ -11,9 +12,11 @@ import {
 	isDone,
 	isGuided,
 	itemAt,
+	keepSkillNote,
 	parseCents,
 	parseQuantity,
 	parseSkillFile,
+	readSkillNotes,
 	serializeSkillFile,
 	startRun,
 	submit,
@@ -303,5 +306,41 @@ describe('sharing a skill', () => {
 		const skill = load('small-budget')
 		expect(skill.author).toBeUndefined()
 		expect(serializeSkillFile(skill)).not.toMatch(/^(author|license|lang):/m)
+	})
+})
+
+describe('notes a skill reads and leaves', () => {
+	const memory = () => {
+		const notes = new Map<string, string>()
+		return {
+			notes,
+			store: {
+				list: async () =>
+					[...notes].map(([name, text]) => ({ name, updatedAt: null, chars: text.length })),
+				read: async (name: string) => notes.get(name) ?? null,
+				write: async (name: string, text: string) => void notes.set(name, text),
+				remove: async (name: string) => void notes.delete(name),
+			},
+		}
+	}
+
+	it('reads the profile and earlier results, and leaves out what is not there', async () => {
+		const { notes, store } = memory()
+		notes.set(PROFILE_NOTE, '# About our work\nWe repair pumps.')
+		notes.set('budget', 'Total 50')
+		const skill = { ...load('small-budget'), reads: ['team-profile', 'Budget', 'nothing-yet'] }
+		const found = await readSkillNotes(store, skill)
+		expect(found.map((note) => note.name)).toEqual([PROFILE_NOTE, 'budget'])
+		expect(found[0]?.text).toContain('pumps')
+	})
+
+	it('keeps a result under the name the skill leaves, and never over the profile', async () => {
+		const { notes, store } = memory()
+		const skill = load('small-budget')
+		expect(await keepSkillNote(store, skill, 'Total 50')).toBe('budget')
+		expect(notes.get('budget')).toBe('Total 50')
+		expect(await keepSkillNote(store, { ...skill, leaves: '' }, 'x')).toBeNull()
+		expect(await keepSkillNote(store, { ...skill, leaves: 'team-profile' }, 'x')).toBeNull()
+		expect(notes.has(PROFILE_NOTE)).toBe(false)
 	})
 })

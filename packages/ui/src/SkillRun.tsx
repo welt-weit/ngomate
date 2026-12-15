@@ -3,6 +3,7 @@ import {
 	type ModelClient,
 	type Run,
 	type SkillFile,
+	type SkillNote,
 	type SkillStep,
 	type Verdicts,
 	back,
@@ -11,8 +12,10 @@ import {
 	isDone,
 	itemAt,
 	itemsOf,
+	keepSkillNote,
 	optionsOf,
 	readDocument,
+	readSkillNotes,
 	startRun,
 	submit,
 } from '@ngomate/core'
@@ -52,20 +55,35 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 	const [busy, setBusy] = useState(false)
 	const [proposal, setProposal] = useState<Proposal | null>(null)
 	const [saved, setSaved] = useState(false)
+	// What earlier work left that this skill reads, and whether this one's result was kept for later.
+	const [notes, setNotes] = useState<SkillNote[]>([])
+	const [kept, setKept] = useState(false)
 	// What the person has typed or said for the step in front of them, to read before it is kept.
 	const [draft, setDraft] = useState('')
 	const asked = useRef<string | null>(null)
+	const starting = useRef<string | null>(null)
 	const latest = useRef({ reader, run, skill })
 	latest.current = { reader, run, skill }
 
-	const start = useCallback((next: SkillFile) => {
-		setSkill(next)
-		setRun(startRun(next))
-		setProblem(null)
-		setProposal(null)
-		setSaved(false)
-		asked.current = null
-	}, [])
+	const start = useCallback(
+		(next: SkillFile) => {
+			setSkill(next)
+			setRun(startRun(next))
+			setProblem(null)
+			setProposal(null)
+			setSaved(false)
+			setKept(false)
+			setNotes([])
+			asked.current = null
+			starting.current = next.id
+			void readSkillNotes(host.memory, next)
+				.then((found) => {
+					if (starting.current === next.id) setNotes(found)
+				})
+				.catch(() => {})
+		},
+		[host],
+	)
 	const close = useCallback(() => {
 		setDraft('')
 		setSkill(null)
@@ -139,6 +157,15 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		setSaved(await host.saveDocument(name, text))
 	}, [skill, run, host, locale])
 
+	/** Keeps the result as a note: later skills read it, and so does the assistant. Only when asked. */
+	const keep = useCallback(async () => {
+		if (!skill || !run) return
+		const today = new Date().toISOString().slice(0, 10)
+		setKept(
+			(await keepSkillNote(host.memory, skill, resultText(skill, run, locale, today))) !== null,
+		)
+	}, [skill, run, host, locale])
+
 	return {
 		skill,
 		run,
@@ -156,7 +183,10 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		close,
 		answer,
 		back: goBack,
+		notes,
+		kept,
 		save,
+		keep,
 	}
 }
 
@@ -279,6 +309,24 @@ function Microphone({ voiceInput }: { voiceInput: ReturnType<typeof useVoice> })
 	)
 }
 
+/** What the skill reads from earlier work, shown so nobody answers without knowing what it started from. */
+function KnownNotes({ notes }: { notes: SkillNote[] }) {
+	if (!notes.length) return null
+	return (
+		<details className="ngm-about-known">
+			<summary>What I already know ({notes.length})</summary>
+			{notes.map((note) => (
+				<div key={note.name}>
+					<p className="ngm-muted">
+						{note.ref === 'team-profile' ? 'What you told me about your work' : note.ref}
+					</p>
+					<p className="ngm-about-heard">{note.text.replace(/^#.*\n|^_.*_\n/gm, '').trim()}</p>
+				</div>
+			))}
+		</details>
+	)
+}
+
 function Words({ children }: { children: string }) {
 	return <p className="ngm-about-heard">{children}</p>
 }
@@ -367,6 +415,7 @@ export function SkillCard({
 			</p>
 			{title && <h3>{title}</h3>}
 			{children}
+			<KnownNotes notes={runner.notes} />
 			{stop}
 		</section>
 	)
@@ -635,6 +684,14 @@ function Finished({
 				</Button>
 				{runner.saved && <output>Saved.</output>}
 			</div>
+			{skill.leaves && (
+				<div className="ngm-about-actions">
+					<Button onClick={() => void runner.keep()} disabled={runner.kept}>
+						Keep this for later
+					</Button>
+					{runner.kept && <output>Kept. Later skills and the assistant can use it.</output>}
+				</div>
+			)}
 			{keep?.fields.next && (
 				<div className="ngm-about-next">
 					<p className="ngm-muted">One next step</p>
