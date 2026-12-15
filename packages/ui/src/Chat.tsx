@@ -22,6 +22,7 @@ import remarkGfm from 'remark-gfm'
 import { type ActionItem, ActionMenu } from './ActionMenu.js'
 import { DraftCard } from './DraftCard.js'
 import { GetToKnow, useGetToKnow } from './GetToKnow.js'
+import { SkillCard, SkillHome, useSkillRun } from './SkillRun.js'
 import { type Draft, type MakingContext, emptyDraft } from './drafts.js'
 import { type ExportFormat, answerDocument, saveExport } from './export.js'
 import { MAX_DROPPED_BYTES, useFileDrop } from './fileDrop.js'
@@ -803,6 +804,8 @@ export function Chat({
 		return { client }
 	}
 
+	const skillRun = useSkillRun(deps.host, factReader, language)
+
 	// A question about their work is on screen. A task or a sent message takes the box back.
 	const answering =
 		(knowing.step.at === 'asking' || knowing.step.at === 'adding') &&
@@ -980,7 +983,16 @@ export function Chat({
 				/>
 			)}
 			<div className="ngm-messages" ref={messagesBox} aria-live="polite" onScroll={onScroll}>
-				{messages.length === 0 && !chat.busy && (
+				{messages.length === 0 && !chat.busy && skillRun.skill && (
+					<div className="ngm-empty">
+						<SkillCard
+							runner={skillRun}
+							host={deps.host}
+							onNext={(text) => void chat.send(text, {})}
+						/>
+					</div>
+				)}
+				{messages.length === 0 && !chat.busy && !skillRun.skill && (
 					<div className={answering ? 'ngm-empty ngm-empty-answering' : 'ngm-empty'}>
 						{/* While it asks, its question is the title of the screen. */}
 						{knowing.step.at === 'closed' && (
@@ -992,6 +1004,9 @@ export function Chat({
 									)}
 								</p>
 							</>
+						)}
+						{knowing.step.at === 'closed' && deps.host.skills && (
+							<SkillHome skills={deps.host.skills} onStart={skillRun.start} />
 						)}
 						<GetToKnow
 							knowing={knowing}

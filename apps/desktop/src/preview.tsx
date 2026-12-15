@@ -10,7 +10,7 @@ import '@ngomate/ui/default-theme.css'
 import '@ngomate/ui/styles.css'
 import { StrictMode } from 'react'
 import type { Root } from 'react-dom/client'
-import { logo, tasks } from './shared.js'
+import { logo, skills, tasks } from './shared.js'
 
 /**
  * The app in a plain browser, on a made-up host: a scripted model, a sample conversation and two
@@ -150,6 +150,7 @@ export function start(root: Root) {
 			models: fakeModels(),
 		}),
 		tasks,
+		skills,
 		logo,
 	}
 	root.render(

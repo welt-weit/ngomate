@@ -1,0 +1,300 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import {
+	type SkillFile,
+	type SkillStep,
+	back,
+	budgetTotals,
+	checkQuote,
+	currentStep,
+	formatCents,
+	isDone,
+	isGuided,
+	itemAt,
+	parseCents,
+	parseQuantity,
+	parseSkillFile,
+	serializeSkillFile,
+	startRun,
+	submit,
+	summarize,
+} from '../src/index.js'
+
+const FOLDER = new URL('../../../apps/desktop/src/skills/', import.meta.url)
+const shipped = readdirSync(FOLDER, { withFileTypes: true })
+	.filter((entry) => entry.isDirectory())
+	.map((entry) => entry.name)
+const load = (name: string): SkillFile =>
+	parseSkillFile(readFileSync(new URL(`${name}/SKILL.md`, FOLDER), 'utf8'))
+
+describe('the skills that come with the app', () => {
+	it('are there, and each one reads', () => {
+		expect(shipped.sort()).toEqual(['do-we-qualify', 'small-budget'])
+		for (const name of shipped) expect(load(name).steps.length).toBeGreaterThan(2)
+	})
+
+	it('are valid in the open Agent Skills layout, so any agent can read them', () => {
+		for (const name of shipped) {
+			const text = readFileSync(new URL(`${name}/SKILL.md`, FOLDER), 'utf8')
+			const header = text.split('\n---\n')[0] as string
+			// Only the header keys the layout has: our own are inside `metadata`.
+			const keys = [...header.matchAll(/^([a-z-]+):/gm)].map((match) => match[1])
+			expect(
+				keys.filter(
+					(key) =>
+						![
+							'name',
+							'description',
+							'license',
+							'compatibility',
+							'metadata',
+							'allowed-tools',
+						].includes(key as string),
+				),
+			).toEqual([])
+			// The folder is the skill's name, the description fits, and the metadata is all text.
+			const skill = load(name)
+			expect(skill.id).toBe(name)
+			expect(skill.description.length).toBeLessThanOrEqual(1024)
+			expect(skill.instructions).toMatch(/Work through them in order/)
+		}
+	})
+})
+
+describe('a skill file', () => {
+	const head = '---\nname: x\ndescription: "Does x."\n---\n'
+
+	it('says what is wrong with a step, by its name', () => {
+		expect(() => parseSkillFile(`${head}## one\nkind: ask\nask: Why?\n`)).toThrow(
+			/one \(ask\) needs why/,
+		)
+		expect(() => parseSkillFile(`${head}## one\nkind: dance\n`)).toThrow(/one needs a kind/)
+		expect(() => parseSkillFile('---\nname: Bad_Name\ndescription: "d"\n---\n')).toThrow(
+			/lower case/,
+		)
+		expect(() => parseSkillFile('---\nname: x\n---\n')).toThrow(/needs description/)
+	})
+
+	it('refuses a step that reads what has not happened yet, or a sum the app does not have', () => {
+		const sum = '## sum\nkind: compute\nuse: budget_totals\nfrom: rows\n'
+		expect(() => parseSkillFile(`${head}${sum}`)).toThrow(/does not come before it/)
+		expect(() =>
+			parseSkillFile(
+				`${head}## a\nkind: say\nsay: Hi.\n## b\nkind: compute\nuse: run_code\nfrom: a\n`,
+			),
+		).toThrow(/does not have/)
+		expect(() =>
+			parseSkillFile(`${head}## a\nkind: say\nsay: Hi.\n## a\nkind: say\nsay: Again.\n`),
+		).toThrow(/Two steps/)
+	})
+
+	it('lets a long line go on over the next', () => {
+		const skill = parseSkillFile(`${head}## a\nkind: say\nsay: One\n  and two.\n`)
+		expect(skill.steps[0]?.fields.say).toBe('One and two.')
+	})
+})
+
+describe('money', () => {
+	it('reads amounts as people write them', () => {
+		expect(parseCents('1.200,50')).toBe(120050)
+		expect(parseCents('1,200.50')).toBe(120050)
+		expect(parseCents('1 200')).toBe(120000)
+		expect(parseCents('€ 12,5')).toBe(1250)
+		expect(parseCents('40 USD')).toBe(4000)
+		expect(parseCents('1,200')).toBe(120000)
+		expect(parseCents('1.5')).toBe(150)
+		expect(parseCents('about ten')).toBeNull()
+		expect(parseCents('')).toBeNull()
+		expect(parseCents('1.234.567,89')).toBe(123456789)
+	})
+
+	it('reads a quantity, and not zero or less', () => {
+		expect(parseQuantity('3')).toBe(3)
+		expect(parseQuantity('2,5')).toBe(2.5)
+		expect(parseQuantity('0')).toBeNull()
+		expect(parseQuantity('-1')).toBeNull()
+		expect(parseQuantity('a few')).toBeNull()
+	})
+
+	it('adds in whole cents, and says which rows it left out', () => {
+		const budget = budgetTotals([
+			{ item: 'Pump', quantity: '2', unitCost: '1.250,40' },
+			{ item: 'Pipe, per metre', quantity: '2,5', unitCost: '3,10' },
+			{ item: '', quantity: '1', unitCost: '5' },
+			{ item: 'Training', quantity: 'some', unitCost: 'free' },
+		])
+		expect(budget.lines.map((line) => line.totalCents)).toEqual([250080, 775])
+		expect(budget.totalCents).toBe(250855)
+		expect(budget.problems).toEqual([
+			{ row: 3, what: 'item' },
+			{ row: 4, what: 'quantity' },
+			{ row: 4, what: 'cost' },
+		])
+		// Ten of 0.10 is exactly one, which floating point would not give.
+		expect(budgetTotals([{ item: 'Pen', quantity: '10', unitCost: '0,10' }]).totalCents).toBe(100)
+		expect(formatCents(250855, 'en')).toBe('2,508.55')
+	})
+})
+
+describe('quotes of a call', () => {
+	const call = 'Applicants must be a registered non-profit organisation, based in Kenya or Uganda.'
+
+	it('are found when the call says it, whatever the spacing, quotes and case', () => {
+		expect(checkQuote('registered NON-PROFIT   organisation', call)).toBe('found')
+		expect(checkQuote('based in Kenya or Uganda.', call)).toBe('found')
+	})
+
+	it('are not found when the call does not say it, or when too little is quoted to prove it', () => {
+		expect(checkQuote('applicants must have a bank account', call)).toBe('missing')
+		expect(checkQuote('Kenya', call)).toBe('short')
+	})
+
+	it('only count when checked: a no against a quote that is not there blocks nothing', () => {
+		const made = (quote: string, answer: 'yes' | 'no' | 'unknown') => ({
+			text: 'c',
+			quote,
+			answer,
+			status: checkQuote(quote, call),
+		})
+		const real = 'registered non-profit organisation'
+		expect(summarize([made(real, 'yes'), made('based in Kenya or Uganda', 'yes')]).outcome).toBe(
+			'possible',
+		)
+		expect(summarize([made(real, 'yes'), made('based in Kenya or Uganda', 'no')]).outcome).toBe(
+			'blocked',
+		)
+		expect(
+			summarize([made(real, 'yes'), made('based in Kenya or Uganda', 'unknown')]).outcome,
+		).toBe('unclear')
+		const invented = summarize([
+			made(real, 'yes'),
+			made('must have been founded before 2010', 'no'),
+		])
+		expect(invented.outcome).toBe('unclear')
+		expect(invented.unchecked).toBe(1)
+		expect(summarize([]).outcome).toBe('unclear')
+	})
+})
+
+describe('running "Do we qualify?"', () => {
+	const skill = load('do-we-qualify')
+	const call = 'Applicants must be a registered non-profit organisation, based in Kenya or Uganda.'
+	const found = [
+		{ text: 'A registered non-profit', quote: 'a registered non-profit organisation' },
+		{ text: 'Based in Kenya or Uganda', quote: 'based in Kenya or Uganda' },
+	]
+
+	it('goes through each condition, then checks them in code', () => {
+		let run = startRun(skill)
+		expect(currentStep(skill, run)?.id).toBe('call')
+		run = submit(skill, run, call)
+		run = submit(skill, run, found)
+		expect(currentStep(skill, run)?.id).toBe('answers')
+		expect(itemAt(currentStep(skill, run) as SkillStep, run)).toBe(0)
+		run = submit(skill, run, 'yes')
+		expect(currentStep(skill, run)?.id).toBe('answers')
+		expect(itemAt(currentStep(skill, run) as SkillStep, run)).toBe(1)
+		run = submit(skill, run, 'no')
+		// The check ran by itself and the next thing asked is the file.
+		expect(currentStep(skill, run)?.id).toBe('file')
+		const verdict = run.data.verdict as { summary: { outcome: string; yes: number; no: number } }
+		expect(verdict.summary).toMatchObject({ outcome: 'blocked', yes: 1, no: 1 })
+	})
+
+	it('goes back one answer, then one step, forgetting what came after', () => {
+		let run = startRun(skill)
+		run = submit(skill, run, call)
+		run = submit(skill, run, found)
+		run = submit(skill, run, 'yes')
+		run = back(skill, run)
+		expect(run.data.answers).toEqual([])
+		run = back(skill, run)
+		expect(currentStep(skill, run)?.id).toBe('conditions')
+		expect(run.data.conditions).toBeUndefined()
+		expect(run.data.call).toBe(call)
+	})
+})
+
+describe('running "Build a small budget"', () => {
+	const skill = load('small-budget')
+
+	it('adds the rows by itself once they are in, and is done after the file', () => {
+		let run = startRun(skill)
+		run = submit(skill, run, 'Two wells')
+		run = submit(skill, run, 'EUR')
+		run = submit(skill, run, [{ item: 'Pump', quantity: '2', unitCost: '100' }])
+		expect(currentStep(skill, run)?.id).toBe('file')
+		expect((run.data.totals as { totalCents: number }).totalCents).toBe(20000)
+		run = submit(skill, run, 'saved')
+		expect(isDone(skill, run)).toBe(true)
+	})
+})
+
+describe('a skill from elsewhere', () => {
+	const foreign = [
+		'---',
+		'name: pdf-processing',
+		'description: Extract text and tables from PDF files: use when the task mentions PDFs.',
+		'license: Apache-2.0',
+		'compatibility: Needs python and network access',
+		'allowed-tools: Bash(git:*) Read',
+		'metadata:',
+		'  author: someone',
+		'  version: "1.0"',
+		'---',
+		'',
+		'# PDF processing',
+		'',
+		'## When to use',
+		'Use this when a PDF is attached.',
+		'',
+		'## How',
+		'Read the file, then summarise it.',
+		'',
+	].join('\n')
+
+	it('runs as plain instructions, with its headings kept as text and its tools left unused', () => {
+		const skill = parseSkillFile(foreign)
+		expect(isGuided(skill)).toBe(false)
+		expect(skill).toMatchObject({
+			id: 'pdf-processing',
+			title: 'Pdf processing',
+			license: 'Apache-2.0',
+			author: 'someone',
+			version: '1.0',
+			tools: 'none',
+		})
+		expect(skill.instructions).toContain('## When to use')
+		expect(skill.instructions).toContain('Read the file, then summarise it.')
+	})
+
+	it('can be written back as it was understood', () => {
+		const skill = parseSkillFile(foreign)
+		expect(parseSkillFile(serializeSkillFile(skill))).toEqual(skill)
+	})
+})
+
+describe('sharing a skill', () => {
+	it('writes a file that reads back as the same skill, with what sharing needs', () => {
+		const skill = {
+			...load('small-budget'),
+			author: 'A community group',
+			version: '1.2',
+			lang: 'pt-BR',
+			license: 'CC-BY-4.0',
+			translates: 'small-budget',
+		}
+		const again = parseSkillFile(serializeSkillFile(skill))
+		expect(again).toEqual(skill)
+		for (const name of shipped) {
+			const original = load(name)
+			expect(parseSkillFile(serializeSkillFile(original))).toEqual(original)
+		}
+	})
+
+	it('needs none of it for a skill kept for oneself', () => {
+		const skill = load('small-budget')
+		expect(skill.author).toBeUndefined()
+		expect(serializeSkillFile(skill)).not.toMatch(/^(author|license|lang):/m)
+	})
+})

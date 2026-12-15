@@ -3,6 +3,7 @@ import type { JSONRPCMessage } from '@modelcontextprotocol/sdk/types.js'
 import {
 	type JobStore,
 	type MemoryStore,
+	type SkillFile,
 	type TaskFile,
 	TeamConflict,
 	type TeamStore,
@@ -265,7 +266,11 @@ const ownTasks: OwnTaskStore = {
 }
 
 /** Everything the interface needs from a Tauri window with the plugin installed. */
-export function createTauriHost(options: { appName: string; tasks: TaskFile[] }): NgomateHost {
+export function createTauriHost(options: {
+	appName: string
+	tasks: TaskFile[]
+	skills?: SkillFile[]
+}): NgomateHost {
 	return {
 		...options,
 		memory,

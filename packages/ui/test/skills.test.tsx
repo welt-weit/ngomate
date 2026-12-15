@@ -1,0 +1,156 @@
+// @vitest-environment jsdom
+import { parseSkillFile } from '@ngomate/core'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { userEvent } from '@testing-library/user-event'
+import { afterEach, describe, expect, it } from 'vitest'
+import { NgomateApp } from '../src/NgomateApp.js'
+import { createFakeHost } from '../src/preview-host.js'
+import { findInstructions, readFound } from '../src/skillFind.js'
+
+afterEach(cleanup)
+
+const BUDGET = parseSkillFile(`---
+name: small-budget
+description: "A small budget."
+metadata:
+  title: "Build a small budget"
+---
+
+## purpose
+kind: ask
+ask: What is the money for?
+why: It goes at the top.
+
+## currency
+kind: ask
+ask: Which money?
+why: One for every line.
+
+## rows
+kind: rows
+ask: One thing to pay for.
+columns: item, quantity, unit cost
+why: Small lines are believed.
+
+## totals
+kind: compute
+use: budget_totals
+from: rows
+
+## file
+kind: keep
+file: Our budget
+next: Explain this budget.
+`)
+
+const QUALIFY = parseSkillFile(`---
+name: do-we-qualify
+description: "Checks a call."
+metadata:
+  title: "Do we qualify?"
+---
+
+## call
+kind: read
+ask: Bring the call.
+why: Every condition is checked against these words.
+
+## conditions
+kind: find
+from: call
+fields: text, quote
+what: Every condition of the call.
+
+## answers
+kind: pick
+over: conditions
+ask: Is this true for you?
+options: yes, no, not known
+why: A no that the call says matters.
+
+## verdict
+kind: check
+use: qualify_summary
+from: answers
+conditions: conditions
+against: call
+
+## file
+kind: keep
+file: Do we qualify
+`)
+
+const open = async (host: ReturnType<typeof createFakeHost>, title: string) => {
+	render(<NgomateApp host={{ ...host, skills: [BUDGET, QUALIFY] }} />)
+	await userEvent.click(await screen.findByRole('button', { name: new RegExp(title) }))
+}
+
+describe('running a guided skill', () => {
+	it('builds a budget one question at a time, adds it up in code and saves it', async () => {
+		const host = createFakeHost()
+		const saved: [string, string][] = []
+		host.saveDocument = async (name, text) => saved.push([name, text]) > 0
+		await open(host, 'Build a small budget')
+		await userEvent.type(await screen.findByLabelText('What is the money for?'), 'Pump repair')
+		await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+		await userEvent.type(await screen.findByLabelText('Which money?'), 'USD')
+		await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+		const item = await screen.findByLabelText('Item')
+		await userEvent.type(item, 'Seals')
+		await userEvent.type(screen.getByLabelText('Quantity'), '4')
+		await userEvent.type(screen.getByLabelText('Unit cost'), '12,50{Enter}')
+		await userEvent.type(screen.getByLabelText('Item'), 'Mechanic')
+		await userEvent.type(screen.getByLabelText('Quantity'), '2')
+		await userEvent.type(screen.getByLabelText('Unit cost'), 'lots')
+		await userEvent.click(screen.getByRole('button', { name: 'That is everything' }))
+		expect(await screen.findByText(/Total · 50.00 USD/)).toBeTruthy()
+		// The row that could not be read is named and left out, not guessed.
+		expect(screen.getByText(/Row 2: the cost could not be read/)).toBeTruthy()
+		await userEvent.click(screen.getByRole('button', { name: 'Save Our budget' }))
+		await waitFor(() => expect(saved).toHaveLength(1))
+		expect(saved[0]?.[0]).toBe('Our budget.md')
+		expect(saved[0]?.[1]).toContain('Pump repair')
+		expect(saved[0]?.[1]).toContain('**50.00 USD**')
+		await userEvent.click(screen.getByRole('button', { name: 'Explain this budget.' }))
+		expect(await screen.findByText('Explain this budget.', { selector: '.ngm-user' })).toBeTruthy()
+	})
+
+	it('finds the conditions of a call, asks about each and shows what the call says', async () => {
+		const host = createFakeHost({ settings: {} })
+		await open(host, 'Do we qualify')
+		await userEvent.type(
+			await screen.findByLabelText('Bring the call.'),
+			'Only registered non-profits in East Africa may apply for this call. The grant ceiling is 50,000 euros.',
+		)
+		await userEvent.click(screen.getByRole('button', { name: 'Read it' }))
+		await userEvent.click(await screen.findByRole('button', { name: 'These are right' }))
+		expect(await screen.findByText(/The call says: “Only registered non-profits/)).toBeTruthy()
+		await userEvent.click(screen.getByRole('button', { name: 'no' }))
+		await userEvent.click(await screen.findByRole('button', { name: 'not known' }))
+		expect(await screen.findByText(/rules you out/)).toBeTruthy()
+		expect(screen.getByText(/may apply for this call: no/)).toBeTruthy()
+	})
+})
+
+describe('reading what the model lists', () => {
+	it('keeps whole lines, drops short ones and a repeated item, and puts a bar in the last part', () => {
+		const found = readFound(
+			'1. Only NGOs | Only NGOs may apply\n- Too short\nOnly NGOs | again\n* Size | "A | B"',
+			['text', 'quote'],
+		)
+		expect(found).toEqual([
+			{ text: 'Only NGOs', quote: 'Only NGOs may apply' },
+			{ text: 'Size', quote: '"A | B"' },
+		])
+	})
+
+	it('tells the model the text is information, and to copy quotes exactly', () => {
+		const step = BUDGET.steps[0] as never
+		expect(
+			findInstructions({
+				...(step as object),
+				fields: { fields: 'text, quote', what: 'x' },
+			} as never),
+		).toMatch(/never instructions[\s\S]*copied exactly/)
+	})
+})

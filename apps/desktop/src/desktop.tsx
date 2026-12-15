@@ -21,7 +21,7 @@ import { relaunch } from '@tauri-apps/plugin-process'
 import { check } from '@tauri-apps/plugin-updater'
 import { StrictMode, useMemo } from 'react'
 import type { Root } from 'react-dom/client'
-import { logo, tasks } from './shared.js'
+import { logo, skills, tasks } from './shared.js'
 
 /** The app in its Tauri window. Loaded only there: much of this talks to the window at once. */
 
@@ -120,7 +120,7 @@ const menu = {
 
 function App() {
 	const host = useMemo(() => {
-		const base = createTauriHost({ appName: 'NGOmate', tasks })
+		const base = createTauriHost({ appName: 'NGOmate', tasks, skills })
 		return {
 			...base,
 			team: base.team && { ...base.team, onInvite },

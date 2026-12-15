@@ -8,6 +8,7 @@ import type {
 	ModelTiming,
 	PolicyAction,
 	PolicyFile,
+	SkillFile,
 	TaskFile,
 	TeamFile,
 	TeamNoteCopies,
@@ -467,6 +468,8 @@ export interface NgomateHost {
 	/** Image addresses of the app's mark for a light and a dark background, shown beside its name. */
 	logo?: { light: string; dark: string }
 	tasks: TaskFile[]
+	/** Guided skills: step by step, one question at a time. A host without any leaves them out. */
+	skills?: SkillFile[]
 	memory: MemoryStore
 	loadSettings(): Promise<Settings>
 	saveSettings(settings: Settings): Promise<void>

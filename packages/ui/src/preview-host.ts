@@ -471,6 +471,16 @@ export function createFakeHost(options: FakeHostOptions = {}): NgomateHost {
 					const words = String(request.messages[1]?.content).split(/\. |\n/)[0] ?? ''
 					return say(`work | ${words}`)
 				}
+				// Asked what decides a call, it lists its first sentences, each quoted as it stands.
+				if (request.messages[0]?.content?.startsWith('You read a text')) {
+					const sentences = String(request.messages[1]?.content)
+						.split(/\.\s+|\n/)
+						.filter((each) => each.trim().length > 20)
+						.slice(0, 3)
+					return say(
+						sentences.map((each) => `${each.trim()} | ${each.trim()}`).join('\n') || 'NONE',
+					)
+				}
 				const reply = replies.shift() ?? say('That is all this preview has scripted.')
 				for (const word of reply.content?.match(/[^ ]* |[^ ]+$/g) ?? []) {
 					if (request.signal?.aborted) throw new Error('aborted')

@@ -1,0 +1,533 @@
+import {
+	type Budget,
+	type ModelClient,
+	type Run,
+	type SkillFile,
+	type SkillStep,
+	type Verdicts,
+	back,
+	columnsOf,
+	currentStep,
+	isDone,
+	itemAt,
+	itemsOf,
+	optionsOf,
+	readDocument,
+	startRun,
+	submit,
+} from '@ngomate/core'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { NgomateHost } from './host.js'
+import { ICONS, Icon } from './icons.js'
+import { linksIn, pageText } from './material.js'
+import { usePrimitives } from './primitives.js'
+import { budgetTable, outcomeWords, resultText, verdictList } from './skillFile.js'
+import { type Found, findInText, quoteChecks } from './skillFind.js'
+
+/** A call or a page is read in pieces up to this long. */
+const MAX_SOURCE_CHARS = 100_000
+/** What the model is shown of it at once. */
+const FIND_WINDOW = 6_000
+
+type Reader = (items: { text: string }[]) => Promise<{ client: ModelClient } | { why: string }>
+
+type Proposal = {
+	items: Found[]
+	checks: ('found' | 'missing' | 'short' | null)[]
+	kept: boolean[]
+}
+
+export type SkillRunner = ReturnType<typeof useSkillRun>
+
+/** Running one guided skill: the steps, what each produced, and the file at the end. */
+export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
+	const [skill, setSkill] = useState<SkillFile | null>(null)
+	const [run, setRun] = useState<Run | null>(null)
+	const [problem, setProblem] = useState<string | null>(null)
+	const [busy, setBusy] = useState(false)
+	const [proposal, setProposal] = useState<Proposal | null>(null)
+	const [saved, setSaved] = useState(false)
+	const asked = useRef<string | null>(null)
+	const latest = useRef({ reader, run, skill })
+	latest.current = { reader, run, skill }
+
+	const start = useCallback((next: SkillFile) => {
+		setSkill(next)
+		setRun(startRun(next))
+		setProblem(null)
+		setProposal(null)
+		setSaved(false)
+		asked.current = null
+	}, [])
+	const close = useCallback(() => {
+		setSkill(null)
+		setRun(null)
+		setProposal(null)
+		setProblem(null)
+	}, [])
+	const answer = useCallback(
+		(value: unknown) => {
+			if (!skill || !run) return
+			setProblem(null)
+			setProposal(null)
+			setRun(submit(skill, run, value))
+		},
+		[skill, run],
+	)
+	const goBack = useCallback(() => {
+		if (!skill || !run) return
+		setProblem(null)
+		setProposal(null)
+		asked.current = null
+		setRun(back(skill, run))
+	}, [skill, run])
+
+	const step = skill && run ? currentStep(skill, run) : null
+	const findKey = skill && run && step?.kind === 'find' ? `${skill.id}:${run.at}` : null
+
+	// A find step asks the model once for each time it is reached, never again while the person reviews.
+	useEffect(() => {
+		const { reader: read, run: now, skill: current } = latest.current
+		const step = current && now ? currentStep(current, now) : null
+		if (!findKey || !now || !step || asked.current === findKey) return
+		asked.current = findKey
+		const source = String(now.data[step.fields.from as string] ?? '')
+		const controller = new AbortController()
+		setBusy(true)
+		setProblem(null)
+		void (async () => {
+			try {
+				const model = await read([{ text: source }])
+				if ('why' in model) {
+					setProblem(model.why)
+					return
+				}
+				const { text } = readDocument(source, step.fields.what ?? '', FIND_WINDOW)
+				const items = await findInText(model.client, step, text, controller.signal)
+				const checks = quoteChecks(items, source)
+				setProposal({ items, checks, kept: items.map(() => true) })
+			} catch (error) {
+				setProblem(error instanceof Error ? error.message : 'I could not read it.')
+			} finally {
+				setBusy(false)
+			}
+		})()
+		return () => controller.abort()
+	}, [findKey])
+
+	const save = useCallback(async () => {
+		if (!skill || !run) return
+		const today = new Date().toISOString().slice(0, 10)
+		const text = resultText(skill, run, locale, today)
+		const name = `${(skill.steps.find((each) => each.kind === 'keep')?.fields.file ?? skill.title).trim()}.md`
+		setSaved(await host.saveDocument(name, text))
+	}, [skill, run, host, locale])
+
+	return {
+		skill,
+		run,
+		step,
+		problem,
+		busy,
+		proposal,
+		setProposal,
+		saved,
+		done: skill && run ? isDone(skill, run) : false,
+		start,
+		close,
+		answer,
+		back: goBack,
+		save,
+	}
+}
+
+/** What the person says for an option: the word the checks use. */
+const answerOf = (option: string) => {
+	const lower = option.trim().toLowerCase()
+	return lower === 'not known' ? 'unknown' : lower === 'yes' || lower === 'no' ? lower : option
+}
+
+/** The guided skills, as plain buttons by what the person wants to do. */
+export function SkillHome({
+	skills,
+	onStart,
+}: { skills: SkillFile[]; onStart: (skill: SkillFile) => void }) {
+	const { Button } = usePrimitives()
+	if (!skills.length) return null
+	return (
+		<section className="ngm-about" aria-label="Guided skills">
+			<h3>Work through it with me</h3>
+			<div className="ngm-about-try">
+				{skills.map((skill) => (
+					<Button key={skill.id} onClick={() => onStart(skill)}>
+						{skill.title}
+						<span className="ngm-muted"> · {skill.description}</span>
+					</Button>
+				))}
+			</div>
+		</section>
+	)
+}
+
+function Words({ children }: { children: string }) {
+	return <p className="ngm-about-heard">{children}</p>
+}
+
+/** One step as a card: the question, why it is asked, and the one way to answer it. */
+export function SkillCard({
+	runner,
+	host,
+	onNext,
+}: { runner: SkillRunner; host: NgomateHost; onNext: (text: string) => void }) {
+	const { Button } = usePrimitives()
+	const { skill, run, step } = runner
+	const [text, setText] = useState('')
+	const [row, setRow] = useState({ item: '', quantity: '', unitCost: '' })
+	const [rows, setRows] = useState<{ item: string; quantity: string; unitCost: string }[]>([])
+	const itemBox = useRef<HTMLInputElement>(null)
+	const [reading, setReading] = useState(false)
+	const [note, setNote] = useState<string | null>(null)
+	const at = run?.at
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a new step starts with empty boxes
+	useEffect(() => {
+		setText('')
+		setRows([])
+		setRow({ item: '', quantity: '', unitCost: '' })
+		setNote(null)
+	}, [at])
+	if (!skill || !run) return null
+
+	const total = skill.steps.filter(
+		(each) => each.kind !== 'compute' && each.kind !== 'check',
+	).length
+	const position = skill.steps
+		.slice(0, run.at)
+		.filter((each) => each.kind !== 'compute' && each.kind !== 'check').length
+
+	const stop = (
+		<div className="ngm-about-actions">
+			{position > 0 && <Button onClick={runner.back}>Back</Button>}
+			<Button variant="quiet" onClick={runner.close}>
+				Stop
+			</Button>
+		</div>
+	)
+	const frame = (children: React.ReactNode, title?: string) => (
+		<section className="ngm-about" aria-label={skill.title} aria-live="polite">
+			<p className="ngm-muted">
+				{skill.title} · step {Math.min(position + 1, total)} of {total}
+			</p>
+			{title && <h3>{title}</h3>}
+			{children}
+			{stop}
+		</section>
+	)
+
+	if (runner.done || step?.kind === 'keep')
+		return <Finished runner={runner} host={host} onNext={onNext} />
+	if (!step) return null
+
+	if (step.kind === 'say') {
+		return frame(
+			<>
+				<p>{step.fields.say}</p>
+				<div className="ngm-about-actions">
+					<Button variant="primary" onClick={() => runner.answer(true)}>
+						Continue
+					</Button>
+				</div>
+			</>,
+		)
+	}
+
+	if (step.kind === 'ask') {
+		return frame(
+			<>
+				<p className="ngm-muted">{step.fields.why}</p>
+				<textarea
+					className="ngm-input"
+					aria-label={step.fields.ask}
+					value={text}
+					onChange={(event) => setText(event.target.value)}
+				/>
+				<div className="ngm-about-actions">
+					<Button
+						variant="primary"
+						disabled={!text.trim()}
+						onClick={() => runner.answer(text.trim())}
+					>
+						<Icon path={ICONS.check} size={20} /> Next
+					</Button>
+				</div>
+			</>,
+			step.fields.ask,
+		)
+	}
+
+	if (step.kind === 'pick') {
+		const items = itemsOf(step, run)
+		const item = items ? (items[itemAt(step, run)] as { text?: string; quote?: string }) : null
+		return frame(
+			<>
+				{item?.text && <Words>{item.text}</Words>}
+				{item?.quote && <p className="ngm-muted">The call says: “{item.quote}”</p>}
+				{items && (
+					<p className="ngm-muted">
+						{itemAt(step, run) + 1} of {items.length}
+					</p>
+				)}
+				<p className="ngm-muted">{step.fields.why}</p>
+				<div className="ngm-about-actions">
+					{optionsOf(step).map((option) => (
+						<Button key={option} onClick={() => runner.answer(answerOf(option))}>
+							{option}
+						</Button>
+					))}
+				</div>
+			</>,
+			step.fields.ask,
+		)
+	}
+
+	if (step.kind === 'read') {
+		const take = async () => {
+			const entry = text.trim()
+			const link = linksIn(entry)[0]
+			if (!link || link !== entry) {
+				runner.answer(entry.slice(0, MAX_SOURCE_CHARS))
+				return
+			}
+			if (!host.fetchText) {
+				setNote('This app cannot open a web address. Paste the words of the call here instead.')
+				return
+			}
+			setReading(true)
+			setNote(null)
+			try {
+				const { text: page } = pageText(await host.fetchText(link))
+				if (!page.trim()) throw new Error('empty')
+				runner.answer(page.slice(0, MAX_SOURCE_CHARS))
+			} catch {
+				setNote('I could not read that address. Paste the words of the call here instead.')
+			} finally {
+				setReading(false)
+			}
+		}
+		return frame(
+			<>
+				<p className="ngm-muted">{step.fields.why}</p>
+				<textarea
+					className="ngm-input"
+					aria-label={step.fields.ask}
+					value={text}
+					onChange={(event) => setText(event.target.value)}
+				/>
+				{note && <p role="alert">{note}</p>}
+				<div className="ngm-about-actions">
+					<Button variant="primary" disabled={!text.trim() || reading} onClick={() => void take()}>
+						{reading ? 'Reading…' : 'Read it'}
+					</Button>
+				</div>
+			</>,
+			step.fields.ask,
+		)
+	}
+
+	if (step.kind === 'find') {
+		const { proposal } = runner
+		if (runner.busy || (!proposal && !runner.problem)) {
+			return frame(
+				<p>Reading it carefully. This can take a minute.</p>,
+				'Looking for what decides it',
+			)
+		}
+		if (runner.problem || !proposal) {
+			return frame(<p role="alert">{runner.problem}</p>, 'I could not do that')
+		}
+		if (!proposal.items.length) {
+			return frame(
+				<p>I found nothing that matches. Go back and check the text you gave me.</p>,
+				'Nothing found',
+			)
+		}
+		return frame(
+			<>
+				<p className="ngm-muted">Untick anything that is not right.</p>
+				<ul className="ngm-about-shown">
+					{proposal.items.map((item, index) => (
+						<li key={`${item.text}-${index}`}>
+							<label>
+								<input
+									type="checkbox"
+									checked={proposal.kept[index]}
+									onChange={(event) =>
+										runner.setProposal({
+											...proposal,
+											kept: proposal.kept.map((on, each) =>
+												each === index ? event.target.checked : on,
+											),
+										})
+									}
+								/>{' '}
+								{item.text}
+								{proposal.checks[index] && proposal.checks[index] !== 'found' && (
+									<span className="ngm-muted"> (I could not find these words in the text)</span>
+								)}
+							</label>
+						</li>
+					))}
+				</ul>
+				<div className="ngm-about-actions">
+					<Button
+						variant="primary"
+						disabled={!proposal.kept.some(Boolean)}
+						onClick={() => runner.answer(proposal.items.filter((_, index) => proposal.kept[index]))}
+					>
+						<Icon path={ICONS.check} size={20} /> These are right
+					</Button>
+				</div>
+			</>,
+			step.fields.what ? 'What I found' : undefined,
+		)
+	}
+
+	if (step.kind === 'rows') {
+		const columns = columnsOf(step) as string[]
+		const fields = ['item', 'quantity', 'unitCost'] as const
+		const add = () => {
+			if (!row.item.trim()) return
+			setRows([...rows, row])
+			setRow({ item: '', quantity: '', unitCost: '' })
+			itemBox.current?.focus()
+		}
+		return frame(
+			<>
+				<p className="ngm-muted">{step.fields.why}</p>
+				{rows.length > 0 && (
+					<ul className="ngm-about-shown" aria-label="Rows so far">
+						{rows.map((each, index) => (
+							// biome-ignore lint/suspicious/noArrayIndexKey: rows only grow at the end
+							<li key={index}>
+								{each.item} · {each.quantity} × {each.unitCost}
+								<Button
+									variant="quiet"
+									aria-label={`Remove ${each.item}`}
+									onClick={() => setRows(rows.filter((_, i) => i !== index))}
+								>
+									<Icon path={ICONS.close} size={16} />
+								</Button>
+							</li>
+						))}
+					</ul>
+				)}
+				<div className="ngm-about-fields">
+					{fields.map((field, index) => (
+						<label key={field}>
+							{(columns[index] ?? field).replace(/^./, (first) => first.toUpperCase())}
+							<input
+								ref={index === 0 ? itemBox : undefined}
+								className="ngm-input"
+								inputMode={index === 0 ? 'text' : 'decimal'}
+								value={row[field]}
+								onChange={(event) => setRow({ ...row, [field]: event.target.value })}
+								onKeyDown={(event) => event.key === 'Enter' && add()}
+							/>
+						</label>
+					))}
+				</div>
+				<div className="ngm-about-actions">
+					<Button onClick={add} disabled={!row.item.trim()}>
+						Add
+					</Button>
+					<Button
+						variant="primary"
+						disabled={!rows.length && !row.item.trim()}
+						onClick={() => runner.answer(row.item.trim() ? [...rows, row] : rows)}
+					>
+						That is everything
+					</Button>
+				</div>
+			</>,
+			step.fields.ask,
+		)
+	}
+
+	// Anything else the engine runs by itself, or this screen cannot yet show.
+	return frame(<p>This step is not available in this app yet.</p>)
+}
+
+function Finished({
+	runner,
+	host,
+	onNext,
+}: { runner: SkillRunner; host: NgomateHost; onNext: (text: string) => void }) {
+	const { Button } = usePrimitives()
+	const { skill, run } = runner
+	if (!skill || !run) return null
+	const keep = skill.steps.find((each) => each.kind === 'keep')
+	const budget = skill.steps.find((each) => each.fields.use === 'budget_totals')
+	const verdict = skill.steps.find((each) => each.fields.use === 'qualify_summary')
+	const currency = String(run.data.currency ?? '').trim()
+	const locale = 'en'
+	return (
+		<section className="ngm-about" aria-label={skill.title} aria-live="polite">
+			<h3>{skill.title}</h3>
+			{budget && <Table source={budgetTable(run.data[budget.id] as Budget, currency, locale)} />}
+			{verdict && (
+				<>
+					<p>{outcomeWords((run.data[verdict.id] as Verdicts).summary.outcome)}</p>
+					<Table source={verdictList(run.data[verdict.id] as Verdicts, false)} />
+				</>
+			)}
+			<div className="ngm-about-actions">
+				<Button variant="primary" onClick={() => void runner.save()}>
+					Save {keep?.fields.file ?? 'my file'}
+				</Button>
+				{runner.saved && <output>Saved.</output>}
+			</div>
+			{keep?.fields.next && (
+				<div className="ngm-about-next">
+					<p className="ngm-muted">One next step</p>
+					<div className="ngm-about-try">
+						<Button
+							onClick={() => {
+								onNext(keep.fields.next as string)
+								runner.close()
+							}}
+						>
+							{keep.fields.next}
+						</Button>
+					</div>
+				</div>
+			)}
+			<div className="ngm-about-actions">
+				<Button variant="quiet" onClick={runner.close}>
+					Close
+				</Button>
+			</div>
+		</section>
+	)
+}
+
+/** The result as plain lines. A table in Markdown reads as lines of text, which is all this card needs. */
+function Table({ source }: { source: string }) {
+	const lines = source.split('\n').filter((line) => line && !/^\|\s*-/.test(line))
+	const plain = (line: string) =>
+		line
+			.replace(/\*\*/g, '')
+			.replace(/^[-\s]+/, '')
+			.split('|')
+			.map((cell) => cell.trim())
+			.filter(Boolean)
+			.join(' · ')
+	return (
+		<ul className="ngm-about-shown">
+			{lines.map((line, index) => (
+				// biome-ignore lint/suspicious/noArrayIndexKey: lines never change once shown
+				<li key={index}>{plain(line)}</li>
+			))}
+		</ul>
+	)
+}
+
+export type { SkillStep }
