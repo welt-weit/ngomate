@@ -8,16 +8,20 @@ import {
 	type SkillStep,
 	type Verdicts,
 	back,
+	columnKey,
 	columnsOf,
 	currentStep,
+	gatheredFor,
 	isDone,
 	itemAt,
 	itemsOf,
 	keepSkillNote,
+	limitOf,
 	optionsOf,
 	parseSavedRun,
 	parseSkillFile,
 	readSkillNotes,
+	rowLines,
 	runIdOf,
 	serializeSavedRun,
 	serializeSkillFile,
@@ -36,7 +40,11 @@ import { spokenCard, useReadAloud } from './readAloud.js'
 import { budgetTable, outcomeWords, resultText, verdictList } from './skillFile.js'
 import { type Found, findInText, quoteChecks } from './skillFind.js'
 import { HOME_SKILLS, chooseSkills } from './skillPicks.js'
+import { writeText } from './skillWrite.js'
 import type { useVoice } from './useVoice.js'
+
+/** Columns that hold a number, so a phone shows its number keys. */
+const NUMBER_COLUMN = /quantity|cost|amount|price|number|how many|month|count/i
 
 /** A call or a page is read in pieces up to this long. */
 const MAX_SOURCE_CHARS = 100_000
@@ -261,6 +269,46 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		return () => controller.abort()
 	}, [findKey])
 
+	const [tries, setTries] = useState(0)
+	const writeKey = skill && run && step?.kind === 'write' ? `${skill.id}:${run.at}:${tries}` : null
+
+	// A write step asks the model once for each time it is reached. The text goes into the box to be changed.
+	useEffect(() => {
+		const { reader: read, run: now, skill: current } = latest.current
+		const step = current && now ? currentStep(current, now) : null
+		if (!writeKey || !current || !now || !step || asked.current === writeKey) return
+		asked.current = writeKey
+		const gathered = gatheredFor(current, now, step)
+		const controller = new AbortController()
+		setBusy(true)
+		setProblem(null)
+		void (async () => {
+			try {
+				const model = await read([{ text: gathered }])
+				if ('why' in model) {
+					setProblem(model.why)
+					return
+				}
+				const { text } = await writeText(model.client, step, gathered, controller.signal)
+				if (!text) throw new Error('The model wrote nothing.')
+				setDraft(text)
+			} catch (error) {
+				if (!controller.signal.aborted)
+					setProblem(error instanceof Error ? error.message : 'I could not write it.')
+			} finally {
+				setBusy(false)
+			}
+		})()
+		return () => controller.abort()
+	}, [writeKey])
+
+	/** Writes the same step again, for a person who wants another try. */
+	const rewrite = useCallback(() => {
+		setDraft('')
+		setProblem(null)
+		setTries((now) => now + 1)
+	}, [])
+
 	/** Words the microphone heard: added to the box, for the person to read and change. */
 	const hear = useCallback(
 		(heard: string) => setDraft((typed) => (typed.trim() ? `${typed.trimEnd()} ${heard}` : heard)),
@@ -314,6 +362,7 @@ export function useSkillRun(host: NgomateHost, reader: Reader, locale: string) {
 		kept,
 		save,
 		keep,
+		rewrite,
 	}
 }
 
@@ -673,8 +722,8 @@ export function SkillCard({
 	const { draft: text, setDraft: setText } = runner
 	const column = useRef<HTMLElement>(null)
 	const reader = useReadAloud('en')
-	const [row, setRow] = useState({ item: '', quantity: '', unitCost: '' })
-	const [rows, setRows] = useState<{ item: string; quantity: string; unitCost: string }[]>([])
+	const [row, setRow] = useState<Record<string, string>>({})
+	const [rows, setRows] = useState<Record<string, string>[]>([])
 	const itemBox = useRef<HTMLInputElement>(null)
 	const [reading, setReading] = useState(false)
 	const [note, setNote] = useState<string | null>(null)
@@ -683,7 +732,7 @@ export function SkillCard({
 	useEffect(() => {
 		setText('')
 		setRows([])
-		setRow({ item: '', quantity: '', unitCost: '' })
+		setRow({})
 		setNote(null)
 	}, [at])
 	const { speak, stop: hush } = reader
@@ -916,11 +965,13 @@ export function SkillCard({
 
 	if (step.kind === 'rows') {
 		const columns = columnsOf(step) as string[]
-		const fields = ['item', 'quantity', 'unitCost'] as const
+		const keys = columns.map(columnKey)
+		const first = keys[0] as string
+		const name = (each: Record<string, string>) => each[first] ?? ''
 		const add = () => {
-			if (!row.item.trim()) return
+			if (!name(row).trim()) return
 			setRows([...rows, row])
-			setRow({ item: '', quantity: '', unitCost: '' })
+			setRow({})
 			itemBox.current?.focus()
 		}
 		return frame(
@@ -931,10 +982,10 @@ export function SkillCard({
 						{rows.map((each, index) => (
 							// biome-ignore lint/suspicious/noArrayIndexKey: rows only grow at the end
 							<li key={index}>
-								{each.item} · {each.quantity} × {each.unitCost}
+								{rowLines(step, [each])[0]}
 								<Button
 									variant="quiet"
-									aria-label={`Remove ${each.item}`}
+									aria-label={`Remove ${name(each)}`}
 									onClick={() => setRows(rows.filter((_, i) => i !== index))}
 								>
 									<Icon path={ICONS.close} size={16} />
@@ -944,31 +995,86 @@ export function SkillCard({
 					</ul>
 				)}
 				<div className="ngm-about-fields">
-					{fields.map((field, index) => (
-						<label key={field}>
-							{(columns[index] ?? field).replace(/^./, (first) => first.toUpperCase())}
+					{columns.map((column, index) => (
+						<label key={column}>
+							{column.replace(/^./, (letter) => letter.toUpperCase())}
 							<input
 								ref={index === 0 ? itemBox : undefined}
 								className="ngm-input"
-								inputMode={index === 0 ? 'text' : 'decimal'}
-								value={row[field]}
-								onChange={(event) => setRow({ ...row, [field]: event.target.value })}
+								inputMode={NUMBER_COLUMN.test(column) ? 'decimal' : 'text'}
+								value={row[keys[index] as string] ?? ''}
+								onChange={(event) =>
+									setRow({ ...row, [keys[index] as string]: event.target.value })
+								}
 								onKeyDown={(event) => event.key === 'Enter' && add()}
 							/>
 						</label>
 					))}
 				</div>
 				<div className="ngm-about-actions">
-					<Button onClick={add} disabled={!row.item.trim()}>
+					<Button onClick={add} disabled={!name(row).trim()}>
 						Add
 					</Button>
 					<Button
 						variant="primary"
-						disabled={!rows.length && !row.item.trim()}
-						onClick={() => runner.answer(row.item.trim() ? [...rows, row] : rows)}
+						disabled={!rows.length && !name(row).trim()}
+						onClick={() => runner.answer(name(row).trim() ? [...rows, row] : rows)}
 					>
 						That is everything
 					</Button>
+				</div>
+			</>,
+			step.fields.ask,
+		)
+	}
+
+	if (step.kind === 'write') {
+		const count = limitOf(step, text)
+		if (runner.busy) {
+			return frame(
+				<p>Writing it from what you told me. This can take a minute.</p>,
+				step.fields.ask,
+			)
+		}
+		if (runner.problem) {
+			return frame(
+				<>
+					<p role="alert">{runner.problem}</p>
+					<div className="ngm-about-actions">
+						<Button onClick={runner.rewrite}>Try again</Button>
+					</div>
+				</>,
+				'I could not write it',
+			)
+		}
+		return frame(
+			<>
+				<p className="ngm-muted">Read it, and change anything that is not right. It is yours.</p>
+				<textarea
+					className="ngm-input ngm-about-draft"
+					aria-label={step.fields.ask ?? 'The text'}
+					value={text}
+					onChange={(event) => setText(event.target.value)}
+				/>
+				<Microphone voiceInput={voiceInput} />
+				{count && (
+					<p
+						role={count.over ? 'alert' : undefined}
+						className={count.over ? undefined : 'ngm-muted'}
+					>
+						{count.count} of {count.limit} {count.unit}
+						{count.over ? ': a little too long' : ''}
+					</p>
+				)}
+				<div className="ngm-about-actions">
+					<Button
+						variant="primary"
+						disabled={!text.trim()}
+						onClick={() => runner.answer(text.trim())}
+					>
+						<Icon path={ICONS.check} size={20} /> This is right
+					</Button>
+					<Button onClick={runner.rewrite}>Write it again</Button>
 				</div>
 			</>,
 			step.fields.ask,

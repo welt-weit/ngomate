@@ -1,4 +1,11 @@
-import { type Budget, type Run, type SkillFile, type Verdicts, formatCents } from '@ngomate/core'
+import {
+	type Budget,
+	type Run,
+	type SkillFile,
+	type Verdicts,
+	formatCents,
+	rowLines,
+} from '@ngomate/core'
 
 const ANSWERS = { yes: 'yes', no: 'no', unknown: 'not known' } as const
 
@@ -55,6 +62,18 @@ export function resultText(skill: SkillFile, run: Run, locale: string, today: st
 		const value = run.data[step.id]
 		if (value === undefined) return []
 		if (step.kind === 'ask') return [`## ${step.fields.ask}\n${String(value)}`]
+		if (step.kind === 'write') return [`## ${step.fields.ask ?? step.id}\n\n${String(value)}`]
+		if (
+			step.kind === 'rows' &&
+			!skill.steps.some(
+				(each) => each.fields.use === 'budget_totals' && each.fields.from === step.id,
+			)
+		) {
+			const lines = rowLines(step, value as Record<string, string>[])
+			return lines.length
+				? [`## ${step.fields.ask}\n\n${lines.map((line) => `- ${line}`).join('\n')}`]
+				: []
+		}
 		if (step.fields.use === 'budget_totals') {
 			return [`## Budget\n\n${budgetTable(value as Budget, currency, locale)}`]
 		}

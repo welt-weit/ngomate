@@ -2013,3 +2013,7 @@ select.ngm-input {
 	unicode-bidi: plaintext;
 	text-align: start;
 }
+
+.ngm-about-draft {
+	min-block-size: 12rem;
+}

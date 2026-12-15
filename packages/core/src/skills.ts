@@ -195,9 +195,13 @@ export function parseSkillFile(source: string): SkillFile {
 	for (const step of steps) {
 		if (seen.has(step.id)) throw new Error(`Two steps are called ${step.id}`)
 		for (const key of ['from', 'against', 'conditions', 'over']) {
-			const target = step.fields[key]
-			if (target && !seen.has(target)) {
-				throw new Error(`Step ${step.id} reads ${target}, which does not come before it`)
+			// A write step gathers from several steps, named with commas.
+			const targets =
+				key === 'from' && step.kind === 'write' ? list(step.fields.from) : [step.fields[key]]
+			for (const target of targets) {
+				if (target && !seen.has(target)) {
+					throw new Error(`Step ${step.id} reads ${target}, which does not come before it`)
+				}
 			}
 		}
 		const use = step.fields.use

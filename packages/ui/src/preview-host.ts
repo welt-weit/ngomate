@@ -485,6 +485,14 @@ export function createFakeHost(options: FakeHostOptions = {}): NgomateHost {
 						sentences.map((each) => `${each.trim()} | ${each.trim()}`).join('\n') || 'NONE',
 					)
 				}
+				// Asked to write from answers, it gives back the answers as a short text, so the card can be seen.
+				if (request.messages[0]?.content?.startsWith('You write for a small organisation')) {
+					const answers = String(request.messages[1]?.content)
+						.replace(/^Answers:\n"""\n|\n"""$/g, '')
+						.split('\n')
+						.filter((line) => line.trim() && !line.startsWith('- '))
+					return say(answers.slice(1, 5).join(' '))
+				}
 				const reply = replies.shift() ?? say('That is all this preview has scripted.')
 				for (const word of reply.content?.match(/[^ ]* |[^ ]+$/g) ?? []) {
 					if (request.signal?.aborted) throw new Error('aborted')

@@ -147,3 +147,59 @@ export const isDone = (skill: SkillFile, run: Run) => run.at >= skill.steps.leng
 /** What a pick offers, in the order the file gives. */
 export const optionsOf = (step: SkillStep) => listOf(step.fields.options)
 export const columnsOf = (step: SkillStep) => listOf(step.fields.columns)
+
+/** The name a column goes by in a row: "unit cost" is `unitCost`, so a budget's rows keep their old names. */
+export function columnKey(column: string): string {
+	const [first = '', ...rest] = column
+		.trim()
+		.split(/[^\p{L}\p{N}]+/u)
+		.filter(Boolean)
+	return (
+		first.toLowerCase() +
+		rest.map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join('')
+	)
+}
+
+/** A step's rows as lines, "activity: dig · who: Ana". Empty cells are left out. */
+export function rowLines(step: SkillStep, rows: Record<string, string>[]): string[] {
+	const columns = listOf(step.fields.columns)
+	return rows.map((row) =>
+		columns
+			.flatMap((column) => {
+				const value = (row[columnKey(column)] ?? '').trim()
+				return value ? [`${column}: ${value}`] : []
+			})
+			.join(' · '),
+	)
+}
+
+/**
+ * What a write step has to go on: each step it names, as the question and what the person said, in the
+ * order the skill asks. Steps with nothing yet are left out, so the model is never handed an empty answer.
+ */
+export function gatheredFor(skill: SkillFile, run: Run, step: SkillStep): string {
+	const wanted = listOf(step.fields.from)
+	return skill.steps
+		.filter((each) => wanted.includes(each.id))
+		.flatMap((each) => {
+			const value = run.data[each.id]
+			if (value === undefined || value === null || value === '') return []
+			const title = each.fields.ask ?? each.id
+			if (each.kind === 'rows') {
+				const lines = rowLines(each, value as Record<string, string>[])
+				return lines.length ? [`${title}\n${lines.map((line) => `- ${line}`).join('\n')}`] : []
+			}
+			return [`${title}\n${String(value).trim()}`]
+		})
+		.join('\n\n')
+}
+
+/** How long a text is against a step's limit ("120 words"), or null when the step sets none. */
+export function limitOf(step: SkillStep, text: string): LimitCheck | null {
+	const [amount, unit] = (step.fields.limit ?? '').split(/\s+/)
+	const limit = Number(amount)
+	if (!limit) return null
+	const kind = unit?.startsWith('char') ? 'characters' : 'words'
+	const count = kind === 'words' ? words(text) : text.length
+	return { count, limit, unit: kind, over: count > limit }
+}

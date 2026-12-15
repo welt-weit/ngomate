@@ -7,16 +7,20 @@ import {
 	back,
 	budgetTotals,
 	checkQuote,
+	columnKey,
 	currentStep,
 	formatCents,
+	gatheredFor,
 	isDone,
 	isGuided,
 	itemAt,
 	keepSkillNote,
+	limitOf,
 	parseCents,
 	parseQuantity,
 	parseSkillFile,
 	readSkillNotes,
+	rowLines,
 	serializeSkillFile,
 	startRun,
 	submit,
@@ -33,7 +37,15 @@ const load = (name: string): SkillFile =>
 
 describe('the skills that come with the app', () => {
 	it('are there, and each one reads', () => {
-		expect(shipped.sort()).toEqual(['do-we-qualify', 'small-budget'])
+		expect(shipped.sort()).toEqual([
+			'ask-your-community',
+			'do-we-qualify',
+			'first-message',
+			'know-it-worked',
+			'plan-the-work',
+			'shape-an-idea',
+			'small-budget',
+		])
 		for (const name of shipped) expect(load(name).steps.length).toBeGreaterThan(2)
 	})
 
@@ -369,5 +381,68 @@ describe('describing a skill before it is used', () => {
 	it('warns that a skill without steps is only instructions', () => {
 		const plain = parseSkillFile('---\nname: x\ndescription: "y"\n---\n\nDo it well.')
 		expect(summarizeSkill(plain).cautions.join(' ')).toMatch(/no steps/)
+	})
+})
+
+describe('the write step', () => {
+	const PLAN = load('plan-the-work')
+	const MESSAGE = load('first-message')
+
+	it('names a column the way a budget row always has', () => {
+		expect(columnKey('unit cost')).toBe('unitCost')
+		expect(columnKey('from month')).toBe('fromMonth')
+		expect(columnKey('what we count')).toBe('whatWeCount')
+		expect(columnKey('item')).toBe('item')
+	})
+
+	it('lists rows as lines, leaving empty cells out', () => {
+		const step = PLAN.steps.find((each) => each.id === 'activities') as SkillStep
+		expect(rowLines(step, [{ activity: 'Dig', who: 'Ana', fromMonth: '1', toMonth: '' }])).toEqual([
+			'activity: Dig · who: Ana · from month: 1',
+		])
+	})
+
+	it('hands the model only the steps it names, each with its question, and none that are empty', () => {
+		const step = MESSAGE.steps.find((each) => each.kind === 'write') as SkillStep
+		let run = startRun(MESSAGE)
+		run = submit(MESSAGE, run, 'The Lakes Foundation')
+		run = submit(MESSAGE, run, 'You fund wells.')
+		run = submit(MESSAGE, run, 'We repair pumps.')
+		run = submit(MESSAGE, run, '')
+		const text = gatheredFor(MESSAGE, run, step)
+		expect(text).toContain('Who will you write to?')
+		expect(text).toContain('The Lakes Foundation')
+		expect(text).toContain('We repair pumps.')
+		expect(text).not.toContain('What do you ask of them?')
+	})
+
+	it('counts a text against its limit, in words or characters, and says when it is over', () => {
+		const step = MESSAGE.steps.find((each) => each.kind === 'write') as SkillStep
+		expect(limitOf(step, 'one two three')).toMatchObject({ count: 3, limit: 120, over: false })
+		expect(limitOf(step, 'word '.repeat(121))?.over).toBe(true)
+		expect(
+			limitOf({ ...step, fields: { ...step.fields, limit: '10 characters' } }, 'x'.repeat(11)),
+		).toMatchObject({
+			unit: 'characters',
+			over: true,
+		})
+		expect(limitOf({ ...step, fields: { ...step.fields, limit: '' } }, 'any')).toBeNull()
+	})
+
+	it('refuses a write step that reads a step that does not come before it', () => {
+		const text = readFileSync(new URL('first-message/SKILL.md', FOLDER), 'utf8').replace(
+			'from: who, why, about, want',
+			'from: who, later',
+		)
+		expect(() => parseSkillFile(text)).toThrow(/later/)
+	})
+
+	it('has every shipped skill read what an earlier one leaves, by a name something leaves', () => {
+		const leaves = new Set(shipped.map((name) => load(name).leaves).filter(Boolean))
+		for (const name of shipped) {
+			for (const read of load(name).reads) {
+				expect(['team-profile', ...leaves]).toContain(read)
+			}
+		}
 	})
 })
