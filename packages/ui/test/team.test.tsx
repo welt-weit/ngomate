@@ -861,7 +861,8 @@ describe('the head of the sidebar', () => {
 		const { host } = makeHost([], sharedFolder().team)
 		render(<NgomateApp host={host} />)
 		expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('NGOmate')
-		expect(screen.queryByRole('combobox')).toBeNull()
+		const sidebar = document.querySelector('.ngm-sidebar') as HTMLElement
+		expect(within(sidebar).queryByRole('combobox')).toBeNull()
 	})
 
 	it('lists everything set up once in the sidebar, and You behind the avatar', async () => {

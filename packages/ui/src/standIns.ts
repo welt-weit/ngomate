@@ -59,6 +59,8 @@ export function addStandIns(table: StandIn[], take: Identifier[]): StandIn[] {
 
 const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
+const ENDS_IN_WORD = /[\p{L}\p{N}]$/u
+
 /**
  * Replaces every value in a text in one pass, so a replacement is never matched again, longest first,
  * so a name inside an email address is not split.
@@ -76,13 +78,24 @@ function swap(
 		.sort((a, b) => b[0].length - a[0].length)
 		.map(([from]) => literal(from))
 		.join('|')
-	const pattern = options.wholeWords
-		? `(?<![\\p{L}\\p{N}])(?:${alternatives})(?![\\p{L}\\p{N}])`
-		: `(?:${alternatives})`
-	return text.replace(
-		new RegExp(pattern, options.anyCase ? 'giu' : 'gu'),
-		(found) => to.get(options.anyCase ? found.toLowerCase() : found) ?? found,
-	)
+	const after = options.wholeWords ? '(?![\\p{L}\\p{N}])' : ''
+	const pattern = new RegExp(`(?:${alternatives})${after}`, options.anyCase ? 'giu' : 'gu')
+	let out = ''
+	let done = 0
+	for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
+		const { index } = match
+		// What stands before is read here: older Macs cannot look behind in a pattern.
+		if (options.wholeWords && ENDS_IN_WORD.test(text.slice(Math.max(0, index - 2), index))) {
+			// Another value may start inside this one, so the search goes on one character later.
+			pattern.lastIndex = index + String.fromCodePoint(text.codePointAt(index) ?? 0).length
+			continue
+		}
+		const found = match[0]
+		out += text.slice(done, index)
+		out += to.get(options.anyCase ? found.toLowerCase() : found) ?? found
+		done = index + found.length
+	}
+	return out + text.slice(done)
 }
 
 /**

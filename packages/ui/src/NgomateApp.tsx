@@ -17,6 +17,7 @@ import {
 	type CSSProperties,
 	Fragment,
 	type ReactNode,
+	type RefObject,
 	useCallback,
 	useEffect,
 	useMemo,
@@ -85,6 +86,7 @@ import { useJobs } from './useJobs.js'
 import { OWN_TASK_PREFIX, isOwnTask, useOwnTasks } from './useOwnTasks.js'
 import { type TeamTask, useTeam } from './useTeam.js'
 import { wakeList, wakeTimeOf } from './wakeTimes.js'
+import { directionOf, welcomeLanguage } from './words/index.js'
 
 /** The conversations, the notes, or the settings. */
 /** A page of what is set up once, open in a tab like a conversation. */
@@ -186,13 +188,17 @@ export function NgomateApp({ theme, primitives, ...props }: NgomateAppProps) {
 	return (
 		<PrimitivesProvider value={merged}>
 			<div ref={root} className="ngm-app" style={themeVariables(theme) as CSSProperties}>
-				<AppContent {...props} />
+				<AppContent {...props} root={root} />
 			</div>
 		</PrimitivesProvider>
 	)
 }
 
-function AppContent({ host, embedded = false }: Pick<NgomateAppProps, 'host' | 'embedded'>) {
+function AppContent({
+	host,
+	embedded = false,
+	root,
+}: Pick<NgomateAppProps, 'host' | 'embedded'> & { root: RefObject<HTMLDivElement | null> }) {
 	const { Button, Dialog } = usePrimitives()
 	useNoStrayFileDrop(Boolean(host.readDroppedDocument))
 	const [exportProblem, setExportProblem] = useState<string | null>(null)
@@ -266,6 +272,10 @@ function AppContent({ host, embedded = false }: Pick<NgomateAppProps, 'host' | '
 		if (before !== null && before !== json) updateSettings({ ...current, layout: layoutNow })
 	}, [layout, restored, updateSettings])
 
+	const direction = directionOf(welcomeLanguage(settings?.language))
+	useEffect(() => {
+		if (root.current) root.current.dir = direction
+	}, [root, direction])
 	const addons = settings?.addons
 	// biome-ignore lint/correctness/useExhaustiveDependencies: asks again when connectors change
 	useEffect(() => {
@@ -1498,6 +1508,9 @@ function AppContent({ host, embedded = false }: Pick<NgomateAppProps, 'host' | '
 										attachRequest={id === shown ? requests.attach : 0}
 										onStarted={clearStart}
 										onChooseModel={() => openPage('model')}
+										onDismissAbout={() => patchSettings(() => ({ aboutDismissed: true }))}
+										onReadAloud={(readAloud) => patchSettings(() => ({ readAloud }))}
+										onLanguage={(language) => patchSettings(() => ({ language }))}
 										making={making}
 									/>
 								)}

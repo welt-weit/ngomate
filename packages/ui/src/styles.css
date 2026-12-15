@@ -197,7 +197,7 @@
    each browser a different one. The chevron is two gradients, so it takes the theme's colours. */
 select.ngm-input {
 	appearance: none;
-	padding-right: var(--ngm-space-6);
+	padding-inline-end: var(--ngm-space-6);
 	background-color: var(--ngm-bg);
 	background-image: linear-gradient(45deg, transparent 50%, var(--ngm-muted) 50%),
 		linear-gradient(135deg, var(--ngm-muted) 50%, transparent 50%);
@@ -221,7 +221,7 @@ select.ngm-input {
 	overflow: hidden;
 	font-size: var(--ngm-text-m);
 	background: var(--ngm-panel);
-	border-right: 1px solid var(--ngm-line);
+	border-inline-end: 1px solid var(--ngm-line);
 }
 
 .ngm-sidebar-collapsed {
@@ -241,7 +241,7 @@ select.ngm-input {
 	position: absolute;
 	z-index: 10;
 	bottom: var(--ngm-space-3);
-	left: calc(100% + var(--ngm-space-2));
+	inset-inline-start: calc(100% + var(--ngm-space-2));
 	width: 240px;
 	box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
 }
@@ -279,7 +279,7 @@ select.ngm-input {
 
 .ngm-side-title {
 	margin: var(--ngm-space-2) 0 0;
-	padding-left: var(--ngm-space-2);
+	padding-inline-start: var(--ngm-space-2);
 	font-size: var(--ngm-text-xs);
 	font-weight: 600;
 	color: var(--ngm-muted);
@@ -417,7 +417,8 @@ select.ngm-input {
    whole row. Hidden ones stay in the tab order. */
 .ngm-side-actions {
 	position: absolute;
-	inset: 0 0 0 auto;
+	inset-block: 0;
+	inset-inline-end: 0;
 	display: flex;
 	align-items: center;
 	background: var(--ngm-line);
@@ -487,7 +488,7 @@ select.ngm-input {
 	padding: var(--ngm-space-1) var(--ngm-space-2);
 	line-height: 20px;
 	overflow: hidden;
-	text-align: left;
+	text-align: start;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 	background: none;
@@ -530,7 +531,7 @@ select.ngm-input {
 }
 
 .ngm-pane-follows {
-	border-left: 1px solid var(--ngm-line);
+	border-inline-start: 1px solid var(--ngm-line);
 }
 
 .ngm-tabs {
@@ -569,10 +570,11 @@ select.ngm-input {
 	gap: var(--ngm-space-0);
 	min-width: 110px;
 	max-width: 220px;
-	padding: 0 var(--ngm-space-1) 0 var(--ngm-space-3);
+	padding-block: 0;
+	padding-inline: var(--ngm-space-3) var(--ngm-space-1);
 	color: var(--ngm-muted);
 	cursor: default;
-	border-right: 1px solid var(--ngm-line);
+	border-inline-end: 1px solid var(--ngm-line);
 }
 
 .ngm-tab:hover {
@@ -604,7 +606,7 @@ select.ngm-input {
 	position: absolute;
 	top: 6px;
 	bottom: 6px;
-	left: -1px;
+	inset-inline-start: -1px;
 	width: 2px;
 	content: "";
 	background: var(--ngm-accent);
@@ -620,7 +622,7 @@ select.ngm-input {
 	overflow: hidden;
 	font-size: var(--ngm-text-s);
 	color: inherit;
-	text-align: left;
+	text-align: start;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
@@ -659,7 +661,7 @@ select.ngm-input {
 }
 
 .ngm-button.ngm-tab-split {
-	margin-left: auto;
+	margin-inline-start: auto;
 }
 
 .ngm-side-item[draggable="true"] {
@@ -719,9 +721,273 @@ select.ngm-input {
 	flex-shrink: 0;
 }
 
+/* One column with one left edge, centred as a whole. */
 .ngm-empty {
+	width: min(100%, 32rem);
 	margin: auto;
+}
+
+/* Distance says what belongs together: 8 inside a group, 16 between groups, 32 between sections. */
+.ngm-about {
+	margin-top: var(--ngm-space-6);
+	padding: var(--ngm-space-5);
+	border: 1px solid var(--ngm-line);
+	border-radius: var(--ngm-radius);
+}
+
+/* Alone on the screen, once it is asking. */
+.ngm-about:first-child {
+	margin-top: 0;
+}
+
+.ngm-about h3,
+.ngm-about p {
+	margin: 0 0 var(--ngm-space-2);
+}
+
+/* Their own words, in the order a reader wants them: who they are, then what they need. */
+.ngm-about-page {
+	margin: var(--ngm-space-4) 0;
+}
+
+.ngm-about-page > div + div {
+	margin-top: var(--ngm-space-4);
+}
+
+.ngm-about-group {
+	font-size: var(--ngm-text-s);
+	font-weight: 600;
+	color: var(--ngm-muted);
+}
+
+.ngm-about-next {
+	margin-top: var(--ngm-space-5);
+}
+
+.ngm-about-actions,
+.ngm-about-try,
+.ngm-about-fields {
+	display: flex;
+	margin-top: var(--ngm-space-4);
+	gap: var(--ngm-space-2);
+}
+
+.ngm-about-try,
+.ngm-about-fields {
+	flex-direction: column;
+}
+
+.ngm-about-try {
+	align-items: flex-start;
+}
+
+.ngm-about-try .ngm-button {
+	text-align: start;
+}
+
+.ngm-about-fields {
+	gap: var(--ngm-space-4);
+}
+
+.ngm-about-fields label {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ngm-space-1);
+	font-size: var(--ngm-text-s);
+	color: var(--ngm-muted);
+}
+
+.ngm-about-fields textarea {
+	width: 100%;
+	color: var(--ngm-text);
+	field-sizing: content;
+}
+
+.ngm-about-shown {
+	margin: var(--ngm-space-4) 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ngm-about-shown li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--ngm-space-2);
+	padding: var(--ngm-space-1) 0;
+	border-bottom: 1px solid var(--ngm-line);
+	font-size: var(--ngm-text-s);
+	overflow-wrap: anywhere;
+}
+
+.ngm-about-actions {
+	flex-wrap: wrap;
+}
+
+/* One axis under the big button. */
+.ngm-about-talk p {
 	text-align: center;
+}
+
+.ngm-about-talk progress {
+	width: min(16rem, 100%);
+	height: var(--ngm-space-3);
+	accent-color: var(--ngm-accent);
+}
+
+.ngm-about-listen {
+	float: right;
+	margin-block: 0 var(--ngm-space-2);
+	margin-inline: var(--ngm-space-2) 0;
+}
+
+.ngm-about-listen[aria-pressed="true"] {
+	color: var(--ngm-accent);
+}
+
+/* The first thing on the first screen: the person's language, each named in its own words. */
+.ngm-about-language {
+	display: flex;
+	align-items: center;
+	gap: var(--ngm-space-2);
+	margin: 0 0 var(--ngm-space-4);
+	color: var(--ngm-muted);
+}
+
+.ngm-about-language select.ngm-input {
+	width: auto;
+	color: var(--ngm-text);
+}
+
+/* Waiting for the message box: the card sits above it, and the arrow says where. */
+.ngm-empty.ngm-empty-answering {
+	margin-bottom: 0;
+}
+
+.ngm-about-arrow {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	margin-top: var(--ngm-space-4);
+	color: var(--ngm-accent);
+	animation: ngm-nudge 1.4s ease-in-out 4;
+}
+
+@keyframes ngm-nudge {
+	50% {
+		transform: translateY(var(--ngm-space-2));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ngm-about-arrow {
+		animation: none;
+	}
+}
+
+.ngm-about-shown + p {
+	margin-top: var(--ngm-space-4);
+}
+
+.ngm-about-facts {
+	margin: var(--ngm-space-2) 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ngm-about-facts li {
+	padding: var(--ngm-space-2) 0;
+	border-bottom: 1px solid var(--ngm-line);
+}
+
+.ngm-about-facts label {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--ngm-space-2);
+}
+
+.ngm-about-facts label > span {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ngm-space-1);
+	overflow-wrap: anywhere;
+}
+
+.ngm-about-facts .ngm-muted {
+	font-size: var(--ngm-text-s);
+}
+
+.ngm-about-facts input {
+	accent-color: var(--ngm-accent);
+}
+
+.ngm-about-talk {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	margin-top: var(--ngm-space-4);
+	gap: var(--ngm-space-2);
+}
+
+.ngm-about .ngm-about-mic {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 5rem;
+	height: 5rem;
+	border-radius: 50%;
+}
+
+.ngm-about-heard {
+	font-size: var(--ngm-text-l);
+}
+
+.ngm-about-actions .ngm-button {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--ngm-space-1);
+}
+
+.ngm-about-parts {
+	display: flex;
+	flex-wrap: wrap;
+	margin-top: var(--ngm-space-4);
+	gap: var(--ngm-space-2) var(--ngm-space-4);
+}
+
+.ngm-about-parts input {
+	accent-color: var(--ngm-accent);
+}
+
+.ngm-about-parts label {
+	display: flex;
+	align-items: center;
+	gap: var(--ngm-space-1);
+	font-size: var(--ngm-text-s);
+}
+
+.ngm-about .ngm-about-file {
+	width: 100%;
+	margin-top: var(--ngm-space-4);
+	font-size: var(--ngm-text-s);
+}
+
+.ngm-about output {
+	display: block;
+	margin-top: var(--ngm-space-2);
+}
+
+.ngm-about-link {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ngm-space-2) var(--ngm-space-4);
+	margin-top: var(--ngm-space-4);
+}
+
+/* A quiet button's words line up with the text above it. */
+.ngm-about-link .ngm-quiet:first-of-type,
+.ngm-about-actions .ngm-quiet:only-child {
+	margin-inline-start: calc(-1 * var(--ngm-space-2));
 }
 
 .ngm-message {
@@ -780,7 +1046,7 @@ select.ngm-input {
 
 .ngm-assistant ul,
 .ngm-assistant ol {
-	padding-left: var(--ngm-space-5);
+	padding-inline-start: var(--ngm-space-5);
 	margin: var(--ngm-space-2) 0;
 }
 
@@ -848,7 +1114,7 @@ select.ngm-input {
 
 .ngm-figures {
 	margin: var(--ngm-space-0) 0 var(--ngm-space-1);
-	padding-left: var(--ngm-space-4);
+	padding-inline-start: var(--ngm-space-4);
 }
 
 .ngm-error {
@@ -886,7 +1152,8 @@ select.ngm-input {
 	display: flex;
 	align-items: flex-end;
 	gap: var(--ngm-space-1);
-	padding: var(--ngm-space-1) var(--ngm-space-1) var(--ngm-space-1) var(--ngm-space-3);
+	padding: var(--ngm-space-1);
+	padding-inline-start: var(--ngm-space-3);
 	background: var(--ngm-bg);
 	border: 1px solid var(--ngm-line);
 	border-radius: var(--ngm-radius);
@@ -1013,7 +1280,7 @@ select.ngm-input {
 	min-height: var(--ngm-row);
 	padding: var(--ngm-space-1) var(--ngm-space-2);
 	color: var(--ngm-text, inherit);
-	text-align: left;
+	text-align: start;
 }
 
 .ngm-popover-panel > .ngm-button:hover,
@@ -1159,7 +1426,7 @@ select.ngm-input {
 .ngm-dialog-alternative {
 	display: flex;
 	gap: var(--ngm-space-2);
-	margin-right: auto;
+	margin-inline-end: auto;
 }
 
 .ngm-dialog::backdrop {
@@ -1253,7 +1520,7 @@ select.ngm-input {
 	overflow: hidden;
 	font-size: var(--ngm-text-m);
 	background: var(--ngm-panel);
-	border-left: 1px solid var(--ngm-line);
+	border-inline-start: 1px solid var(--ngm-line);
 }
 
 .ngm-work-collapsed {
@@ -1351,7 +1618,7 @@ select.ngm-input {
 	padding: var(--ngm-space-3) var(--ngm-space-4);
 	overflow-y: auto;
 	border: 1px solid var(--ngm-line);
-	border-left: 3px solid var(--ngm-accent);
+	border-inline-start: 3px solid var(--ngm-accent);
 	border-radius: var(--ngm-radius);
 	background: var(--ngm-panel);
 }
@@ -1520,7 +1787,7 @@ select.ngm-input {
 
 .ngm-policy-table th,
 .ngm-policy-table td {
-	text-align: left;
+	text-align: start;
 	padding: var(--ngm-space-1) var(--ngm-space-2);
 	border-bottom: 1px solid var(--ngm-line);
 	font-weight: normal;
@@ -1554,7 +1821,7 @@ select.ngm-input {
 
 .ngm-policy-record {
 	margin: 0 0 var(--ngm-space-2);
-	padding-left: var(--ngm-space-4);
+	padding-inline-start: var(--ngm-space-4);
 	font-size: var(--ngm-text-s);
 }
 
@@ -1575,7 +1842,8 @@ select.ngm-input {
 	field-sizing: content;
 	width: auto;
 	height: var(--ngm-chip-height);
-	padding: 0 var(--ngm-space-5) 0 var(--ngm-space-2);
+	padding-block: 0;
+	padding-inline: var(--ngm-space-2) var(--ngm-space-5);
 	font-size: var(--ngm-text-xs);
 	line-height: 1;
 	color: var(--ngm-text);
@@ -1691,4 +1959,35 @@ select.ngm-input {
 .ngm-advanced-body > .ngm-button,
 .ngm-tool-card > .ngm-button {
 	align-self: flex-start;
+}
+
+/* Right-to-left languages. The rules above say start and end; these are what cannot. */
+.ngm-app[dir="rtl"] select.ngm-input {
+	background-position: 13px 50%, 18px 50%;
+}
+
+.ngm-app[dir="rtl"] .ngm-counts-as select.ngm-input {
+	background-position: 9px 50%, 13px 50%;
+}
+
+.ngm-app[dir="rtl"] .ngm-about-listen {
+	float: left;
+}
+
+.ngm-app[dir="rtl"] .ngm-mirrors {
+	transform: scaleX(-1);
+}
+
+/* What people and the model write reads in its own direction, whatever the screen's is. */
+.ngm-app
+	:is(
+		textarea,
+		input[type="text"],
+		.ngm-user,
+		.ngm-message p,
+		.ngm-message li,
+		.ngm-tab-title,
+		.ngm-side-item > button
+	) {
+	unicode-bidi: plaintext;
 }

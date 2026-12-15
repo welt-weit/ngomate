@@ -1,0 +1,74 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { QUESTIONS, aboutText, fileText, readAbout, toldOn } from '../src/about.js'
+import { TABLES, WELCOME_LANGUAGES, wordsFor } from '../src/words/index.js'
+
+const source = (name: string) => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8')
+
+/** Every sentence the welcome screens ask to have translated. */
+function asked(): string[] {
+	const found = new Set<string>()
+	for (const name of [
+		'GetToKnow.tsx',
+		'Chat.tsx',
+		'about.ts',
+		'material.ts',
+		'readAloud.ts',
+		'facts.ts',
+	]) {
+		const code = source(name)
+		// Each call, with any choice between two sentences inside it.
+		for (const call of code.matchAll(
+			/(?:\bt|\bwelcome)\(\s*((?:[\w.]+ \?[^'"]*)?(?:'[^']*'[\s:?]*(?:[\w.]+ === '[^']*'[\s?]*)?)+)/g,
+		)) {
+			for (const sentence of (call[1] ?? '').matchAll(/(?<!=== )'([^']*)'/g)) {
+				if (sentence[1]) found.add(sentence[1])
+			}
+		}
+		// Sentences kept in state or thrown, and translated where they are shown.
+		// The chat's own errors are the app's, which is in English; its `why` is shown on a card.
+		const kept =
+			name === 'Chat.tsx'
+				? /why:\s*'([^']+)'/g
+				: /(?:setNote|setProblem|new Error)\s*\(?\s*'([^']+)'/g
+		for (const said of code.matchAll(kept)) {
+			found.add(said[1] as string)
+		}
+	}
+	for (const question of QUESTIONS) {
+		for (const each of [question.heading, question.ask, question.why, question.more])
+			found.add(each)
+	}
+	return [...found]
+}
+
+describe('the welcome screens in other languages', () => {
+	it('have every sentence in every language offered', () => {
+		const sentences = asked()
+		expect(sentences.length).toBeGreaterThan(90)
+		for (const { code } of WELCOME_LANGUAGES.filter((each) => each.code !== 'en')) {
+			const missing = sentences.filter((sentence) => !TABLES[code]?.[sentence])
+			expect(missing, code).toEqual([])
+		}
+	})
+
+	it('keep the same blanks to fill in', () => {
+		const blanks = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort()
+		for (const [code, table] of Object.entries(TABLES)) {
+			for (const [english, other] of Object.entries(table)) {
+				expect(blanks(other), `${code}: ${english}`).toEqual(blanks(english))
+			}
+		}
+	})
+
+	it('read a note back whatever language it was written in', () => {
+		const about = { answers: { work: 'Wir bohren Brunnen.', needs: 'Rohre.' }, rest: '' }
+		for (const { code } of WELCOME_LANGUAGES) {
+			const t = wordsFor(code)
+			const note = aboutText(about, '2027-01-02', t)
+			expect(readAbout(note), code).toEqual(about)
+			expect(toldOn(note), code).toBe('2027-01-02')
+			expect(fileText(about, '2027-01-02', [], t), code).toContain(`## ${t('Our work')}\n`)
+		}
+	})
+})

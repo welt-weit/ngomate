@@ -1,6 +1,7 @@
 node_modules/
 dist/
-.yarn/
+.yarn/*
+!.yarn/patches
 .env
 *.log
 eval-samples/

@@ -26,12 +26,13 @@ type Figure = {
 
 // A number with a percent sign or a currency in front, its thousands grouped by a comma, point,
 // space or apostrophe as different languages do. Not part of a date, a time, a version or an id.
-const BEFORE = String.raw`(?<![\w.,/:-])([$€£]\s?)?`
+// The character before is matched, not looked behind at, which older Macs cannot do.
+const BEFORE = String.raw`(^|[^\w.,/:-])([$€£]\s?)?`
 const AFTER = String.raw`(?:[.,](\d+))?(\s?%)?(?![\w/-]|[.,:]\d)`
 const SPACES = '   '
 // Never stopping short of a group: in "1 500-2 000" neither "1" nor "2" is a figure of its own.
 const NUMBER = new RegExp(
-	`${BEFORE}([1-9]\\d{0,2}([.,'’${SPACES}])\\d{3}(?:\\3\\d{3})*|\\d+(?![${SPACES}]\\d{3}(?!\\d)))${AFTER}`,
+	`${BEFORE}([1-9]\\d{0,2}([.,'’${SPACES}])\\d{3}(?:\\4\\d{3})*|\\d+(?![${SPACES}]\\d{3}(?!\\d)))${AFTER}`,
 	'g',
 )
 // "41 of 62 schools" counts schools, as does "41 schools".
@@ -73,7 +74,8 @@ export function extractFigures(text: string): Figure[] {
 	const figures: Figure[] = []
 	const rest = withoutDates(text)
 	for (const match of rest.matchAll(NUMBER)) {
-		const [whole, currency, digits, group, decimals, percent] = match
+		const [matched, before, currency, digits, group, decimals, percent] = match
+		const whole = matched.slice((before as string).length)
 		// 148.000, 148,000 and 148 000 are one number, and so are 1200.50 and 1200,5.
 		const fraction = decimals?.replace(/0+$/, '')
 		// "000" is what is left of a number, or part of an id.
@@ -89,7 +91,7 @@ export function extractFigures(text: string): Figure[] {
 			figures.push({ value, written: whole.replace(/\s+/g, ''), units: ['%'] })
 			continue
 		}
-		const end = (match.index ?? 0) + whole.length
+		const end = (match.index ?? 0) + matched.length
 		const after = rest.slice(end, end + 60)
 		const of = OF.exec(after)
 		const words = of ? null : WORDS.exec(after)
@@ -143,7 +145,7 @@ export function checkFigures(answer: string, material: string[]): FigureProblem[
 		if (problems.has(figure.written)) continue
 		if (figure.units.some((unit) => pairs.has(`${figure.value} ${unit}`))) continue
 		// Two numbers that the material also has side by side are not a third that was made up.
-		if (figure.parts && new RegExp(`(?<!\\d)${figure.parts.join('\\D{1,3}')}(?!\\d)`).test(text))
+		if (figure.parts && new RegExp(`(?:^|\\D)${figure.parts.join('\\D{1,3}')}(?!\\d)`).test(text))
 			continue
 		const other = [...new Set(figure.units.flatMap((unit) => byUnit.get(unit) ?? []))]
 		if (other.length) {

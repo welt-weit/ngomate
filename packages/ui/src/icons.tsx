@@ -4,7 +4,14 @@
  */
 export function Icon({ path, size = 16 }: { path: string; size?: number }) {
 	return (
-		<svg viewBox="0 0 16 16" width={size} height={size} aria-hidden="true" focusable="false">
+		<svg
+			viewBox="0 0 16 16"
+			width={size}
+			height={size}
+			className={MIRRORED.has(path) ? 'ngm-mirrors' : undefined}
+			aria-hidden="true"
+			focusable="false"
+		>
 			<path
 				d={path}
 				fill="none"
@@ -19,6 +26,12 @@ export function Icon({ path, size = 16 }: { path: string; size?: number }) {
 
 export const ICONS = {
 	close: 'M4 4l8 8M12 4l-8 8',
+	down: 'M8 2.5v11M3.5 9l4.5 4.5L12.5 9',
+	/** Choose a language. */
+	globe:
+		'M8 14a6 6 0 1 0 0-12a6 6 0 1 0 0 12zM2 8h12M8 2c2 1.7 2.5 4 2.5 6S10 12.3 8 14c-2-1.7-2.5-4-2.5-6S6 3.7 8 2z',
+	/** Read this aloud. */
+	speaker: 'M2.5 6h2.5l3.5-3v10L5 10H2.5zM11 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6 6 0 0 1 0 9',
 	/** Speak instead of typing. */
 	mic: 'M8 2.5a2 2 0 0 0-2 2v3.5a2 2 0 0 0 4 0V4.5a2 2 0 0 0-2-2zM4.5 7.5a3.5 3.5 0 0 0 7 0M8 11v2.5M6 13.5h4',
 	/** The spark: the assistant does this with you. On every action that hands work to it. */
@@ -53,3 +66,6 @@ export const ICONS = {
 	info: 'M8 14a6 6 0 1 0 0-12a6 6 0 1 0 0 12zM8 7.5v3.5M8 5.01v-.01',
 	shield: 'M8 2l5 2v4c0 3-2.2 5-5 6c-2.8-1-5-3-5-6V4zM6 8l1.5 1.5L10.5 6.5',
 } as const
+
+/** The ones that show a side of the window, so they turn round where text runs from right to left. */
+const MIRRORED = new Set<string>([ICONS.sidebar, ICONS.panelRight])

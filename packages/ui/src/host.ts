@@ -189,6 +189,10 @@ export type Settings = {
 	 * it. Without one, both follow what the person says or writes.
 	 */
 	language?: string
+	/** The person said not now to telling about their work. */
+	aboutDismissed?: boolean
+	/** The welcome cards are read out loud, for someone who does not read. */
+	readAloud?: boolean
 	/** The voice model chosen under Built-in tools; without one, the size that suits the computer. */
 	voiceModel?: string
 	/** Jobs this computer starts NGOmate for at their time when the app is closed, by key. */

@@ -170,9 +170,12 @@ function DefaultPopover({
 		const width = panel.current?.offsetWidth ?? 0
 		if (!opener) return
 		const margin = 8
+		// From the opener's leading edge: its right one where text runs from right to left.
+		const rtl = box.current && getComputedStyle(box.current).direction === 'rtl'
+		const start = rtl ? opener.right - width : opener.left
 		setPlace({
 			top: opener.bottom + 4,
-			left: Math.max(margin, Math.min(opener.left, window.innerWidth - width - margin)),
+			left: Math.max(margin, Math.min(start, window.innerWidth - width - margin)),
 		})
 		panel.current?.querySelector<HTMLElement>('button:not(:disabled), [href], input')?.focus()
 	}, [open])

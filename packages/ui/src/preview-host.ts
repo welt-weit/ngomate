@@ -24,6 +24,8 @@ import {
 	type VoiceHost,
 } from './host.js'
 
+export { addTestLanguages } from './testLanguages.js'
+
 /**
  * A host where everything is made up: a scripted model, sample conversations, notes and teams, all in
  * memory and gone on reload. For seeing every screen without a model or a desktop app, in Storybook
@@ -464,8 +466,13 @@ export function createFakeHost(options: FakeHostOptions = {}): NgomateHost {
 		},
 		createModelClient: () => ({
 			async chat(request: ChatRequest) {
+				// Asked for facts, it points at the first sentence, so the cards can be seen.
+				if (request.messages[0]?.content?.startsWith('You point out')) {
+					const words = String(request.messages[1]?.content).split(/\. |\n/)[0] ?? ''
+					return say(`work | ${words}`)
+				}
 				const reply = replies.shift() ?? say('That is all this preview has scripted.')
-				for (const word of reply.content?.split(/(?<= )/) ?? []) {
+				for (const word of reply.content?.match(/[^ ]* |[^ ]+$/g) ?? []) {
 					if (request.signal?.aborted) throw new Error('aborted')
 					request.onText?.(word)
 					await wait(35)

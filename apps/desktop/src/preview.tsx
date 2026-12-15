@@ -1,6 +1,11 @@
 import { nextOccurrence, parseSchedule } from '@ngomate/core'
 import { NgomateApp } from '@ngomate/ui'
-import { SAMPLE_CONVERSATION, createFakeHost, fakeModels } from '@ngomate/ui/preview'
+import {
+	SAMPLE_CONVERSATION,
+	addTestLanguages,
+	createFakeHost,
+	fakeModels,
+} from '@ngomate/ui/preview'
 import '@ngomate/ui/default-theme.css'
 import '@ngomate/ui/styles.css'
 import { StrictMode } from 'react'
@@ -120,6 +125,7 @@ const MAKING = {
 
 export function start(root: Root) {
 	document.title = 'NGOmate preview'
+	addTestLanguages()
 	const host = {
 		...createFakeHost({
 			conversations: [

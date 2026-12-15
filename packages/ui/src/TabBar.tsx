@@ -82,11 +82,12 @@ export function TabBar({
 							title={title}
 							draggable
 							onDragStart={(event) => startConversationDrag(event, id)}
-							// The left half of a tab puts it before that tab, the right half after, so a tab
-							// can be moved one place to the right.
+							// The leading half of a tab puts it before that tab, the other half after, so a tab
+							// can be moved one place along.
 							onDragOver={(event) => {
 								const box = event.currentTarget.getBoundingClientRect()
-								const after = event.clientX > box.left + box.width / 2
+								const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
+								const after = event.clientX > box.left + box.width / 2 !== rtl
 								over(event, after ? (pane.tabs[index + 1] ?? 'end') : id)
 							}}
 							// A middle click closes, as in a browser.

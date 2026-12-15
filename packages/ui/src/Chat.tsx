@@ -21,6 +21,7 @@ import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { type ActionItem, ActionMenu } from './ActionMenu.js'
 import { DraftCard } from './DraftCard.js'
+import { GetToKnow, useGetToKnow } from './GetToKnow.js'
 import { type Draft, type MakingContext, emptyDraft } from './drafts.js'
 import { type ExportFormat, answerDocument, saveExport } from './export.js'
 import { MAX_DROPPED_BYTES, useFileDrop } from './fileDrop.js'
@@ -58,6 +59,7 @@ import {
 	useChat,
 } from './useChat.js'
 import { WAVE_BARS, useVoice } from './useVoice.js'
+import { english, welcomeLanguage, wordsFor } from './words/index.js'
 
 /** The AI-use policy asking once whether this conversation may leave the computer. */
 const KIND_WORDS: Record<IdentifierKind, string> = {
@@ -573,6 +575,9 @@ export function Chat({
 	attachRequest = 0,
 	making,
 	onChooseModel,
+	onDismissAbout,
+	onReadAloud,
+	onLanguage,
 }: {
 	deps: ChatDeps
 	conversationId: string
@@ -583,6 +588,11 @@ export function Chat({
 	making?: ChatMaking
 	/** Opens the Model page, offered while no model is chosen. */
 	onChooseModel?: () => void
+	/** The person said not now to telling about their work. */
+	onDismissAbout?: () => void
+	onReadAloud?: (on: boolean) => void
+	/** The person pressed their language on the first screen. */
+	onLanguage?: (code: string) => void
 }) {
 	const { Button, Checkbox, TextArea, Chip, Dialog, Select } = usePrimitives()
 	const chat = useChat(deps, conversationId)
@@ -626,12 +636,29 @@ export function Chat({
 			)
 	}, [start, chat.loaded, chat.busy, Boolean(making)])
 
+	// Set while a question about their work waits for a spoken answer.
+	const hearAnswer = useRef<((heard: string) => void) | null>(null)
 	// Speaking instead of typing: what is heard is added to the message, for the person to read first.
 	const voice = useVoice(
 		deps.host,
 		deps.settings.voiceModel,
-		(heard) => setText((typed) => (typed.trim() ? `${typed.trimEnd()} ${heard}` : heard)),
+		(heard) => {
+			if (hearAnswer.current) hearAnswer.current(heard)
+			else setText((typed) => (typed.trim() ? `${typed.trimEnd()} ${heard}` : heard))
+		},
 		deps.settings.language,
+	)
+	// The empty screen and what happens on it are in the person's language; the rest is English.
+	const language = welcomeLanguage(deps.settings.language)
+	const welcome = chat.conversation.messages.length ? english : wordsFor(language)
+	const knowing = useGetToKnow(
+		deps.host,
+		setText,
+		{
+			notes: labelled(deps.settings.labels?.notes),
+			document: (file) => documentClass(file, deps.settings.labels),
+		},
+		wordsFor(language),
 	)
 	// A clock while listening, so the person sees it is still on.
 	const [, tick] = useState(0)
@@ -747,8 +774,60 @@ export function Chat({
 			? looksPersonal(text)
 			: []
 
+	// Who reads what was shown: the chosen model, only where the AI-use policy lets that text go.
+	const factReader = async (items: { text: string }[]) => {
+		if (!deps.settings.model) {
+			return { why: 'Choose a model under Model, and I can pick facts out of what you show me.' }
+		}
+		if (keepHere && !modelLocal) {
+			return { why: 'This one stays on this computer, so the model server was not asked.' }
+		}
+		if (policy) {
+			const classes: DataClass[] = [labelled(deps.settings.labels?.notes)]
+			if (items.some((item) => looksPersonal(item.text).length)) classes.push('personal')
+			const egress = modelLocal
+				? 'desktop_local'
+				: modelApproved(policy, deps.settings.model)
+					? 'desktop_approved'
+					: 'desktop_remote'
+			// Nothing here can ask, warn or swap names, so only a plain yes sends it to a server.
+			const refused = classes.some((each) => {
+				const action = decide(policy, each, egress)
+				return modelLocal ? action === 'block' : action !== 'allow'
+			})
+			if (refused) {
+				return { why: 'Your AI-use policy does not let this go to the chosen model.' }
+			}
+		}
+		const { client } = await deps.getModel()
+		return { client }
+	}
+
+	// A question about their work is on screen. A task or a sent message takes the box back.
+	const answering =
+		(knowing.step.at === 'asking' || knowing.step.at === 'adding') &&
+		!task &&
+		!prompt &&
+		!chat.conversation.messages.length
+	// A question's card shows the voice download itself.
+	const onCard = answering && knowing.step.at === 'asking'
+	hearAnswer.current = onCard ? knowing.hear : null
+	// Files added then are shown to get to know them, not attached to a message.
+	const { take } = knowing
+	useEffect(() => {
+		if (!answering || !documents.length) return
+		take(documents)
+		setDocuments([])
+	}, [answering, documents, take])
 	const submit = async (event?: FormEvent) => {
 		event?.preventDefault()
+		// An answer to a question about their work goes into the note, not to the model.
+		if (answering) {
+			if (!text.trim()) return
+			if (knowing.step.at === 'adding') void knowing.add(text.trim())
+			else knowing.answer(text.trim())
+			return
+		}
 		// Not while a draft is being saved: the answer would put the unsaved draft back over it.
 		if (chat.busy || savingDraft || reading || (!text.trim() && !documents.length && !prompt))
 			return
@@ -902,12 +981,30 @@ export function Chat({
 			)}
 			<div className="ngm-messages" ref={messagesBox} aria-live="polite" onScroll={onScroll}>
 				{messages.length === 0 && !chat.busy && (
-					<div className="ngm-empty">
-						<h2>What are we working on?</h2>
-						<p className="ngm-muted">
-							Everything stays on this computer unless you add a connector. Attach a document or
-							pick a ready-made task to start.
-						</p>
+					<div className={answering ? 'ngm-empty ngm-empty-answering' : 'ngm-empty'}>
+						{/* While it asks, its question is the title of the screen. */}
+						{knowing.step.at === 'closed' && (
+							<>
+								<h2>{welcome('What are we working on?')}</h2>
+								<p className="ngm-muted">
+									{welcome(
+										'Everything stays on this computer unless you add a connector. Attach a document or pick a ready-made task to start.',
+									)}
+								</p>
+							</>
+						)}
+						<GetToKnow
+							knowing={knowing}
+							dismissed={Boolean(deps.settings.aboutDismissed)}
+							onDismiss={() => onDismissAbout?.()}
+							reader={factReader}
+							aloud={Boolean(deps.settings.readAloud)}
+							onAloud={(on) => onReadAloud?.(on)}
+							voiceInput={voice}
+							onStart={(text) => void chat.send(text, {})}
+							language={language}
+							onLanguage={(code) => onLanguage?.(code)}
+						/>
 					</div>
 				)}
 				{messages.map((message, index) => (
@@ -1152,16 +1249,21 @@ export function Chat({
 						</label>
 					</div>
 				)}
-				{voice.status.kind !== 'idle' && (
+				{voice.status.kind !== 'idle' && !(onCard && voice.status.kind === 'getting-ready') && (
 					<output className="ngm-voice-line">
 						{voice.status.kind === 'listening' && <VoiceWave levels={voice.levels} />}
 						{voice.status.kind === 'listening'
-							? `Listening… ${clock(Date.now() - voice.status.since)}. Press the microphone again to write it down.`
+							? welcome('Listening… {time}. Press the microphone again to write it down.', {
+									time: clock(Date.now() - voice.status.since),
+								})
 							: voice.status.kind === 'writing'
-								? 'Writing down what you said…'
+								? welcome('Writing down what you said…')
 								: voice.status.progress
-									? `Getting voice ready: ${formatBytes(voice.status.progress.receivedBytes)} of ${formatBytes(voice.status.progress.totalBytes)}`
-									: 'Getting voice ready…'}
+									? welcome('Getting voice ready: {received} of {total}', {
+											received: formatBytes(voice.status.progress.receivedBytes),
+											total: formatBytes(voice.status.progress.totalBytes),
+										})
+									: welcome('Getting voice ready…')}
 					</output>
 				)}
 				{voice.problem && (
@@ -1169,30 +1271,32 @@ export function Chat({
 						{voice.problem}
 					</p>
 				)}
-				{voice.needsSetup && (
+				{voice.needsSetup && !onCard && (
 					<Dialog
-						title="Speak instead of typing"
+						title={welcome('Speak instead of typing')}
 						onClose={voice.dismissSetup}
 						actions={
 							<>
-								<Button onClick={voice.dismissSetup}>Cancel</Button>
+								<Button onClick={voice.dismissSetup}>{welcome('Cancel')}</Button>
 								<Button
 									variant="primary"
 									onClick={() => voice.needsSetup && void voice.setUp(voice.needsSetup)}
 								>
-									Download {formatBytes(voice.needsSetup.sizeBytes)}
+									{welcome('Download {size}', { size: formatBytes(voice.needsSetup.sizeBytes) })}
 								</Button>
 							</>
 						}
 					>
 						<p>
-							To turn what you say into text on this computer, NGOmate needs a voice model: a
-							one-time download of {formatBytes(voice.needsSetup.sizeBytes)}. After that it works
-							without the internet.
+							{welcome(
+								'To turn what you say into text on this computer, NGOmate needs a voice model: a one-time download of {size}. After that it works without the internet.',
+								{ size: formatBytes(voice.needsSetup.sizeBytes) },
+							)}
 						</p>
 						<p className="ngm-muted">
-							What you say is turned into text here and then dropped. Nothing is recorded or sent
-							anywhere. You can change or remove it under Built-in tools.
+							{welcome(
+								'What you say is turned into text here and then dropped. Nothing is recorded or sent anywhere. You can change or remove it under Built-in tools.',
+							)}
 						</p>
 					</Dialog>
 				)}
@@ -1202,7 +1306,15 @@ export function Chat({
 						aria-label="Message"
 						value={text}
 						rows={1}
-						placeholder={task ? task.ask : 'Write a message'}
+						placeholder={
+							answering
+								? knowing.step.at === 'adding'
+									? welcome('Paste notes or a link, then press Enter')
+									: welcome('Answer here, or press the microphone')
+								: task
+									? task.ask
+									: welcome('Write a message')
+						}
 						onChange={(event) => setText(event.target.value)}
 						onKeyDown={onKey}
 					/>
