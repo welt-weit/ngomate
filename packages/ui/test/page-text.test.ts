@@ -19,6 +19,16 @@ describe('pageText', () => {
 		expect(page.text).toContain('\n')
 	})
 
+	it('leaves out an infobox and footnote marks that come before the article', () => {
+		const html = `<!doctype html><html><head><title>City</title></head><body><main><article>
+			<table class="infobox"><tr><td>Population 4,397,073 Elevation 1,795 m</td></tr></table>
+			<p>${paragraph}<sup class="reference">[3]</sup></p><p>${paragraph}</p></article></main></body></html>`
+		const page = pageText(html)
+		expect(page.text).toContain('supports small organisations')
+		expect(page.text).not.toContain('Population')
+		expect(page.text).not.toContain('[3]')
+	})
+
 	it('falls back to all the words when there is no article', () => {
 		const page = pageText(
 			'<!doctype html><html><head><title>List</title></head><body><ul><li>One</li><li>Two</li></ul><script>var x=1</script></body></html>',

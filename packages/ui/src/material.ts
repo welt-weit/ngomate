@@ -32,6 +32,10 @@ export function linksIn(entry: string): string[] {
 	return links.map((link) => (/^www\./i.test(link) ? `https://${link}` : link))
 }
 
+/** Side boxes, link tables and footnote marks: they come before the article and would fill what is kept. */
+const SIDE_MATTER =
+	'.infobox, .navbox, .sidebar, .hatnote, .mw-editsection, sup.reference, [role="navigation"]'
+
 /** A new line where the page starts one, or its words run into each other. */
 function breakBlocks(root: ParentNode) {
 	for (const element of root.querySelectorAll('p, div, li, br, h1, h2, h3, h4, tr, section')) {
@@ -63,9 +67,9 @@ export function pageText(fetched: string): { title: string; text: string } {
 	const title = page.title.trim()
 	try {
 		// Readability changes the document it reads, so it gets its own copy.
-		const article = new Readability(parser.parseFromString(fetched, 'text/html'), {
-			charThreshold: ARTICLE_MIN_CHARS,
-		}).parse()
+		const copy = parser.parseFromString(fetched, 'text/html')
+		for (const element of copy.querySelectorAll(SIDE_MATTER)) element.remove()
+		const article = new Readability(copy, { charThreshold: ARTICLE_MIN_CHARS }).parse()
 		if (article?.content) {
 			const body = parser.parseFromString(article.content, 'text/html')
 			breakBlocks(body)
@@ -76,7 +80,9 @@ export function pageText(fetched: string): { title: string; text: string } {
 	} catch {
 		// A page Readability cannot read is read the plain way below.
 	}
-	for (const element of page.querySelectorAll('script, style, noscript, nav, svg, iframe, form')) {
+	for (const element of page.querySelectorAll(
+		`script, style, noscript, nav, svg, iframe, form, ${SIDE_MATTER}`,
+	)) {
 		element.remove()
 	}
 	breakBlocks(page)
