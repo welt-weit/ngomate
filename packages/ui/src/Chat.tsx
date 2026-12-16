@@ -26,6 +26,7 @@ import { type ActionItem, ActionMenu } from './ActionMenu.js'
 import { DraftCard } from './DraftCard.js'
 import { GetToKnow, useGetToKnow } from './GetToKnow.js'
 import { SkillCard, SkillHome, useSkillRun } from './SkillRun.js'
+import type { TableRequest } from './TableView.js'
 import { type Draft, type MakingContext, emptyDraft } from './drafts.js'
 import { type ExportFormat, answerDocument, saveExport } from './export.js'
 import { MAX_DROPPED_BYTES, useFileDrop } from './fileDrop.js'
@@ -595,8 +596,8 @@ export function Chat({
 	onReadAloud,
 	onLanguage,
 	onOpenTable,
-	columnRequest,
-	onColumnTaken,
+	tableRequest,
+	onTableTaken,
 }: {
 	deps: ChatDeps
 	conversationId: string
@@ -614,9 +615,9 @@ export function Chat({
 	onLanguage?: (code: string) => void
 	/** Opens the table in an answer, by the answer's place in this conversation, in a tab of its own. */
 	onOpenTable?: (conversationId: string, index: number) => void
-	/** A column asked for in this chat's table tab, to be added here so it is saved with the chat. */
-	columnRequest?: { index: number; question: string }
-	onColumnTaken?: () => void
+	/** Asked for in this chat's table tab, and done here so it is saved with the chat. */
+	tableRequest?: TableRequest
+	onTableTaken?: () => void
 }) {
 	const { Button, Checkbox, TextArea, Chip, Dialog, Select } = usePrimitives()
 	const chat = useChat(deps, conversationId)
@@ -950,15 +951,19 @@ export function Chat({
 	)
 
 	// Only a request made while this conversation is in front; one from before it opened is not its own.
-	// A column asked for in the table tab is added once this chat is read and free, then its table opens.
+	// What the table tab asked for is done once this chat is read and free.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: runs for a new request only
 	useEffect(() => {
-		if (!columnRequest || !chat.loaded || chat.busy) return
-		onColumnTaken?.()
-		void chat.addTableColumn(columnRequest.index, columnRequest.question).then((index) => {
-			if (index !== null) onOpenTable?.(conversationId, index)
-		})
-	}, [columnRequest, chat.loaded, chat.busy])
+		if (!tableRequest || !chat.loaded || chat.busy) return
+		onTableTaken?.()
+		const { index, ...what } = tableRequest
+		if ('table' in what) void chat.editTable(index, what.table)
+		else if ('retry' in what) void chat.retryTableRows(index)
+		else
+			void chat.addTableColumn(index, what.question).then((added) => {
+				if (added !== null) onOpenTable?.(conversationId, added)
+			})
+	}, [tableRequest, chat.loaded, chat.busy])
 
 	const seenAttach = useRef(attachRequest)
 	// biome-ignore lint/correctness/useExhaustiveDependencies: runs for a new request only

@@ -1,4 +1,4 @@
-import { type Table, findMarkdownTable, numberOf, tableToCsv } from '@ngomate/core'
+import { type Table, findMarkdownTable, numberOf, retryableRows, tableToCsv } from '@ngomate/core'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import type { NgomateHost } from './host.js'
 import { usePrimitives } from './primitives.js'
@@ -47,29 +47,37 @@ export function filterRows(rows: string[][], filter: string): string[][] {
 	})
 }
 
+/** What a table tab asks its chat to do with the table. */
+export type TableWork = { question: string } | { retry: true } | { table: Table }
+export type TableRequest = { index: number } & TableWork
+
 /**
  * A table to read and work with, in the place of the chat when the chat is too narrow for it: sort by a
- * column, filter by words, copy or save as CSV. It shows what the answer says and changes nothing in it.
+ * column, filter by words, copy or save as CSV, ask every row one more question, run the failed rows again
+ * and correct cells. Changes are saved in the answer the table came from.
  */
 export function TableView({
 	table,
 	title,
 	host,
 	onProblem,
-	onAddColumn,
+	onRequest,
+	failed = 0,
 }: {
 	table: Table
 	title: string
 	host: NgomateHost
 	onProblem: (err: unknown) => void
-	/** Asks a question of every row; the answers come back as a new table. */
-	onAddColumn?: (question: string) => void
+	onRequest?: (work: TableWork) => void
+	/** Rows that came back with nothing and can be run again. */
+	failed?: number
 }) {
 	const { Button, Input } = usePrimitives()
 	const [order, setOrder] = useState<Order>(null)
 	const [filter, setFilter] = useState('')
 	const [copied, setCopied] = useState(false)
 	const [question, setQuestion] = useState('')
+	const [draft, setDraft] = useState<string[][] | null>(null)
 	const shown = useMemo(
 		() => sortRows(filterRows(table.rows, filter), order),
 		[table.rows, filter, order],
@@ -99,6 +107,26 @@ export function TableView({
 						? `${table.rows.length} rows`
 						: `${shown.length} of ${table.rows.length} rows`}
 				</output>
+				{onRequest && failed > 0 && !draft && (
+					<Button onClick={() => onRequest({ retry: true })}>Retry {failed} failed</Button>
+				)}
+				{onRequest && !draft && (
+					<Button onClick={() => setDraft(table.rows.map((row) => [...row]))}>Edit cells</Button>
+				)}
+				{onRequest && draft && (
+					<>
+						<Button
+							variant="primary"
+							onClick={() => {
+								onRequest({ table: { columns: table.columns, rows: draft } })
+								setDraft(null)
+							}}
+						>
+							Save changes
+						</Button>
+						<Button onClick={() => setDraft(null)}>Cancel</Button>
+					</>
+				)}
 				<Button
 					onClick={() =>
 						navigator.clipboard
@@ -114,12 +142,12 @@ export function TableView({
 					Save as CSV
 				</Button>
 			</div>
-			{onAddColumn && (
+			{onRequest && !draft && (
 				<form
 					className="ngm-table-bar"
 					onSubmit={(event) => {
 						event.preventDefault()
-						if (question.trim()) onAddColumn(question.trim())
+						if (question.trim()) onRequest({ question: question.trim() })
 						setQuestion('')
 					}}
 				>
@@ -158,18 +186,39 @@ export function TableView({
 						</tr>
 					</thead>
 					<tbody>
-						{shown.map((row, rowIndex) => (
+						{/* While editing, the rows stay as written: no sorting or filtering under the cursor. */}
+						{(draft ?? shown).map((row, rowIndex) => (
 							// biome-ignore lint/suspicious/noArrayIndexKey: rows have no id of their own
 							<tr key={rowIndex}>
 								{row.map((cell, index) => (
 									// biome-ignore lint/suspicious/noArrayIndexKey: columns are fixed for a table
-									<td key={index}>{cellContent(cell)}</td>
+									<td key={index}>
+										{draft ? (
+											<Input
+												aria-label={`${table.columns[index]}, row ${rowIndex + 1}`}
+												value={cell}
+												onChange={(event) =>
+													setDraft(
+														draft.map((each, at) =>
+															at === rowIndex
+																? each.map((old, column) =>
+																		column === index ? event.target.value : old,
+																	)
+																: each,
+														),
+													)
+												}
+											/>
+										) : (
+											cellContent(cell)
+										)}
+									</td>
 								))}
 							</tr>
 						))}
 					</tbody>
 				</table>
-				{!shown.length && <p className="ngm-muted">No row has those words.</p>}
+				{!draft && !shown.length && <p className="ngm-muted">No row has those words.</p>}
 			</div>
 		</section>
 	)
@@ -184,16 +233,18 @@ export function TableTab({
 	conversationId,
 	index,
 	version,
-	onAddColumn,
+	onRequest,
 }: {
 	host: NgomateHost
 	conversationId: string
-	onAddColumn?: (question: string) => void
+	onRequest?: (work: TableWork) => void
 	index: number
 	/** Changes when the conversation is saved. */
 	version?: string
 }) {
-	const [state, setState] = useState<{ title: string; table: Table | null } | 'loading'>('loading')
+	const [state, setState] = useState<
+		{ title: string; table: Table | null; failed: number } | 'loading'
+	>('loading')
 	const [problem, setProblem] = useState<string | null>(null)
 	// biome-ignore lint/correctness/useExhaustiveDependencies: read again when the conversation is saved
 	useEffect(() => {
@@ -203,9 +254,13 @@ export function TableTab({
 			.then((conversation) => {
 				if (!current) return
 				const content = conversation?.messages[index]?.content
+				const table = typeof content === 'string' ? findMarkdownTable(content) : null
+				const asked = conversation?.messages[index - 1]?.content
 				setState({
 					title: conversation?.title || 'Table',
-					table: typeof content === 'string' ? findMarkdownTable(content) : null,
+					table,
+					failed:
+						(table && typeof asked === 'string' && retryableRows(table, asked)?.rows.length) || 0,
 				})
 			})
 			.catch(
@@ -225,7 +280,8 @@ export function TableTab({
 			table={state.table}
 			title={state.title}
 			host={host}
-			onAddColumn={onAddColumn}
+			onRequest={onRequest}
+			failed={state.failed}
 			onProblem={(err) => setProblem(err instanceof Error ? err.message : 'That did not work.')}
 		/>
 	)

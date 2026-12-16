@@ -1,6 +1,8 @@
 import {
+	COLUMN_REQUEST,
 	type CallContext,
 	type ChatMessage,
+	type ColumnOptions,
 	type ConfirmWrite,
 	DATA_CLASSES,
 	type DataClass,
@@ -10,6 +12,7 @@ import {
 	type PolicyFile,
 	SAVE_NOTE_TOOL,
 	TEAM_TOOLS,
+	type Table,
 	type TaskFile,
 	type TaskProfile,
 	type TaskRun,
@@ -29,8 +32,12 @@ import {
 	followLinks,
 	isDestructiveTool,
 	mostSensitive,
+	questionIn,
 	reachesTeamNotes,
 	readDocument,
+	replaceMarkdownTable,
+	retryRows,
+	retryableRows,
 	runTask,
 	startLinkRun,
 	tableToMarkdown,
@@ -1020,6 +1027,37 @@ const pageReader = (host: NgomateHost): LinkReader => ({
 	readPdf: host.fetchPdfText ? (url) => host.fetchPdfText?.(url) as Promise<string> : undefined,
 })
 
+/**
+ * One yes, no or choice of names for a whole run, where each page or row would otherwise ask again. Names
+ * first met in a later one are taken out too, if the person took any out, and never a name they left in.
+ */
+function confirmOnce(
+	ask: NonNullable<AnswerHooks['confirmLeave']>,
+	run: { question: string; material: string },
+	from: Conversation,
+): NonNullable<AnswerHooks['confirmLeave']> {
+	const settled = new Set([
+		...(from.standIns ?? []).map((each) => each.real),
+		...(from.sentAsIs ?? []),
+	])
+	let decided: { answer: LeaveAnswer; seen: Set<string> } | null = null
+	return async (notice, found) => {
+		if (!decided) {
+			const all = new Map(
+				[...findIdentifiers([run.question, run.material]), ...found]
+					.filter((each) => !settled.has(each.text))
+					.map((each) => [each.text, each]),
+			)
+			const answer = await ask(notice, [...all.values()], run.question)
+			decided = { answer, seen: new Set(all.keys()) }
+			return answer
+		}
+		const { answer, seen } = decided
+		if (typeof answer !== 'object' || !answer.takeOut.length) return answer
+		return { takeOut: [...answer.takeOut, ...found.filter((each) => !seen.has(each.text))] }
+	}
+}
+
 const PAGE_TASK: TaskFile = {
 	id: 'page-question',
 	title: 'Answer from a page',
@@ -1099,6 +1137,29 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 		[host],
 	)
 
+	/** Shows the person what the AI-use policy wants confirmed. A stop counts as no. */
+	const askToLeave = useCallback(
+		(stop: AbortSignal) => (notice: PolicyNotice, found: Identifier[], message: string) =>
+			new Promise<LeaveAnswer>((resolve) => {
+				const onAbort = () => {
+					setPendingLeave(null)
+					resolve(false)
+				}
+				stop.addEventListener('abort', onAbort, { once: true })
+				setPendingLeave({
+					notice,
+					found,
+					message,
+					resolve: (answer) => {
+						stop.removeEventListener('abort', onAbort)
+						setPendingLeave(null)
+						resolve(answer)
+					},
+				})
+			}),
+		[],
+	)
+
 	const send = useCallback(
 		async (text: string, options: SendOptions = {}, from?: Conversation) => {
 			// Retry starts from the conversation without its last question, which this render has not seen yet.
@@ -1141,24 +1202,7 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 						},
 					})
 				})
-			const confirmLeave = (notice: PolicyNotice, found: Identifier[], message: string) =>
-				new Promise<LeaveAnswer>((resolve) => {
-					const onAbort = () => {
-						setPendingLeave(null)
-						resolve(false)
-					}
-					controller.signal.addEventListener('abort', onAbort, { once: true })
-					setPendingLeave({
-						notice,
-						found,
-						message,
-						resolve: (answer) => {
-							controller.signal.removeEventListener('abort', onAbort)
-							setPendingLeave(null)
-							resolve(answer)
-						},
-					})
-				})
+			const confirmLeave = askToLeave(controller.signal)
 			try {
 				const result = await answerRequest(depsRef.current, current, text, options, {
 					signal: controller.signal,
@@ -1192,7 +1236,7 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 				abort.current = null
 			}
 		},
-		[conversation, save, loaded],
+		[conversation, save, loaded, askToLeave],
 	)
 
 	const stop = useCallback(() => abort.current?.abort(), [])
@@ -1292,7 +1336,14 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 	 * as it would for a message typed there.
 	 */
 	const askAlone = useCallback(
-		(from: Conversation, stop: AbortSignal, onRefused: () => void) => {
+		(
+			from: Conversation,
+			stop: AbortSignal,
+			onRefused: () => void,
+			/** The question, and what is known of what the run will send, so names in it are offered at once. */
+			run: { question: string; material: string },
+		) => {
+			const confirmLeave = confirmOnce(askToLeave(stop), run, from)
 			const { classes, keepHere, countsAs, reviewedFor, standIns, sentAsIs } = from
 			const scratch: ChatDeps = {
 				...depsRef.current,
@@ -1318,21 +1369,25 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 					},
 					prompt,
 					{ task: PAGE_TASK },
-					{ signal: signal ?? stop, confirmWrite: async () => false, save: async () => {} },
+					{
+						signal: signal ?? stop,
+						confirmWrite: async () => false,
+						confirmLeave,
+						save: async () => {},
+					},
 				)
 				if (result.refused) onRefused()
 				if (result.error || result.answer === null) throw new Error(result.error ?? 'no answer')
 				return result.answer
 			}
 		},
-		[host],
+		[host, askToLeave],
 	)
 
 	/**
 	 * Follows the links in `text` and answers what it asks of each page, as a table with a row for every
 	 * link. Each page goes to the model as a request of its own through the same path as a chat message, so
-	 * the AI-use policy applies to it; a request that needs the person's confirmation is not asked here and
-	 * counts as refused.
+	 * the AI-use policy applies to it; a confirmation it wants is asked once for the whole run.
 	 */
 	const followPasted = useCallback(
 		async (text: string) => {
@@ -1346,11 +1401,7 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 			setStreaming('')
 			const controller = new AbortController()
 			abort.current = controller
-			const question =
-				text
-					.replace(/https?:\/\/\S+/g, '')
-					.replace(/\s+/g, ' ')
-					.trim() || 'What is this page about?'
+			const question = questionIn(text)
 			let refused = false
 			try {
 				const run = await followLinks(first, pageReader(host), {
@@ -1363,9 +1414,14 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 				const answers = await answerLinks(
 					run,
 					question,
-					askAlone(conversation, controller.signal, () => {
-						refused = true
-					}),
+					askAlone(
+						conversation,
+						controller.signal,
+						() => {
+							refused = true
+						},
+						{ question, material: run.links.map((row) => row.text ?? '').join('\n') },
+					),
 					{
 						signal: controller.signal,
 						onProgress: (done, total) =>
@@ -1404,17 +1460,15 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 	)
 
 	/**
-	 * Puts a question to every row of the table in one answer and saves the wider table as a new exchange.
-	 * Returns where that answer is, or null when nothing was saved.
+	 * A run over the rows of a table: busy while it lasts, stoppable, its confirmation asked once, and
+	 * whatever it could not do said under the table.
 	 */
-	const addTableColumn = useCallback(
-		async (index: number, question: string): Promise<number | null> => {
-			const content = conversation.messages[index]?.content
-			const table = typeof content === 'string' ? findMarkdownTable(content) : null
-			if (!table || !loaded) {
-				setError('That table is not there any more.')
-				return null
-			}
+	const runOnRows = useCallback(
+		async (
+			question: string,
+			table: Table,
+			work: (options: ColumnOptions) => Promise<Table>,
+		): Promise<{ table: Table; notes: string[] } | null> => {
 			setBusy(true)
 			depsRef.current.onBusyChange?.(true)
 			setError(null)
@@ -1423,40 +1477,27 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 			abort.current = controller
 			let refused = false
 			try {
-				const wider = await addColumn(table, question, {
+				const done = await work({
 					reader: host.fetchText ? pageReader(host) : undefined,
-					ask: askAlone(conversation, controller.signal, () => {
-						refused = true
-					}),
+					ask: askAlone(
+						conversation,
+						controller.signal,
+						() => {
+							refused = true
+						},
+						{ question, material: tableToMarkdown(table) },
+					),
 					signal: controller.signal,
-					onReading: (done, total) => setStreaming(`Reading the linked pages: ${done} of ${total}`),
-					onProgress: (done, total) => setStreaming(`Asking each row: ${done} of ${total}`),
+					onReading: (read, total) => setStreaming(`Reading the linked pages: ${read} of ${total}`),
+					onProgress: (asked, total) => setStreaming(`Asking each row: ${asked} of ${total}`),
 				})
 				const notes = [
 					controller.signal.aborted ? 'Stopped before every row was asked.' : '',
 					refused ? 'The AI-use policy kept some rows from the model.' : '',
-					table.rows.length > MAX_COLUMN_ROWS
-						? `Only the first ${MAX_COLUMN_ROWS} rows were asked.`
-						: '',
 				].filter(Boolean)
-				const now = new Date().toISOString()
-				const at = conversation.messages.length
-				await save({
-					...conversation,
-					updatedAt: now,
-					messages: [
-						...conversation.messages,
-						{ role: 'user', content: `Add a column: ${question}` },
-						{
-							role: 'assistant',
-							content: [tableToMarkdown(wider), ...notes].join('\n\n'),
-						},
-					],
-					times: { ...conversation.times, [at]: now, [at + 1]: now },
-				})
-				return at + 1
+				return { table: done, notes }
 			} catch (err) {
-				setError(err instanceof Error ? err.message : 'The column could not be added.')
+				setError(err instanceof Error ? err.message : 'The rows could not be asked.')
 				return null
 			} finally {
 				depsRef.current.onBusyChange?.(false)
@@ -1465,7 +1506,102 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 				abort.current = null
 			}
 		},
-		[conversation, save, loaded, host, askAlone],
+		[conversation, host, askAlone],
+	)
+
+	/** The table in one answer, and the message that asked for it. */
+	const tableAt = useCallback(
+		(index: number) => {
+			const content = conversation.messages[index]?.content
+			const table = typeof content === 'string' ? findMarkdownTable(content) : null
+			if (typeof content !== 'string' || !table || !loaded) {
+				setError('That table is not there any more.')
+				return null
+			}
+			const asked = conversation.messages[index - 1]?.content
+			return { table, content, asked: typeof asked === 'string' ? asked : '' }
+		},
+		[conversation, loaded],
+	)
+
+	/** Writes one answer anew, for a table that was corrected or had rows run again. */
+	const rewrite = useCallback(
+		(index: number, content: string) =>
+			save({
+				...conversation,
+				updatedAt: new Date().toISOString(),
+				messages: conversation.messages.map((message, at) =>
+					at === index ? { ...message, content } : message,
+				),
+			}).catch((err) => setError(err instanceof Error ? err.message : 'It could not be saved.')),
+		[conversation, save],
+	)
+
+	/**
+	 * Puts a question to every row of a table and saves the wider table as a new exchange. Returns where
+	 * that answer is, or null when nothing was saved.
+	 */
+	const addTableColumn = useCallback(
+		async (index: number, question: string): Promise<number | null> => {
+			const found = tableAt(index)
+			if (!found) return null
+			const done = await runOnRows(question, found.table, (options) =>
+				addColumn(found.table, question, options),
+			)
+			if (!done) return null
+			if (found.table.rows.length > MAX_COLUMN_ROWS)
+				done.notes.push(`Only the first ${MAX_COLUMN_ROWS} rows were asked.`)
+			const now = new Date().toISOString()
+			const at = conversation.messages.length
+			try {
+				await save({
+					...conversation,
+					updatedAt: now,
+					messages: [
+						...conversation.messages,
+						{ role: 'user', content: `${COLUMN_REQUEST}${question}` },
+						{
+							role: 'assistant',
+							content: [tableToMarkdown(done.table), ...done.notes].join('\n\n'),
+						},
+					],
+					times: { ...conversation.times, [at]: now, [at + 1]: now },
+				})
+			} catch (err) {
+				setError(err instanceof Error ? err.message : 'The column could not be saved.')
+				return null
+			}
+			return at + 1
+		},
+		[conversation, save, tableAt, runOnRows],
+	)
+
+	/** Runs the failed rows of a table again, in the same answer. */
+	const retryTableRows = useCallback(
+		async (index: number) => {
+			const found = tableAt(index)
+			const retry = found && retryableRows(found.table, found.asked)
+			if (!found || !retry) return
+			const done = await runOnRows(retry.question, found.table, (options) =>
+				retryRows(found.table, retry, options),
+			)
+			if (!done) return
+			// Links the run never took stay said, under the rows run again.
+			const left = found.content
+				.split('\n')
+				.filter((line) => / more links were not followed\.$/.test(line))
+			await rewrite(index, [tableToMarkdown(done.table), ...left, ...done.notes].join('\n\n'))
+		},
+		[tableAt, runOnRows, rewrite],
+	)
+
+	/** Keeps the cells the person corrected. */
+	const editTable = useCallback(
+		async (index: number, table: Table) => {
+			const found = tableAt(index)
+			if (found) await rewrite(index, replaceMarkdownTable(found.content, table))
+		},
+		[tableAt, rewrite],
 	)
 
 	return {
@@ -1483,6 +1619,8 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 		send,
 		followPasted,
 		addTableColumn,
+		retryTableRows,
+		editTable,
 		resend,
 		retry,
 		stop,

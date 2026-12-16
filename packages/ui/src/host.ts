@@ -141,7 +141,14 @@ export interface ModelHost {
 }
 
 /** The connectors that come with the app, and run in it. */
-export type BuiltinConnectorId = 'web-read' | 'web-browse' | 'tables' | 'web-search' | 'kobo'
+export type BuiltinConnectorId =
+	| 'web-read'
+	| 'web-browse'
+	| 'tables'
+	| 'web-search'
+	| 'kobo'
+	| 'feeds'
+	| 'sheets'
 
 export type AddonConnection =
 	| {

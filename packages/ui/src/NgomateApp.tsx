@@ -33,7 +33,7 @@ import { PolicyPanel } from './PolicyPanel.js'
 import { ProfileMenu } from './ProfileMenu.js'
 import { SettingsPage, type SettingsSection } from './Settings.js'
 import { TabBar, startConversationDrag } from './TabBar.js'
-import { TableTab } from './TableView.js'
+import { type TableRequest, TableTab } from './TableView.js'
 import { TaskDialog, type TaskForm } from './TaskDialog.js'
 import { TeamPanel } from './TeamPanel.js'
 import { ToolsPanel } from './ToolsPanel.js'
@@ -666,11 +666,9 @@ function AppContent({
 			setLayout((current) => openBeside(current, tableTab(conversationId, index))),
 		[],
 	)
-	const [columnRequest, setColumnRequest] = useState<{
-		conversationId: string
-		index: number
-		question: string
-	} | null>(null)
+	const [tableRequest, setTableRequest] = useState<
+		(TableRequest & { conversationId: string }) | null
+	>(null)
 	openPageRef.current = openPage
 
 	const startNew = (begin: ChatStart | null = null, beside = false) => {
@@ -1561,10 +1559,14 @@ function AppContent({
 								{tableOf(id) ? (
 									<TableTab
 										host={host}
-										onAddColumn={(question) => {
+										onRequest={(what) => {
 											const table = tableOf(id) as { conversationId: string; index: number }
-											setColumnRequest({ ...table, question })
-											setLayout((current) => openBeside(current, table.conversationId))
+											setTableRequest({ ...table, ...what })
+											// A correction is saved behind the table; a run is shown in its chat.
+											setLayout((current) => {
+												const beside = openBeside(current, table.conversationId)
+												return 'table' in what ? openBeside(beside, id) : beside
+											})
 										}}
 										conversationId={(tableOf(id) as { conversationId: string }).conversationId}
 										index={(tableOf(id) as { index: number }).index}
@@ -1590,8 +1592,8 @@ function AppContent({
 										onLanguage={(language) => patchSettings(() => ({ language }))}
 										making={making}
 										onOpenTable={openTable}
-										columnRequest={columnRequest?.conversationId === id ? columnRequest : undefined}
-										onColumnTaken={() => setColumnRequest(null)}
+										tableRequest={tableRequest?.conversationId === id ? tableRequest : undefined}
+										onTableTaken={() => setTableRequest(null)}
 									/>
 								)}
 							</div>

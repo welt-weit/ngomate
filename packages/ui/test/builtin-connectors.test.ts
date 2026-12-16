@@ -201,3 +201,36 @@ describe('first start', () => {
 		expect((await source.listTools()).every((tool) => tool.annotations?.readOnly)).toBe(true)
 	})
 })
+
+describe('read_feed and read_sheet', () => {
+	it('lists the entries of an RSS and an Atom feed', async () => {
+		const rss =
+			'<rss><channel><item><title>Call open</title><link>https://example.org/c</link><pubDate>1 May</pubDate><description>&lt;p&gt;Grants&lt;/p&gt;</description></item></channel></rss>'
+		const atom =
+			'<feed><entry><title>News</title><link href="https://example.org/n"/><updated>2 May</updated></entry></feed>'
+		for (const [body, words] of [
+			[rss, ['Call open', 'https://example.org/c', 'Grants']],
+			[atom, ['News', 'https://example.org/n']],
+		] as const) {
+			const fetchText = vi.fn().mockResolvedValue(body)
+			const source = createBuiltinSource(host({ fetchText }), addon('feeds'), 'feeds')
+			const answer = await source.callTool('read_feed', { url: 'https://example.org/feed' })
+			for (const word of words) expect(answer.text).toContain(word)
+		}
+	})
+
+	it('asks a shared sheet for its CSV and says when it is not shared', async () => {
+		const id = 'a'.repeat(30)
+		const fetchText = vi.fn().mockResolvedValueOnce('Name,Sum\nSeeds,5')
+		const source = createBuiltinSource(host({ fetchText }), addon('sheets'), 'sheets')
+		const url = `https://docs.google.com/spreadsheets/d/${id}/edit#gid=7`
+		const answer = await source.callTool('read_sheet', { url })
+		expect(fetchText).toHaveBeenCalledWith(
+			`https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=7`,
+		)
+		expect(answer.text).toContain('Seeds,5')
+		fetchText.mockResolvedValueOnce('<!DOCTYPE html><html>Sign in</html>')
+		expect((await source.callTool('read_sheet', { url })).isError).toBe(true)
+		expect((await source.callTool('read_sheet', { url: 'https://example.org' })).isError).toBe(true)
+	})
+})

@@ -196,6 +196,59 @@ describe('table tab', () => {
 		expect(conversations.get('kept')?.messages.at(-1)?.content).toContain('AI-use policy')
 	})
 
+	it('asks the person once before the rows of a chat that needs confirming leave', async () => {
+		const answer = say('ANSWER: NOT FOUND')
+		const { host, chat, conversations } = makeHost([answer, answer, answer, answer])
+		conversations.set('held', {
+			id: 'held',
+			title: 'Held calls',
+			updatedAt: new Date().toISOString(),
+			messages: [
+				{ role: 'user', content: 'List the calls' },
+				{ role: 'assistant', content: table },
+			],
+			notices: {},
+			classes: ['confidential'],
+		})
+		render(<NgomateApp host={host} />)
+		await userEvent.click((await screen.findAllByText('Held calls'))[0] as HTMLElement)
+		await screen.findByText('Here are the calls.')
+		await userEvent.click(
+			screen.getAllByRole('button', { name: 'More actions' }).at(-1) as HTMLElement,
+		)
+		await userEvent.click(await screen.findByRole('button', { name: 'Open as table' }))
+		await userEvent.type(
+			await screen.findByRole('textbox', { name: 'Question for every row' }),
+			'Where?',
+		)
+		await userEvent.click(screen.getByRole('button', { name: 'Add column' }))
+		await userEvent.click(await screen.findByRole('button', { name: 'Send' }))
+		await screen.findByRole('button', { name: /Where\?/ })
+		expect(chat).toHaveBeenCalledTimes(4)
+		expect(screen.queryByRole('alertdialog')).toBeNull()
+	})
+
+	it('keeps the cells the person corrects in the answer they came from', async () => {
+		const { host, conversations } = makeHost([say(table)])
+		render(<NgomateApp host={host} />)
+		await typeAndSend('List the calls')
+		await screen.findByText('Here are the calls.')
+		await userEvent.click(
+			screen.getAllByRole('button', { name: 'More actions' }).at(-1) as HTMLElement,
+		)
+		await userEvent.click(await screen.findByRole('button', { name: 'Open as table' }))
+		await userEvent.click(await screen.findByRole('button', { name: 'Edit cells' }))
+		const cell = screen.getByRole('textbox', { name: 'Amount, row 2' })
+		await userEvent.clear(cell)
+		await userEvent.type(cell, '350')
+		await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+		await waitFor(() => {
+			const content = [...conversations.values()].at(-1)?.messages.at(-1)?.content
+			expect(content).toContain('| Water | 350 |')
+			expect(content).toContain('Here are the calls.')
+		})
+	})
+
 	it('offers no table for an answer without one', async () => {
 		const { host } = makeHost([say('Just words.')])
 		render(<NgomateApp host={host} />)

@@ -27,6 +27,13 @@ export type LinkAnswer = {
 	quote?: string
 }
 
+/** The question in a paste of links: the words around them. */
+export const questionIn = (text: string) =>
+	text
+		.replace(/https?:\/\/\S+/g, '')
+		.replace(/\s+/g, ' ')
+		.trim() || 'What is this page about?'
+
 /** What is asked of the model for one page. Kept short so a small model keeps to it. */
 export function pagePrompt(question: string, row: Pick<LinkRow, 'url' | 'title' | 'text'>): string {
 	return [

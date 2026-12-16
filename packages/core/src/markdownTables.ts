@@ -20,27 +20,43 @@ function cellsOf(line: string): string[] {
 	return cells
 }
 
-/**
- * The first table written in Markdown (a header line, a line of dashes, then rows) in an answer, or null.
- * Rows shorter than the header are padded and longer ones cut, so every row has a cell for every column.
- */
-export function findMarkdownTable(text: string): Table | null {
-	const lines = text.replace(/\r\n?/g, '\n').split('\n')
+/** Where the first table of a text is: its cells, and the lines it takes. */
+function locate(lines: string[]): { table: Table; from: number; to: number } | null {
 	for (let at = 0; at + 1 < lines.length; at++) {
 		const head = lines[at] as string
 		if (!head.includes('|') || !SEPARATOR.test(lines[at + 1] as string)) continue
 		const columns = cellsOf(head)
 		if (columns.length < 2) continue
 		const rows: string[][] = []
-		for (let next = at + 2; next < lines.length; next++) {
+		let next = at + 2
+		for (; next < lines.length; next++) {
 			const line = lines[next] as string
 			if (!line.trim() || !line.includes('|')) break
 			const cells = cellsOf(line)
 			rows.push(columns.map((_, index) => cells[index] ?? ''))
 		}
-		return { columns, rows }
+		return { table: { columns, rows }, from: at, to: next }
 	}
 	return null
+}
+
+const linesOf = (text: string) => text.replace(/\r\n?/g, '\n').split('\n')
+
+/**
+ * The first table written in Markdown (a header line, a line of dashes, then rows) in an answer, or null.
+ * Rows shorter than the header are padded and longer ones cut, so every row has a cell for every column.
+ */
+export function findMarkdownTable(text: string): Table | null {
+	return locate(linesOf(text))?.table ?? null
+}
+
+/** The text with its first table written anew and the words around it kept. Unchanged without a table. */
+export function replaceMarkdownTable(text: string, table: Table): string {
+	const lines = linesOf(text)
+	const found = locate(lines)
+	if (!found) return text
+	lines.splice(found.from, found.to - found.from, tableToMarkdown(table))
+	return lines.join('\n')
 }
 
 /** A table written back as Markdown, so it can be saved in the conversation and read again. */
