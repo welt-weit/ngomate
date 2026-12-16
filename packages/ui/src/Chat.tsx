@@ -595,6 +595,8 @@ export function Chat({
 	onReadAloud,
 	onLanguage,
 	onOpenTable,
+	columnRequest,
+	onColumnTaken,
 }: {
 	deps: ChatDeps
 	conversationId: string
@@ -612,6 +614,9 @@ export function Chat({
 	onLanguage?: (code: string) => void
 	/** Opens the table in an answer, by the answer's place in this conversation, in a tab of its own. */
 	onOpenTable?: (conversationId: string, index: number) => void
+	/** A column asked for in this chat's table tab, to be added here so it is saved with the chat. */
+	columnRequest?: { index: number; question: string }
+	onColumnTaken?: () => void
 }) {
 	const { Button, Checkbox, TextArea, Chip, Dialog, Select } = usePrimitives()
 	const chat = useChat(deps, conversationId)
@@ -945,6 +950,16 @@ export function Chat({
 	)
 
 	// Only a request made while this conversation is in front; one from before it opened is not its own.
+	// A column asked for in the table tab is added once this chat is read and free, then its table opens.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: runs for a new request only
+	useEffect(() => {
+		if (!columnRequest || !chat.loaded || chat.busy) return
+		onColumnTaken?.()
+		void chat.addTableColumn(columnRequest.index, columnRequest.question).then((index) => {
+			if (index !== null) onOpenTable?.(conversationId, index)
+		})
+	}, [columnRequest, chat.loaded, chat.busy])
+
 	const seenAttach = useRef(attachRequest)
 	// biome-ignore lint/correctness/useExhaustiveDependencies: runs for a new request only
 	useEffect(() => {

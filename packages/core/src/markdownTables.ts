@@ -43,6 +43,15 @@ export function findMarkdownTable(text: string): Table | null {
 	return null
 }
 
+/** A table written back as Markdown, so it can be saved in the conversation and read again. */
+export function tableToMarkdown(table: Table): string {
+	const line = (cells: string[]) =>
+		`| ${cells.map((cell) => cell.replace(/\|/g, '\\|').replace(/\s*\n\s*/g, ' ')).join(' | ')} |`
+	return [line(table.columns), line(table.columns.map(() => '---')), ...table.rows.map(line)].join(
+		'\n',
+	)
+}
+
 /** A table as CSV, quoted where a cell holds a comma, a quote or a line break. */
 export function tableToCsv(table: Table): string {
 	const cell = (text: string) => (/[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text)

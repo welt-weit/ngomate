@@ -4,6 +4,8 @@ import {
 	type ConfirmWrite,
 	DATA_CLASSES,
 	type DataClass,
+	type LinkReader,
+	MAX_COLUMN_ROWS,
 	type ModelClient,
 	type PolicyFile,
 	SAVE_NOTE_TOOL,
@@ -15,12 +17,14 @@ import {
 	type ToolDefinition,
 	type ToolSource,
 	type WriteRequest,
+	addColumn,
 	answerLinks,
 	answerTable,
 	buildMemoryContext,
 	combineToolSources,
 	createMemoryToolSource,
 	filterToolSource,
+	findMarkdownTable,
 	fitHistory,
 	followLinks,
 	isDestructiveTool,
@@ -29,6 +33,7 @@ import {
 	readDocument,
 	runTask,
 	startLinkRun,
+	tableToMarkdown,
 	taskFileToProfile,
 } from '@ngomate/core'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -1007,6 +1012,14 @@ const NO_NOTES: NgomateHost['memory'] = {
 }
 
 /** One question put to one page: no tools, and the page is all it may use. */
+/** How the app's pages are read, for a link run and for a table's linked rows. */
+const pageReader = (host: NgomateHost): LinkReader => ({
+	fetch: (url) => host.fetchText?.(url) as Promise<string>,
+	read: pageText,
+	browse: host.browsePage ? (url) => host.browsePage?.(url) as Promise<string> : undefined,
+	readPdf: host.fetchPdfText ? (url) => host.fetchPdfText?.(url) as Promise<string> : undefined,
+})
+
 const PAGE_TASK: TaskFile = {
 	id: 'page-question',
 	title: 'Answer from a page',
@@ -1274,6 +1287,48 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 	)
 
 	/**
+	 * A question about one source alone: none of the person's notes, connectors or team go with it. What the
+	 * chat it is asked from holds, and what the person said of it, goes with it, so the AI-use policy decides
+	 * as it would for a message typed there.
+	 */
+	const askAlone = useCallback(
+		(from: Conversation, stop: AbortSignal, onRefused: () => void) => {
+			const { classes, keepHere, countsAs, reviewedFor, standIns, sentAsIs } = from
+			const scratch: ChatDeps = {
+				...depsRef.current,
+				host: { ...host, memory: NO_NOTES },
+				settings: { ...depsRef.current.settings, addons: [] },
+				team: undefined,
+			}
+			return async (prompt: string, signal?: AbortSignal) => {
+				const result = await answerRequest(
+					scratch,
+					{
+						id: `links-${Date.now()}`,
+						title: '',
+						updatedAt: '',
+						messages: [],
+						notices: {},
+						classes,
+						keepHere,
+						countsAs,
+						reviewedFor,
+						standIns,
+						sentAsIs,
+					},
+					prompt,
+					{ task: PAGE_TASK },
+					{ signal: signal ?? stop, confirmWrite: async () => false, save: async () => {} },
+				)
+				if (result.refused) onRefused()
+				if (result.error || result.answer === null) throw new Error(result.error ?? 'no answer')
+				return result.answer
+			}
+		},
+		[host],
+	)
+
+	/**
 	 * Follows the links in `text` and answers what it asks of each page, as a table with a row for every
 	 * link. Each page goes to the model as a request of its own through the same path as a chat message, so
 	 * the AI-use policy applies to it; a request that needs the person's confirmation is not asked here and
@@ -1298,52 +1353,19 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 					.trim() || 'What is this page about?'
 			let refused = false
 			try {
-				const run = await followLinks(
-					first,
-					{
-						fetch: (url) => host.fetchText?.(url) as Promise<string>,
-						read: pageText,
-						browse: host.browsePage
-							? (url) => host.browsePage?.(url) as Promise<string>
-							: undefined,
-						readPdf: host.fetchPdfText
-							? (url) => host.fetchPdfText?.(url) as Promise<string>
-							: undefined,
-					},
-					{
-						signal: controller.signal,
-						onProgress: (now) =>
-							setStreaming(
-								`Reading the links: ${now.links.filter((row) => row.status !== 'waiting').length} of ${now.links.length}`,
-							),
-					},
-				)
-				// A page question is about the page alone: none of the person's notes, connectors or team go with it.
-				const scratch: ChatDeps = {
-					...depsRef.current,
-					host: { ...host, memory: NO_NOTES },
-					settings: { ...depsRef.current.settings, addons: [] },
-					team: undefined,
-				}
+				const run = await followLinks(first, pageReader(host), {
+					signal: controller.signal,
+					onProgress: (now) =>
+						setStreaming(
+							`Reading the links: ${now.links.filter((row) => row.status !== 'waiting').length} of ${now.links.length}`,
+						),
+				})
 				const answers = await answerLinks(
 					run,
 					question,
-					async (prompt, signal) => {
-						const result = await answerRequest(
-							scratch,
-							{ id: `links-${Date.now()}`, title: '', updatedAt: '', messages: [], notices: {} },
-							prompt,
-							{ task: PAGE_TASK },
-							{
-								signal: signal ?? controller.signal,
-								confirmWrite: async () => false,
-								save: async () => {},
-							},
-						)
-						if (result.refused) refused = true
-						if (result.error || result.answer === null) throw new Error(result.error ?? 'no answer')
-						return result.answer
-					},
+					askAlone(conversation, controller.signal, () => {
+						refused = true
+					}),
 					{
 						signal: controller.signal,
 						onProgress: (done, total) =>
@@ -1378,7 +1400,72 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 				abort.current = null
 			}
 		},
-		[conversation, save, loaded, host],
+		[conversation, save, loaded, host, askAlone],
+	)
+
+	/**
+	 * Puts a question to every row of the table in one answer and saves the wider table as a new exchange.
+	 * Returns where that answer is, or null when nothing was saved.
+	 */
+	const addTableColumn = useCallback(
+		async (index: number, question: string): Promise<number | null> => {
+			const content = conversation.messages[index]?.content
+			const table = typeof content === 'string' ? findMarkdownTable(content) : null
+			if (!table || !loaded) {
+				setError('That table is not there any more.')
+				return null
+			}
+			setBusy(true)
+			depsRef.current.onBusyChange?.(true)
+			setError(null)
+			setStreaming('')
+			const controller = new AbortController()
+			abort.current = controller
+			let refused = false
+			try {
+				const wider = await addColumn(table, question, {
+					reader: host.fetchText ? pageReader(host) : undefined,
+					ask: askAlone(conversation, controller.signal, () => {
+						refused = true
+					}),
+					signal: controller.signal,
+					onReading: (done, total) => setStreaming(`Reading the linked pages: ${done} of ${total}`),
+					onProgress: (done, total) => setStreaming(`Asking each row: ${done} of ${total}`),
+				})
+				const notes = [
+					controller.signal.aborted ? 'Stopped before every row was asked.' : '',
+					refused ? 'The AI-use policy kept some rows from the model.' : '',
+					table.rows.length > MAX_COLUMN_ROWS
+						? `Only the first ${MAX_COLUMN_ROWS} rows were asked.`
+						: '',
+				].filter(Boolean)
+				const now = new Date().toISOString()
+				const at = conversation.messages.length
+				await save({
+					...conversation,
+					updatedAt: now,
+					messages: [
+						...conversation.messages,
+						{ role: 'user', content: `Add a column: ${question}` },
+						{
+							role: 'assistant',
+							content: [tableToMarkdown(wider), ...notes].join('\n\n'),
+						},
+					],
+					times: { ...conversation.times, [at]: now, [at + 1]: now },
+				})
+				return at + 1
+			} catch (err) {
+				setError(err instanceof Error ? err.message : 'The column could not be added.')
+				return null
+			} finally {
+				depsRef.current.onBusyChange?.(false)
+				setStreaming('')
+				setBusy(false)
+				abort.current = null
+			}
+		},
+		[conversation, save, loaded, host, askAlone],
 	)
 
 	return {
@@ -1395,6 +1482,7 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 		pendingLeave,
 		send,
 		followPasted,
+		addTableColumn,
 		resend,
 		retry,
 		stop,

@@ -143,6 +143,59 @@ describe('table tab', () => {
 		expect(within(view).getByText('1 of 4 rows')).toBeTruthy()
 	})
 
+	it('adds a column by asking every row, saves it in the chat and opens the wider table', async () => {
+		const answer = say('ANSWER: Lagos\nQUOTE: not in any row')
+		const { host, chat, conversations } = makeHost([say(table), answer, answer, answer, answer])
+		render(<NgomateApp host={host} />)
+		await typeAndSend('List the calls')
+		await screen.findByText('Here are the calls.')
+		await userEvent.click(
+			screen.getAllByRole('button', { name: 'More actions' }).at(-1) as HTMLElement,
+		)
+		await userEvent.click(await screen.findByRole('button', { name: 'Open as table' }))
+		await userEvent.type(
+			await screen.findByRole('textbox', { name: 'Question for every row' }),
+			'Where?',
+		)
+		await userEvent.click(screen.getByRole('button', { name: 'Add column' }))
+		await screen.findByRole('button', { name: /Where\?/ })
+		expect(chat).toHaveBeenCalledTimes(5)
+		expect(screen.getAllByText('Lagos (check: not in the source)').length).toBeGreaterThan(0)
+		const saved = [...conversations.values()].at(-1)
+		expect(saved?.messages.at(-2)?.content).toBe('Add a column: Where?')
+		expect(saved?.messages.at(-1)?.content).toContain('| Call | Amount | Where? |')
+	})
+
+	it("keeps a kept chat's rows from the model server", async () => {
+		const { host, chat, conversations } = makeHost([])
+		conversations.set('kept', {
+			id: 'kept',
+			title: 'Kept calls',
+			updatedAt: new Date().toISOString(),
+			messages: [
+				{ role: 'user', content: 'List the calls' },
+				{ role: 'assistant', content: table },
+			],
+			notices: {},
+			keepHere: true,
+		})
+		render(<NgomateApp host={host} />)
+		await userEvent.click((await screen.findAllByText('Kept calls'))[0] as HTMLElement)
+		await screen.findByText('Here are the calls.')
+		await userEvent.click(
+			screen.getAllByRole('button', { name: 'More actions' }).at(-1) as HTMLElement,
+		)
+		await userEvent.click(await screen.findByRole('button', { name: 'Open as table' }))
+		await userEvent.type(
+			await screen.findByRole('textbox', { name: 'Question for every row' }),
+			'Where?',
+		)
+		await userEvent.click(screen.getByRole('button', { name: 'Add column' }))
+		await screen.findByRole('button', { name: /Where\?/ })
+		expect(chat).not.toHaveBeenCalled()
+		expect(conversations.get('kept')?.messages.at(-1)?.content).toContain('AI-use policy')
+	})
+
 	it('offers no table for an answer without one', async () => {
 		const { host } = makeHost([say('Just words.')])
 		render(<NgomateApp host={host} />)

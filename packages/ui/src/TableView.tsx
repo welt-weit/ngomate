@@ -56,16 +56,20 @@ export function TableView({
 	title,
 	host,
 	onProblem,
+	onAddColumn,
 }: {
 	table: Table
 	title: string
 	host: NgomateHost
 	onProblem: (err: unknown) => void
+	/** Asks a question of every row; the answers come back as a new table. */
+	onAddColumn?: (question: string) => void
 }) {
 	const { Button, Input } = usePrimitives()
 	const [order, setOrder] = useState<Order>(null)
 	const [filter, setFilter] = useState('')
 	const [copied, setCopied] = useState(false)
+	const [question, setQuestion] = useState('')
 	const shown = useMemo(
 		() => sortRows(filterRows(table.rows, filter), order),
 		[table.rows, filter, order],
@@ -110,6 +114,26 @@ export function TableView({
 					Save as CSV
 				</Button>
 			</div>
+			{onAddColumn && (
+				<form
+					className="ngm-table-bar"
+					onSubmit={(event) => {
+						event.preventDefault()
+						if (question.trim()) onAddColumn(question.trim())
+						setQuestion('')
+					}}
+				>
+					<Input
+						aria-label="Question for every row"
+						placeholder="Ask every row a question, as a new column"
+						value={question}
+						onChange={(event) => setQuestion(event.target.value)}
+					/>
+					<Button type="submit" disabled={!question.trim()}>
+						Add column
+					</Button>
+				</form>
+			)}
 			<div className="ngm-table-scroll">
 				<table className="ngm-table">
 					<thead>
@@ -160,9 +184,11 @@ export function TableTab({
 	conversationId,
 	index,
 	version,
+	onAddColumn,
 }: {
 	host: NgomateHost
 	conversationId: string
+	onAddColumn?: (question: string) => void
 	index: number
 	/** Changes when the conversation is saved. */
 	version?: string
@@ -199,6 +225,7 @@ export function TableTab({
 			table={state.table}
 			title={state.title}
 			host={host}
+			onAddColumn={onAddColumn}
 			onProblem={(err) => setProblem(err instanceof Error ? err.message : 'That did not work.')}
 		/>
 	)

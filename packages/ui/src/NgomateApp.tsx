@@ -666,6 +666,11 @@ function AppContent({
 			setLayout((current) => openBeside(current, tableTab(conversationId, index))),
 		[],
 	)
+	const [columnRequest, setColumnRequest] = useState<{
+		conversationId: string
+		index: number
+		question: string
+	} | null>(null)
 	openPageRef.current = openPage
 
 	const startNew = (begin: ChatStart | null = null, beside = false) => {
@@ -1556,6 +1561,11 @@ function AppContent({
 								{tableOf(id) ? (
 									<TableTab
 										host={host}
+										onAddColumn={(question) => {
+											const table = tableOf(id) as { conversationId: string; index: number }
+											setColumnRequest({ ...table, question })
+											setLayout((current) => openBeside(current, table.conversationId))
+										}}
 										conversationId={(tableOf(id) as { conversationId: string }).conversationId}
 										index={(tableOf(id) as { index: number }).index}
 										version={
@@ -1580,6 +1590,8 @@ function AppContent({
 										onLanguage={(language) => patchSettings(() => ({ language }))}
 										making={making}
 										onOpenTable={openTable}
+										columnRequest={columnRequest?.conversationId === id ? columnRequest : undefined}
+										onColumnTaken={() => setColumnRequest(null)}
 									/>
 								)}
 							</div>
