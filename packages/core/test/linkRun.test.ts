@@ -173,11 +173,28 @@ describe('pages that need their scripts', () => {
 		expect(failed.links[0]?.status).toBe('empty')
 	})
 
-	it('does not run the scripts of a page that already had words', async () => {
+	it('tries the scripts for a page that is only a header and a footer, and keeps the longer', async () => {
+		const frame = { title: 'App', text: 'Login · Made by us' }
+		const done = await followLinks(startLinkRun('https://example.org/app'), {
+			fetch: async () => shell,
+			read: (body) => (body === shell ? frame : { title: 'App', text: 'word '.repeat(60) }),
+			browse: async () => '<html>x</html>',
+		})
+		expect(done.links[0]).toMatchObject({ status: 'read', viaScripts: true })
+		const kept = await followLinks(startLinkRun('https://example.org/app'), {
+			fetch: async () => shell,
+			read: () => frame,
+			browse: async () => '<html>x</html>',
+		})
+		expect(kept.links[0]).toMatchObject({ status: 'read', text: frame.text })
+		expect(kept.links[0]?.viaScripts).toBeUndefined()
+	})
+
+	it('does not run the scripts of a page that already had enough words', async () => {
 		const browse = vi.fn(async () => shell)
 		await followLinks(startLinkRun('https://example.org/a'), {
-			fetch: async () => 'T:Hi\nwords',
-			read: () => ({ title: 'Hi', text: 'words' }),
+			fetch: async () => shell,
+			read: () => ({ title: 'Hi', text: 'word '.repeat(60) }),
 			browse,
 		})
 		expect(browse).not.toHaveBeenCalled()

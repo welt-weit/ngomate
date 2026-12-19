@@ -6,16 +6,20 @@ import { skillsDe } from './skills-de.js'
 import { skillsEs } from './skills-es.js'
 import { skillsFr } from './skills-fr.js'
 import { skillsPt } from './skills-pt.js'
+import { uiDe } from './ui-de.js'
+import { uiEs } from './ui-es.js'
+import { uiFr } from './ui-fr.js'
+import { uiPt } from './ui-pt.js'
 
 /**
  * The welcome screens in the person's language. The English sentence is the key, so a missing one
  * shows in English. The rest of the interface is English.
  */
 export const TABLES: Record<string, Record<string, string>> = {
-	de: { ...de, ...skillsDe },
-	es: { ...es, ...skillsEs },
-	fr: { ...fr, ...skillsFr },
-	pt: { ...pt, ...skillsPt },
+	de: { ...uiDe, ...de, ...skillsDe },
+	es: { ...uiEs, ...es, ...skillsEs },
+	fr: { ...uiFr, ...fr, ...skillsFr },
+	pt: { ...uiPt, ...pt, ...skillsPt },
 }
 
 export type WelcomeLanguage = { code: string; label: string; dir?: 'rtl' }

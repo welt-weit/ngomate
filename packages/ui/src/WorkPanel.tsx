@@ -12,6 +12,7 @@ import type { ExportFormat } from './export.js'
 import { ICONS, Icon } from './icons.js'
 import { usePrimitives } from './primitives.js'
 import type { ListedJob } from './useJobs.js'
+import { useUi } from './words/context.js'
 
 export type WorkGroup = 'chats' | 'tasks' | 'jobs'
 
@@ -235,6 +236,7 @@ export function WorkPanel({
 	/** Left out when the host keeps no tasks of the person's own. */
 	onNewTask?: () => void
 }) {
+	const ui = useUi()
 	const { Button, Input } = usePrimitives()
 	const [query, setQuery] = useState('')
 	const [found, setFound] = useState<{ query: string; text: FoundText } | null>(null)
@@ -280,9 +282,9 @@ export function WorkPanel({
 
 	if (collapsed) {
 		return (
-			<aside className="ngm-work ngm-work-collapsed" aria-label="Your work">
-				{iconButton('Show your work', ICONS.panelRight, onToggle)}
-				{iconButton('Find (⌘K)', ICONS.search, onFind)}
+			<aside className="ngm-work ngm-work-collapsed" aria-label={ui('Your work')}>
+				{iconButton(ui('Show your work'), ICONS.panelRight, onToggle)}
+				{iconButton(ui('Find (⌘K)'), ICONS.search, onFind)}
 			</aside>
 		)
 	}
@@ -294,7 +296,7 @@ export function WorkPanel({
 				className="ngm-side-item"
 				key={conversation.id}
 				draggable
-				title="Drag onto a tab bar to open it there"
+				title={ui('Drag onto a tab bar to open it there')}
 				onDragStart={(event) => startConversationDrag(event, conversation.id)}
 			>
 				<Button
@@ -305,19 +307,25 @@ export function WorkPanel({
 					{conversation.title}
 				</Button>
 				<RowActions
-					label={`Actions for ${conversation.title}`}
+					label={ui('Actions for {name}', { name: conversation.title })}
 					items={[
-						{ label: isPinned ? 'Unpin' : 'Pin', onSelect: () => onTogglePin(conversation.id) },
 						{
-							label: 'Open side by side',
+							label: isPinned ? ui('Unpin') : ui('Pin'),
+							onSelect: () => onTogglePin(conversation.id),
+						},
+						{
+							label: ui('Open side by side'),
 							disabled: !canSplit,
 							onSelect: () => onOpen(conversation.id, true),
 						},
 						...(exportWord
-							? [{ label: 'Save as Word', onSelect: () => onExport(conversation.id, 'word') }]
+							? [{ label: ui('Save as Word'), onSelect: () => onExport(conversation.id, 'word') }]
 							: []),
-						{ label: 'Save as Markdown', onSelect: () => onExport(conversation.id, 'markdown') },
-						{ label: 'Delete', onSelect: () => onDelete(conversation.id) },
+						{
+							label: ui('Save as Markdown'),
+							onSelect: () => onExport(conversation.id, 'markdown'),
+						},
+						{ label: ui('Delete'), onSelect: () => onDelete(conversation.id) },
 					]}
 				/>
 			</div>
@@ -331,7 +339,7 @@ export function WorkPanel({
 					{task.label}
 				</Button>
 				<RowActions
-					label={`Actions for ${task.text}`}
+					label={ui('Actions for {name}', { name: task.text })}
 					items={task.actions.map((action) => ({
 						label: action.label,
 						onSelect: action.onClick,
@@ -350,17 +358,17 @@ export function WorkPanel({
 		const mine = drafts.filter((draft) => draft.kind === kind)
 		return mine.length
 			? section(
-					'Being made',
+					ui('Being made'),
 					mine.map((draft) => (
 						<Button
 							variant="nav"
 							key={draft.id}
 							active={draft.id === shownId}
-							title="Open the chat where it is being made"
+							title={ui('Open the chat where it is being made')}
 							onClick={() => onOpen(draft.id)}
 						>
 							{draft.title}
-							<span className="ngm-muted"> · draft</span>
+							<span className="ngm-muted"> · {ui('draft')}</span>
 						</Button>
 					)),
 					`drafts-${kind}`,
@@ -426,7 +434,7 @@ export function WorkPanel({
 						}
 					>
 						<strong>{title}</strong>
-						{item.team && <span className="ngm-muted"> · team</span>}
+						{item.team && <span className="ngm-muted"> · {ui('team')}</span>}
 					</Button>
 					<RowActions
 						label={`Actions for ${name}`}
@@ -575,11 +583,11 @@ export function WorkPanel({
 		list =
 			chats.length || tasks.length || notes.length ? (
 				<>
-					{chats.length > 0 && section('Chats', chats.map(chatRow))}
-					{tasks.length > 0 && section('Tasks', tasks.map(taskRow))}
+					{chats.length > 0 && section(ui('Chats'), chats.map(chatRow))}
+					{tasks.length > 0 && section(ui('Tasks'), tasks.map(taskRow))}
 					{notes.length > 0 &&
 						section(
-							'Notes',
+							ui('Notes'),
 							notes.map((note) => (
 								<Button
 									variant="nav"
@@ -587,15 +595,15 @@ export function WorkPanel({
 									onClick={onOpenNotes}
 								>
 									{note.name}
-									{note.team && <span className="ngm-muted"> · team</span>}
+									{note.team && <span className="ngm-muted"> · {ui('team')}</span>}
 								</Button>
 							)),
 						)}
 				</>
 			) : !text ? (
-				<p className="ngm-work-empty">Looking…</p>
+				<p className="ngm-work-empty">{ui('Looking…')}</p>
 			) : (
-				<p className="ngm-work-empty">Nothing found for “{finding}”.</p>
+				<p className="ngm-work-empty">{ui('Nothing found for “{words}”.', { words: finding })}</p>
 			)
 	} else if (group === 'chats') {
 		// A job's runs are listed under it; once the job is deleted they are chats like any other. Until
@@ -606,14 +614,14 @@ export function WorkPanel({
 			return job === null || (jobs?.loaded === true && !jobIds.has(job))
 		})
 		list = chats.length ? (
-			byDay(chats).map((day) => section(day.label, day.items.map(chatRow)))
+			byDay(chats).map((day) => section(ui(day.label), day.items.map(chatRow)))
 		) : (
-			<p className="ngm-work-empty">Your conversations will be listed here.</p>
+			<p className="ngm-work-empty">{ui('Your conversations will be listed here.')}</p>
 		)
 	} else if (group === 'tasks') {
 		list = (
 			<>
-				{onNewTask && <Button onClick={onNewTask}>New task…</Button>}
+				{onNewTask && <Button onClick={onNewTask}>{ui('New task…')}</Button>}
 				{draftRows('task')}
 				{taskGroups
 					.filter((taskGroup) => taskGroup.tasks.length)
@@ -623,14 +631,15 @@ export function WorkPanel({
 	} else if (!jobs) {
 		list = (
 			<p className="ngm-work-empty">
-				Jobs are tasks that run on their own, such as a weekly status every Monday. This app cannot
-				run jobs.
+				{ui(
+					'Jobs are tasks that run on their own, such as a weekly status every Monday. This app cannot run jobs.',
+				)}
 			</p>
 		)
 	} else {
 		list = (
 			<>
-				<Button onClick={jobs.onNew}>New job…</Button>
+				<Button onClick={jobs.onNew}>{ui('New job…')}</Button>
 				{draftRows('job')}
 				{jobs.problem && (
 					<p className="ngm-error" role="alert">
@@ -639,8 +648,9 @@ export function WorkPanel({
 				)}
 				{jobs.list.length === 0 && (
 					<p className="ngm-work-empty">
-						A job runs a ready-made task on a schedule, such as new funding every Monday, while this
-						app is open, and writes the result to a note, a file or a connector you choose.
+						{ui(
+							'A job runs a ready-made task on a schedule, such as new funding every Monday, while this app is open, and writes the result to a note, a file or a connector you choose.',
+						)}
 					</p>
 				)}
 				{jobs.list.map((item) => jobSection(item, jobs))}
@@ -649,13 +659,13 @@ export function WorkPanel({
 	}
 
 	return (
-		<aside className="ngm-work" aria-label="Your work">
+		<aside className="ngm-work" aria-label={ui('Your work')}>
 			<div className="ngm-work-head">
 				<div className="ngm-work-find" ref={field}>
 					<Input
 						type="search"
-						placeholder="Find…  ⌘K"
-						aria-label="Find chats, tasks and notes"
+						placeholder={ui('Find…  ⌘K')}
+						aria-label={ui('Find chats, tasks and notes')}
 						value={query}
 						onChange={(event) => setQuery(event.target.value)}
 						onKeyDown={(event) => {
@@ -663,7 +673,7 @@ export function WorkPanel({
 						}}
 					/>
 				</div>
-				{iconButton('Hide your work', ICONS.panelRight, onToggle)}
+				{iconButton(ui('Hide your work'), ICONS.panelRight, onToggle)}
 			</div>
 			{!finding && (
 				<div className="ngm-work-groups">
@@ -675,7 +685,7 @@ export function WorkPanel({
 							aria-pressed={each.id === group}
 							onClick={() => onGroup(each.id)}
 						>
-							{each.label}
+							{ui(each.label)}
 						</Button>
 					))}
 				</div>

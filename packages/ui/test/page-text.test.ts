@@ -36,8 +36,23 @@ describe('pageText', () => {
 		expect(page.text).toBe('One\nTwo')
 	})
 
+	it('reads a feed as its entries, not as markup', () => {
+		const page = pageText(
+			'<?xml version="1.0"?><rss><channel><title>News</title><item><title>Call open</title><description>&lt;p&gt;Grants&lt;/p&gt;</description></item></channel></rss>',
+		)
+		expect(page.title).toBe('News')
+		expect(page.text).toBe('Call open\nGrants')
+	})
+
 	it('returns plain text as it is and refuses a PDF', () => {
 		expect(pageText('just text ').text).toBe('just text')
 		expect(() => pageText('%PDF-1.4')).toThrow(/PDF/)
+	})
+})
+
+describe('a page that opens with many comments', () => {
+	it('is read at once', () => {
+		const page = `${'<!-- note -->'.repeat(60)}<!doctype html><html><body>Hello</body></html>`
+		expect(pageText(page).text).toContain('Hello')
 	})
 })

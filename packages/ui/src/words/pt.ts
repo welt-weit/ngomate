@@ -101,7 +101,7 @@ export const pt: Record<string, string> = {
 	'{names}: your AI-use policy treats this as more sensitive than a note, so it is not kept. Attach it to a chat when you need it.':
 		'{names}: sua política de uso de IA trata isto como mais sensível que uma anotação, por isso não é guardado. Anexe a uma conversa quando precisar.',
 	'Choose a model under Model, and I can pick facts out of what you show me.':
-		'Escolha um modelo em Model e eu poderei tirar informações do que você mostrar.',
+		'Escolha um modelo em Modelo e eu poderei tirar informações do que você mostrar.',
 	'This one stays on this computer, so the model server was not asked.':
 		'Isto fica neste computador, por isso o servidor do modelo não foi consultado.',
 	'Your AI-use policy does not let this go to the chosen model.':
@@ -134,7 +134,7 @@ export const pt: Record<string, string> = {
 	'Saved. Attach or paste it wherever it should be used.': 'Salvo. Anexe ou cole onde for usado.',
 	'Thank you. Here is your work on one page.': 'Obrigado. Aqui está o seu trabalho em uma página.',
 	'I kept it. You can read and change it under Notes.':
-		'Eu guardei. Você pode ler e mudar em Notes.',
+		'Eu guardei. Você pode ler e mudar em Notas.',
 	'Who we are and what we need': 'Quem somos e do que precisamos',
 	'Who we are': 'Quem somos',
 	'Save my page': 'Salvar minha página',
@@ -169,7 +169,7 @@ export const pt: Record<string, string> = {
 	'To turn what you say into text on this computer, NGOmate needs a voice model: a one-time download of {size}. After that it works without the internet.':
 		'Para transformar em texto o que você diz neste computador, o NGOmate precisa de um modelo de voz: um único download de {size}. Depois funciona sem internet.',
 	'What you say is turned into text here and then dropped. Nothing is recorded or sent anywhere. You can change or remove it under Built-in tools.':
-		'O que você diz vira texto aqui e é descartado. Nada é gravado nem enviado. Você pode trocar ou remover o modelo em Built-in tools.',
+		'O que você diz vira texto aqui e é descartado. Nada é gravado nem enviado. Você pode trocar ou remover o modelo em Ferramentas incluídas.',
 	'Listening… {time}. Press the microphone again to write it down.':
 		'Ouvindo… {time}. Aperte o microfone de novo para anotar.',
 	'Writing down what you said…': 'Anotando o que você disse…',

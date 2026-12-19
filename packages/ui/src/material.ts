@@ -53,6 +53,37 @@ function tidy(text: string): string {
 /** An article of enough words for it to be the page's main text, not a stray box. */
 const ARTICLE_MIN_CHARS = 200
 
+const plain = (markup: string) =>
+	tidy(new DOMParser().parseFromString(markup, 'text/html').body?.textContent ?? '')
+
+export type FeedEntry = { title: string; date: string; link: string; summary: string }
+
+/** The entries of an RSS or Atom feed, newest as the feed has them, or null for anything else. */
+export function feedEntries(body: string): { title: string; entries: FeedEntry[] } | null {
+	if (
+		!/^\s*(?:(?:<!--(?:(?!-->)[\s\S])*-->|<\?[^>]*>|<!DOCTYPE (?:rss|feed|rdf:RDF)\b[^>[]*>)\s*)*<(rss|feed|rdf:RDF)\b/i.test(
+			body,
+		)
+	)
+		return null
+	const feed = new DOMParser().parseFromString(body, 'text/xml')
+	const items = [...feed.querySelectorAll('item, entry')]
+	if (feed.querySelector('parsererror') || !items.length) return null
+	const first = (from: ParentNode, names: string) =>
+		from.querySelector(names)?.textContent?.trim() ?? ''
+	return {
+		title: plain(first(feed, 'channel > title, feed > title')),
+		entries: items.map((item) => ({
+			title: plain(first(item, 'title')),
+			date: first(item, 'pubDate, published, updated, date'),
+			link:
+				item.querySelector('link[href]:not([rel="self"])')?.getAttribute('href') ??
+				first(item, 'link'),
+			summary: plain(first(item, 'description, summary, content')).slice(0, 280),
+		})),
+	}
+}
+
 /**
  * The words of a fetched page, without its code and menus. Mozilla's Readability finds the main article
  * when there is one, which leaves out menus, footers and cookie notices; otherwise everything but the code.
@@ -61,6 +92,15 @@ export function pageText(fetched: string): { title: string; text: string } {
 	if (fetched.startsWith('%PDF')) {
 		throw new Error('This link is a PDF. Download it and attach it here.')
 	}
+	// A feed is read as its entries, not as the markup around them.
+	const feed = feedEntries(fetched)
+	if (feed)
+		return {
+			title: feed.title,
+			text: feed.entries
+				.map((entry) => [entry.title, entry.date, entry.summary].filter(Boolean).join('\n'))
+				.join('\n\n'),
+		}
 	if (!/<(!doctype html|html|body)\b/i.test(fetched)) return { title: '', text: fetched.trim() }
 	const parser = new DOMParser()
 	const page = parser.parseFromString(fetched, 'text/html')

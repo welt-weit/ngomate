@@ -88,7 +88,8 @@ import { useJobs } from './useJobs.js'
 import { OWN_TASK_PREFIX, isOwnTask, useOwnTasks } from './useOwnTasks.js'
 import { type TeamTask, useTeam } from './useTeam.js'
 import { wakeList, wakeTimeOf } from './wakeTimes.js'
-import { directionOf, welcomeLanguage } from './words/index.js'
+import { UiWords } from './words/context.js'
+import { directionOf, welcomeLanguage, wordsFor } from './words/index.js'
 
 /** The conversations, the notes, or the settings. */
 /** A page of what is set up once, open in a tab like a conversation. */
@@ -96,6 +97,27 @@ type Page = SettingsSection | 'memory'
 const PAGE_PREFIX = 'page:'
 /** Below this, both panels open leave the conversation too little room. */
 const NARROW_WINDOW = '(max-width: 1000px)'
+/** Below this a pane's text and tables are no longer readable. */
+const MIN_PANE_WIDTH = 280
+
+/**
+ * How many panes can stand side by side in the element; 0 until it is known. Counted rather than the
+ * width kept, so dragging the window redraws the app only when the answer changes.
+ */
+function usePanesThatFit(element: HTMLElement | null) {
+	const [fit, setFit] = useState(0)
+	useEffect(() => {
+		if (!element || typeof ResizeObserver !== 'function') return
+		const observer = new ResizeObserver(([entry]) => {
+			const width = entry?.contentRect.width ?? 0
+			// Hidden behind a settings page it has no width: what was known stands.
+			if (width) setFit(Math.max(1, Math.floor(width / MIN_PANE_WIDTH)))
+		})
+		observer.observe(element)
+		return () => observer.disconnect()
+	}, [element])
+	return fit
+}
 const PAGE_TITLES: Record<Page, string> = {
 	you: 'You',
 	model: 'Model',
@@ -290,6 +312,7 @@ function AppContent({
 		if (before !== null && before !== json) updateSettings({ ...current, layout: layoutNow })
 	}, [layout, restored, updateSettings])
 
+	const ui = useMemo(() => wordsFor(welcomeLanguage(settings?.language)), [settings?.language])
 	const direction = directionOf(welcomeLanguage(settings?.language))
 	useEffect(() => {
 		// Only a right-to-left language sets it: otherwise the page or app around this one decides.
@@ -670,6 +693,10 @@ function AppContent({
 		(TableRequest & { conversationId: string }) | null
 	>(null)
 	openPageRef.current = openPage
+	const [panes, setPanes] = useState<HTMLDivElement | null>(null)
+	const panesThatFit = usePanesThatFit(panes)
+	// Too narrow to read side by side: every tab stays on top, and the pane in use fills the width.
+	const stacked = panesThatFit > 0 && panesThatFit < layout.panes.length
 
 	const startNew = (begin: ChatStart | null = null, beside = false) => {
 		const id = makeId('chat')
@@ -694,11 +721,15 @@ function AppContent({
 	const clearStart = useCallback(() => setStart(null), [])
 	const titleOf = (id: string) => {
 		const page = pageOf(id)
-		if (page) return PAGE_TITLES[page]
+		if (page) return ui(PAGE_TITLES[page])
 		const table = tableOf(id)
 		if (table)
-			return `Table: ${conversations.find((each) => each.id === table.conversationId)?.title ?? 'answer'}`
-		return conversations.find((conversation) => conversation.id === id)?.title ?? 'New conversation'
+			return ui('Table: {name}', {
+				name: conversations.find((each) => each.id === table.conversationId)?.title ?? ui('answer'),
+			})
+		return (
+			conversations.find((conversation) => conversation.id === id)?.title ?? ui('New conversation')
+		)
 	}
 	const shown = activeId(layout)
 
@@ -1175,12 +1206,12 @@ function AppContent({
 		...(mine || ofTeam
 			? [
 					{
-						label: 'Change in chat',
+						label: ui('Change in chat'),
 						ai: true,
 						onClick: () => changeTaskInWords(task),
 					},
 					{
-						label: 'Edit',
+						label: ui('Edit'),
 						onClick: () => editTask(task),
 					},
 				]
@@ -1188,7 +1219,7 @@ function AppContent({
 		...(own.available
 			? [
 					{
-						label: 'Copy and change',
+						label: ui('Copy and change'),
 						onClick: () => copyTask(task),
 					},
 				]
@@ -1196,7 +1227,7 @@ function AppContent({
 		...(mine
 			? [
 					{
-						label: 'Delete',
+						label: ui('Delete'),
 						onClick: () => setDeleteTask(task.id),
 					},
 				]
@@ -1213,7 +1244,7 @@ function AppContent({
 
 	const taskGroups: { title: string; tasks: WorkTask[] }[] = [
 		{
-			title: 'Skills, step by step',
+			title: ui('Skills, step by step'),
 			tasks: skillList.map((skill) => ({
 				key: `skill:${skill.id}`,
 				label: skill.title,
@@ -1223,7 +1254,7 @@ function AppContent({
 				actions: jobs.available
 					? [
 							{
-								label: 'Remind me to do this…',
+								label: ui('Remind me to do this…'),
 								onClick: () => setJobForm({ initial: { task: `skill:${skill.id}` } }),
 							},
 						]
@@ -1231,7 +1262,7 @@ function AppContent({
 			})),
 		},
 		{
-			title: 'Yours',
+			title: ui('Yours'),
 			tasks: own.tasks.map((task) => ({
 				key: task.id,
 				label: task.title,
@@ -1242,7 +1273,7 @@ function AppContent({
 			})),
 		},
 		{
-			title: 'Ready-made',
+			title: ui('Ready-made'),
 			tasks: host.tasks.map((task: TaskFile) => ({
 				key: task.id,
 				label: task.title,
@@ -1253,7 +1284,7 @@ function AppContent({
 			})),
 		},
 		{
-			title: 'From your team',
+			title: ui('From your team'),
 			tasks: team.tasks.map((item) => ({
 				key: item.task.id,
 				label: item.task.title,
@@ -1264,7 +1295,7 @@ function AppContent({
 			})),
 		},
 		...[...new Set(prompts.map((prompt) => prompt.source))].map((source) => ({
-			title: `From ${source}`,
+			title: ui('From {name}', { name: source }),
 			tasks: prompts
 				.filter((prompt) => prompt.source === source)
 				.map((prompt) => ({
@@ -1281,14 +1312,14 @@ function AppContent({
 	const places = [
 		{
 			key: 'model',
-			label: 'Model',
+			label: ui('Model'),
 			icon: ICONS.model,
 			open: () => openPage('model'),
 			active: shown === pageTab('model'),
 		},
 		{
 			key: 'addons',
-			label: 'Connectors',
+			label: ui('Connectors'),
 			icon: ICONS.plug,
 			open: () => openPage('addons'),
 			active: shown === pageTab('addons'),
@@ -1297,7 +1328,7 @@ function AppContent({
 			? [
 					{
 						key: 'tools',
-						label: 'Built-in tools',
+						label: ui('Built-in tools'),
 						icon: ICONS.mic,
 						open: () => openPage('tools'),
 						active: shown === pageTab('tools'),
@@ -1306,14 +1337,14 @@ function AppContent({
 			: []),
 		{
 			key: 'policy',
-			label: 'AI-use policy',
+			label: ui('AI-use policy'),
 			icon: ICONS.shield,
 			open: () => openPage('policy'),
 			active: shown === pageTab('policy'),
 		},
 		{
 			key: 'memory',
-			label: 'Notes',
+			label: ui('Notes'),
 			icon: ICONS.memory,
 			open: () => openPage('memory'),
 			active: shown === pageTab('memory'),
@@ -1322,7 +1353,7 @@ function AppContent({
 			? [
 					{
 						key: 'team',
-						label: 'Teams',
+						label: ui('Teams'),
 						icon: ICONS.team,
 						open: () => openPage('team'),
 						active: shown === pageTab('team'),
@@ -1331,7 +1362,7 @@ function AppContent({
 			: []),
 		{
 			key: 'about',
-			label: 'About',
+			label: ui('About'),
 			icon: ICONS.info,
 			open: () => openPage('about'),
 			active: shown === pageTab('about'),
@@ -1419,16 +1450,16 @@ function AppContent({
 		)
 
 	return (
-		<>
+		<UiWords.Provider value={ui}>
 			{/* One element either way, so the update notice at its end stays as it is when it collapses. */}
 			<aside
 				className={`ngm-sidebar${sidebarCollapsed ? ' ngm-sidebar-collapsed' : ''}`}
-				aria-label="Sidebar"
+				aria-label={ui('Sidebar')}
 			>
 				{sidebarCollapsed ? (
 					<>
-						{iconButton('Show the sidebar', ICONS.sidebar, toggleSidebar)}
-						{iconButton('New conversation', ICONS.plus, () => startNew())}
+						{iconButton(ui('Show the sidebar'), ICONS.sidebar, toggleSidebar)}
+						{iconButton(ui('New conversation'), ICONS.plus, () => startNew())}
 						{places.map((place) => (
 							<Fragment key={place.key}>
 								{iconButton(place.label, place.icon, place.open, place.active)}
@@ -1445,13 +1476,13 @@ function AppContent({
 									{host.appName}
 								</h1>
 							)}
-							{iconButton('New conversation', ICONS.plus, () => startNew())}
+							{iconButton(ui('New conversation'), ICONS.plus, () => startNew())}
 							{profile}
-							{iconButton('Hide the sidebar', ICONS.sidebar, toggleSidebar)}
+							{iconButton(ui('Hide the sidebar'), ICONS.sidebar, toggleSidebar)}
 						</div>
 						<div className="ngm-side-scroll">
 							<section className="ngm-side-section">
-								<h2 className="ngm-side-title">Pinned</h2>
+								<h2 className="ngm-side-title">{ui('Pinned')}</h2>
 								{pinned.length ? (
 									<div className="ngm-side-list">
 										{pinned.map((id) => (
@@ -1460,18 +1491,18 @@ function AppContent({
 													{titleOf(id)}
 												</Button>
 												<RowActions
-													label={`Actions for ${titleOf(id)}`}
-													items={[{ label: 'Unpin', onSelect: () => togglePin(id) }]}
+													label={ui('Actions for {name}', { name: titleOf(id) })}
+													items={[{ label: ui('Unpin'), onSelect: () => togglePin(id) }]}
 												/>
 											</div>
 										))}
 									</div>
 								) : (
-									<p className="ngm-side-note">Pin a chat to keep it here.</p>
+									<p className="ngm-side-note">{ui('Pin a chat to keep it here.')}</p>
 								)}
 							</section>
-							<nav className="ngm-side-section ngm-places" aria-label="Set up">
-								<h2 className="ngm-side-title">Set up</h2>
+							<nav className="ngm-side-section ngm-places" aria-label={ui('Set up')}>
+								<h2 className="ngm-side-title">{ui('Set up')}</h2>
 								{places.map((place) => (
 									<Button
 										variant="nav"
@@ -1507,15 +1538,16 @@ function AppContent({
 				 * settings: switching away never stops an answer being written.
 				 */}
 				<div
-					className="ngm-panes"
-					style={{ gridTemplateColumns: `repeat(${layout.panes.length}, minmax(280px, 1fr))` }}
+					ref={setPanes}
+					className={`ngm-panes${stacked ? ' ngm-panes-stacked' : ''}`}
+					style={{ gridTemplateColumns: `repeat(${layout.panes.length}, minmax(0, 1fr))` }}
 				>
 					{layout.panes.map((pane, paneIndex) => (
 						<section
 							key={pane.id}
 							className={`ngm-pane${paneIndex === layout.focused ? ' ngm-pane-focused' : ''}${paneIndex ? ' ngm-pane-follows' : ''}`}
 							style={{ gridColumn: paneIndex + 1 }}
-							aria-label={`Pane ${paneIndex + 1}`}
+							aria-label={ui('Pane {n}', { n: paneIndex + 1 })}
 							onFocusCapture={() => focusPane(paneIndex)}
 							onMouseDownCapture={() => focusPane(paneIndex)}
 						>
@@ -1548,9 +1580,9 @@ function AppContent({
 						if (!pane) return null
 						return (
 							<div
-								className={`ngm-chat-holder${paneIndex ? ' ngm-pane-follows' : ''}`}
-								style={{ gridColumn: paneIndex + 1 }}
-								hidden={id !== pane.active}
+								className={`ngm-chat-holder${paneIndex && !stacked ? ' ngm-pane-follows' : ''}`}
+								style={{ gridColumn: stacked ? '1 / -1' : paneIndex + 1 }}
+								hidden={id !== pane.active || (stacked && paneIndex !== layout.focused)}
 								key={id}
 								role="tabpanel"
 								onFocusCapture={() => focusPane(paneIndex)}
@@ -1939,6 +1971,6 @@ function AppContent({
 						: undefined
 				}
 			/>
-		</>
+		</UiWords.Provider>
 	)
 }

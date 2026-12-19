@@ -2,6 +2,7 @@ import { type DragEvent, useState } from 'react'
 import { ICONS, Icon } from './icons.js'
 import type { Pane } from './layout.js'
 import { usePrimitives } from './primitives.js'
+import { useUi } from './words/context.js'
 
 /** What a conversation carries when dragged, from the list or from another tab bar. */
 export const CONVERSATION_DRAG_TYPE = 'application/x-ngomate-conversation'
@@ -36,6 +37,7 @@ export function TabBar({
 	canSplit,
 	onDrop,
 }: TabBarProps) {
+	const ui = useUi()
 	const { Button } = usePrimitives()
 	// Where a dragged conversation would land: before this tab, or 'end'. Null while nothing is dragged over.
 	const [dropAt, setDropAt] = useState<string | null>(null)
@@ -107,8 +109,8 @@ export function TabBar({
 							<Button
 								variant="quiet"
 								className="ngm-icon-button ngm-tab-close"
-								aria-label={`Close ${title}`}
-								title="Close"
+								aria-label={ui('Close {title}', { title })}
+								title={ui('Close')}
 								onClick={() => onClose(id)}
 							>
 								<Icon path={ICONS.close} size={14} />
@@ -119,8 +121,8 @@ export function TabBar({
 				<Button
 					variant="quiet"
 					className={`ngm-icon-button ngm-tab-icon${dropAt === 'end' ? ' ngm-tab-drop-before' : ''}`}
-					aria-label="New conversation in this pane"
-					title="New conversation"
+					aria-label={ui('New conversation in this pane')}
+					title={ui('New conversation')}
 					onClick={onNew}
 				>
 					<Icon path={ICONS.plus} size={14} />
@@ -129,8 +131,8 @@ export function TabBar({
 			<Button
 				variant="quiet"
 				className="ngm-icon-button ngm-tab-icon ngm-tab-split"
-				aria-label="New conversation side by side"
-				title={canSplit ? 'New conversation side by side' : 'No room for another pane'}
+				aria-label={ui('New conversation side by side')}
+				title={canSplit ? ui('New conversation side by side') : ui('No room for another pane')}
 				disabled={!canSplit}
 				onClick={onSplit}
 			>

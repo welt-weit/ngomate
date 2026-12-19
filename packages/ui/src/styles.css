@@ -547,6 +547,15 @@ select.ngm-input {
 	background: color-mix(in srgb, var(--ngm-accent) 10%, var(--ngm-panel));
 }
 
+/* Narrow strips have no room for each pane's buttons: the pane in use keeps them. */
+.ngm-panes-stacked .ngm-pane:not(.ngm-pane-focused) .ngm-tab-icon {
+	display: none;
+}
+
+.ngm-tabs > button {
+	flex-shrink: 0;
+}
+
 /* Many tabs scroll sideways, without a scrollbar taking the bar's height. */
 .ngm-tab-list {
 	display: flex;
@@ -575,6 +584,10 @@ select.ngm-input {
 	color: var(--ngm-muted);
 	cursor: default;
 	border-inline-end: 1px solid var(--ngm-line);
+}
+
+.ngm-panes-stacked .ngm-tab {
+	min-width: 76px;
 }
 
 .ngm-tab:hover {
@@ -1071,7 +1084,15 @@ select.ngm-input {
 }
 
 .ngm-assistant table {
+	display: block;
+	max-width: 100%;
+	overflow-x: auto;
 	border-collapse: collapse;
+}
+
+.ngm-assistant td {
+	min-width: 8em;
+	overflow-wrap: break-word;
 }
 
 .ngm-assistant td,
@@ -1141,6 +1162,34 @@ select.ngm-input {
 	background: var(--ngm-bg);
 	border: 1px solid var(--ngm-line);
 	border-radius: var(--ngm-radius);
+}
+
+/* Text actions under an answer, at the size of the line they sit on. */
+.ngm-meta-action {
+	padding-block: 0;
+	font-size: var(--ngm-text-xs);
+}
+
+/* Floats over the end of the messages without moving them. */
+.ngm-jump {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	justify-content: center;
+	/* Or the button is stretched to this box's height, which is none. */
+	align-items: flex-start;
+	height: 0;
+}
+
+/* Named twice to stand above the button's own look, the theme's included. */
+.ngm-jump > button.ngm-jump-button {
+	gap: var(--ngm-space-1);
+	align-items: center;
+	background: var(--ngm-panel);
+	border: 1px solid var(--ngm-line);
+	border-radius: var(--ngm-radius);
+	box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
+	transform: translateY(calc(-100% - var(--ngm-space-2)));
 }
 
 .ngm-composer {
@@ -1548,11 +1597,13 @@ select.ngm-input {
 /* Chats, Tasks, Jobs: three equal parts of one row. */
 .ngm-work-groups {
 	display: grid;
-	grid-template-columns: repeat(3, 1fr);
+	/* Each as wide as its word, the rest shared: words are longer in some languages than in others. */
+	grid-template-columns: repeat(3, auto);
 	gap: var(--ngm-space-0);
 }
 
 .ngm-work-groups .ngm-button.ngm-nav {
+	padding-inline: var(--ngm-space-1);
 	text-align: center;
 }
 
@@ -2036,6 +2087,23 @@ select.ngm-input {
 	align-items: center;
 }
 
+/* A field and its button share a line; the field takes what is left. */
+form.ngm-table-bar {
+	flex-wrap: nowrap;
+}
+
+.ngm-table-bar .ngm-input {
+	flex: 1 1 12em;
+	width: auto;
+	min-width: 0;
+}
+
+.ngm-table-scroll .ngm-input {
+	width: 100%;
+	/* Wide enough to read what is being corrected. */
+	min-width: 16em;
+}
+
 .ngm-table-bar h2 {
 	flex: 1 1 100%;
 	margin: 0;
@@ -2054,13 +2122,29 @@ select.ngm-input {
 	border-collapse: collapse;
 }
 
+.ngm-table td {
+	min-width: 9em;
+}
+
+.ngm-table th {
+	white-space: nowrap;
+}
+
+/* Only an address breaks anywhere; words stay whole and the table scrolls sideways instead. */
+.ngm-table a,
+.ngm-assistant table a {
+	display: inline-block;
+	max-width: 16em;
+	overflow-wrap: anywhere;
+}
+
 .ngm-table th,
 .ngm-table td {
 	padding: var(--ngm-space-2) var(--ngm-space-3, var(--ngm-space-2));
 	text-align: start;
 	vertical-align: top;
 	border-bottom: 1px solid var(--ngm-line);
-	overflow-wrap: anywhere;
+	overflow-wrap: break-word;
 }
 
 .ngm-table th {
@@ -2077,4 +2161,62 @@ select.ngm-input {
 	cursor: pointer;
 	background: none;
 	border: 0;
+}
+
+.ngm-print {
+	display: none;
+}
+
+/* Only the sheet, black on white, whatever the theme on screen. */
+@media print {
+	/* Only while a sheet is there: the window, or the page this app is part of, prints as ever. */
+	body:has(> .ngm-print) > :not(.ngm-print) {
+		display: none !important;
+	}
+
+	html,
+	body {
+		height: auto;
+		overflow: visible;
+		background: #fff;
+	}
+
+	.ngm-print {
+		display: block;
+		font-family: system-ui, sans-serif;
+		font-size: 11pt;
+		color: #000;
+	}
+
+	/* The copy keeps the screen's classes, so a dark theme's fills and pale words are undone here. */
+	.ngm-print * {
+		position: static !important;
+		color: #000 !important;
+		background: transparent !important;
+		box-shadow: none !important;
+	}
+
+	.ngm-print table {
+		width: 100%;
+		border-collapse: collapse;
+	}
+
+	.ngm-print th,
+	.ngm-print td {
+		padding: 4px 6px;
+		text-align: start;
+		vertical-align: top;
+		border: 1px solid #999;
+		overflow-wrap: anywhere;
+	}
+
+	.ngm-print a,
+	.ngm-print button {
+		color: inherit;
+		text-decoration: none;
+		font: inherit;
+		background: none;
+		border: 0;
+		padding: 0;
+	}
 }

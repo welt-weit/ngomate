@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findMarkdownTable, tableToCsv } from '../src/markdownTables.js'
+import { findMarkdownTable, tableToCsv, tableToTsv } from '../src/markdownTables.js'
 import { parseTable } from '../src/tables.js'
 
 describe('findMarkdownTable', () => {
@@ -45,5 +45,24 @@ describe('tableToCsv', () => {
 			],
 		}
 		expect(parseTable(tableToCsv(table))).toEqual(table)
+	})
+})
+
+describe('cells a spreadsheet would run', () => {
+	it('are kept as text, and numbers stay numbers', () => {
+		const table = { columns: ['A', 'B', 'C'], rows: [['=1+1', '@SUM(A1)', '+HYPERLINK("x")']] }
+		expect(tableToTsv(table)).toBe("A\tB\tC\n'=1+1\t'@SUM(A1)\t'+HYPERLINK(\"x\")")
+		expect(tableToCsv(table)).toContain("'=1+1")
+	})
+
+	it('leaves amounts, phone numbers and names as they are', () => {
+		const row = ['-€500', '-12%', '+43 (0)660 1234', '@handle', '- none (yet)']
+		const table = { columns: ['1', '2', '3', '4', '5'], rows: [row] }
+		expect(tableToTsv(table)).toBe(`1\t2\t3\t4\t5\n${row.join('\t')}`)
+	})
+
+	it('paste without the marks', () => {
+		const table = { columns: ['Funder'], rows: [['**Acme** [call](https://example.org/a)']] }
+		expect(tableToTsv(table)).toBe('Funder\nAcme call (https://example.org/a)')
 	})
 })

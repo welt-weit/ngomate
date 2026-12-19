@@ -1,5 +1,6 @@
 import { pagePrompt, readPageAnswer } from './linkAnswers.js'
 import { type LinkReader, followLinks, startLinkRun } from './linkRun.js'
+import { type Say, sayEnglish } from './tableWords.js'
 import type { Table } from './tables.js'
 
 /**
@@ -27,6 +28,8 @@ export type ColumnOptions = {
 	/** While the linked pages are fetched, before any row is asked. */
 	onReading?: (done: number, total: number) => void
 	onProgress?: (done: number, total: number) => void
+	/** How to say what the app writes in a cell. English when left out. */
+	say?: Say
 }
 
 const heading = (question: string) => question.replace(/\s+/g, ' ').trim().slice(0, 60)
@@ -34,7 +37,7 @@ const heading = (question: string) => question.replace(/\s+/g, ' ').trim().slice
 export async function addColumn(
 	table: Table,
 	question: string,
-	{ reader, ask, signal, onReading, onProgress }: ColumnOptions,
+	{ reader, ask, signal, onReading, onProgress, say = sayEnglish }: ColumnOptions,
 ): Promise<Table> {
 	const rows = table.rows.slice(0, MAX_COLUMN_ROWS)
 	const links = rows.map((row) => (reader ? addressIn(row) : undefined))
@@ -64,7 +67,7 @@ export async function addColumn(
 		if (url) {
 			const page = pages.get(url)
 			if (page?.status !== 'read') {
-				cells.push('Page not read')
+				cells.push(say('Page not read'))
 				onProgress?.(at + 1, rows.length)
 				continue
 			}
@@ -81,13 +84,13 @@ export async function addColumn(
 				read.verdict === 'supported'
 					? (read.answer as string)
 					: read.verdict === 'unsupported'
-						? `${read.answer} (check: not in the source)`
+						? say('{answer} (check: not in the source)', { answer: read.answer as string })
 						: read.verdict === 'not_found'
-							? 'Not found'
-							: 'No answer',
+							? say('Not found')
+							: say('No answer'),
 			)
 		} catch {
-			cells.push('No answer')
+			cells.push(say('No answer'))
 		}
 		onProgress?.(at + 1, rows.length)
 	}

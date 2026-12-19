@@ -25,6 +25,7 @@ import {
 import type { NgomatePrimitives } from '../src/primitives.js'
 import { documentBlock, textBudget } from '../src/useChat.js'
 import { useIdleUnload } from '../src/useIdleUnload.js'
+import { wordsFor } from '../src/words/index.js'
 
 const say = (content: string): ModelReply => ({
 	content,
@@ -249,6 +250,69 @@ describe('table tab', () => {
 		})
 	})
 
+	it('speaks the chosen language once the chat has started too', async () => {
+		const { host } = makeHost([say('Bonjour.')], { language: 'fr' })
+		render(<NgomateApp host={host} />)
+		expect(await screen.findByRole('complementary', { name: 'Barre latérale' })).toBeTruthy()
+		await userEvent.type(await screen.findByRole('textbox', { name: /message|Écrivez/i }), 'Salut')
+		await userEvent.keyboard('{Enter}')
+		await screen.findByText('Bonjour.')
+		expect(screen.getByRole('button', { name: 'Copier' })).toBeTruthy()
+		expect(screen.getByRole('button', { name: 'Joindre un document' })).toBeTruthy()
+		expect(screen.queryByRole('button', { name: 'Copy' })).toBeNull()
+	})
+
+	it('shows only the focused pane in a narrow window, with every tab still on top', async () => {
+		vi.stubGlobal(
+			'ResizeObserver',
+			class {
+				constructor(private report: (entries: { contentRect: { width: number } }[]) => void) {}
+				observe() {
+					this.report([{ contentRect: { width: 400 } }])
+				}
+				disconnect() {}
+				unobserve() {}
+			},
+		)
+		const { host } = makeHost([say(table)])
+		render(<NgomateApp host={host} />)
+		await typeAndSend('List the calls')
+		await screen.findByText('Here are the calls.')
+		await userEvent.click(
+			screen.getAllByRole('button', { name: 'More actions' }).at(-1) as HTMLElement,
+		)
+		await userEvent.click(await screen.findByRole('button', { name: 'Open as table' }))
+		await screen.findByRole('textbox', { name: 'Filter rows' })
+		expect(screen.getAllByRole('tab')).toHaveLength(2)
+		expect(screen.getAllByRole('tabpanel')).toHaveLength(1)
+		vi.unstubAllGlobals()
+	})
+
+	it('prints an answer by itself, and says when links cannot be read offline', async () => {
+		const print = vi.fn()
+		vi.stubGlobal('print', print)
+		const { host } = makeHost([say(table)], {}, { fetchText: async () => '' })
+		render(<NgomateApp host={host} />)
+		await typeAndSend('List the calls')
+		await screen.findByText('Here are the calls.')
+		await userEvent.click(
+			screen.getAllByRole('button', { name: 'More actions' }).at(-1) as HTMLElement,
+		)
+		await userEvent.click(await screen.findByRole('button', { name: 'Print or save as PDF' }))
+		expect(print).toHaveBeenCalled()
+		expect(document.querySelector('.ngm-print')?.textContent).toContain('Seeds')
+		const offline = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+		await userEvent.type(
+			screen.getByRole('textbox', { name: 'Message' }),
+			'Read https://example.org/a https://example.org/b',
+		)
+		expect(screen.getByText(/You are offline/)).toBeTruthy()
+		// Once the person carries on, the sheet is gone: printing the window later is not this answer.
+		expect(document.querySelector('.ngm-print')).toBeNull()
+		offline.mockRestore()
+		vi.unstubAllGlobals()
+	})
+
 	it('offers no table for an answer without one', async () => {
 		const { host } = makeHost([say('Just words.')])
 		render(<NgomateApp host={host} />)
@@ -268,6 +332,29 @@ describe('pasted links', () => {
 		'The deadline for applications is 15 March 2027 and grants are open to small organisations. '.repeat(
 			4,
 		)
+
+	it('sends a long text with links in it as text', async () => {
+		const fetchText = vi.fn(async () => '')
+		const { host } = makeHost([say('Done.')], {}, { fetchText })
+		render(<NgomateApp host={host} />)
+		const email = `Translate this: ${'Dear friends, we meet on Friday. '.repeat(12)}`
+		await userEvent.type(
+			await screen.findByRole('textbox', { name: 'Message' }),
+			`${email}https://example.org/a https://example.org/b{Enter}`,
+			{ delay: null },
+		)
+		await screen.findByText('Done.')
+		expect(fetchText).not.toHaveBeenCalled()
+	})
+
+	it('does not open on Enter a link that may act when opened', async () => {
+		const fetchText = vi.fn(async () => '')
+		const { host } = makeHost([say('Done.')], {}, { fetchText })
+		render(<NgomateApp host={host} />)
+		await typeAndSend('Translate https://example.org/a https://example.org/u?token=abc')
+		await screen.findByText('Done.')
+		expect(fetchText).not.toHaveBeenCalled()
+	})
 
 	it('follows the links, answers per page with its quote, and lists every link', async () => {
 		const pages: Record<string, string | Error> = {
@@ -292,8 +379,9 @@ describe('pasted links', () => {
 			'When is the deadline? https://example.org/a https://example.org/b',
 			{ delay: null },
 		)
-		expect(await screen.findByText('2 links found.')).toBeTruthy()
-		await userEvent.click(screen.getByRole('button', { name: /Follow them and answer/ }))
+		expect(await screen.findByText(/2 links found\. Sending reads each one/)).toBeTruthy()
+		expect(screen.getByRole('button', { name: 'Send as text only' })).toBeTruthy()
+		await userEvent.type(screen.getByRole('textbox', { name: 'Message' }), '{Enter}')
 		await waitFor(() => expect([...conversations.values()][0]?.messages).toHaveLength(2))
 		const table = [...conversations.values()][0]?.messages[1]?.content ?? ''
 		expect(table).toContain('https://example.org/a | 15 March 2027')
@@ -716,7 +804,7 @@ describe('chat', () => {
 		await waitFor(() => expect([...conversations.values()][0]?.tasks).toEqual({ 0: 'draft' }))
 	})
 
-	it('shows when each message was sent, and keeps Copy and Save in the message menu', async () => {
+	it('shows when each message was sent, and keeps Copy in view and Save in the message menu', async () => {
 		const { host } = makeHost([say('Done.')])
 		render(<NgomateApp host={host} />)
 		await typeAndSend('Hi')
@@ -726,13 +814,14 @@ describe('chat', () => {
 		await userEvent.click(menus[1] as HTMLElement)
 		const menu = within(screen.getByRole('group', { name: 'More actions' }))
 		expect(menu.getAllByRole('button').map((button) => button.textContent)).toEqual([
-			'Copy',
+			'Print or save as PDF',
 			'Save as Word',
 			'Save as Markdown',
 			'Retry',
 		])
 		await userEvent.keyboard('{Escape}')
 		expect(screen.queryByRole('button', { name: 'Save as Word' })).toBeNull()
+		expect(screen.getAllByRole('button', { name: 'Copy' }).length).toBeGreaterThan(0)
 	})
 
 	it('keeps where the wait for an answer went, and shows it on the answer time', async () => {
@@ -1592,4 +1681,126 @@ describe('update notice', () => {
 		await screen.findByRole('button', { name: 'New conversation' })
 		expect(screen.queryByText(/is ready/)).toBeNull()
 	})
+})
+
+describe('the small tools around an answer', () => {
+	const table = [
+		'Calls:',
+		'',
+		'| Call | Amount |',
+		'| --- | --- |',
+		'| **Seeds** | -€500 |',
+		'| Water | 300 |',
+	].join('\n')
+	const two = 'When? https://example.org/a https://example.org/b'
+	const moreActions = async () =>
+		userEvent.click(screen.getAllByRole('button', { name: 'More actions' }).at(-1) as HTMLElement)
+
+	it('copies the words without marks, and the table as cells', async () => {
+		const user = userEvent.setup()
+		const { host } = makeHost([say(table)])
+		render(<NgomateApp host={host} />)
+		await user.type(await screen.findByRole('textbox', { name: 'Message' }), 'List{Enter}')
+		await screen.findByText('Calls:')
+		await user.click(screen.getAllByRole('button', { name: 'Copy' }).at(-1) as HTMLElement)
+		expect(await navigator.clipboard.readText()).toBe(
+			'Calls:\n\nCall\tAmount\nSeeds\t-€500\nWater\t300',
+		)
+		await user.click(screen.getByRole('button', { name: 'Copy table' }))
+		expect(await navigator.clipboard.readText()).toBe('Call\tAmount\nSeeds\t-€500\nWater\t300')
+	})
+
+	it('prints a table from its tab, and clears the sheet when printing is over', async () => {
+		vi.stubGlobal('print', vi.fn())
+		const { host } = makeHost([say(table)])
+		render(<NgomateApp host={host} />)
+		await typeAndSend('List')
+		await screen.findByText('Calls:')
+		await userEvent.click(screen.getByRole('button', { name: 'Open as table' }))
+		await userEvent.click(await screen.findByRole('button', { name: 'Print or PDF' }))
+		expect(document.querySelector('.ngm-print table')?.textContent).toContain('Water')
+		window.dispatchEvent(new Event('afterprint'))
+		expect(document.querySelector('.ngm-print')).toBeNull()
+		vi.unstubAllGlobals()
+	})
+
+	it('does not follow links on Enter while a document belongs to the message', async () => {
+		const fetchText = vi.fn(async () => '')
+		const { host } = makeHost([say('Done.')], {}, { fetchText })
+		render(<NgomateApp host={host} />)
+		await userEvent.click(await screen.findByRole('button', { name: 'Attach document' }))
+		await screen.findByText('notes.txt')
+		await typeAndSend(two)
+		await screen.findByText('Done.')
+		expect(fetchText).not.toHaveBeenCalled()
+	})
+
+	it('reads no pages on Enter while no model is chosen', async () => {
+		const fetchText = vi.fn(async () => '')
+		const { host } = makeHost([], { model: null }, { fetchText })
+		render(<NgomateApp host={host} />)
+		await typeAndSend(two)
+		await screen.findByRole('button', { name: 'Choose a model' })
+		expect(fetchText).not.toHaveBeenCalled()
+	})
+
+	it('says to check the connection when no page could be reached', async () => {
+		const { host, conversations } = makeHost(
+			[],
+			{},
+			{
+				fetchText: async () => {
+					throw new Error('network down')
+				},
+			},
+		)
+		render(<NgomateApp host={host} />)
+		await typeAndSend(two)
+		await waitFor(() => expect([...conversations.values()][0]?.messages).toHaveLength(2))
+		expect([...conversations.values()][0]?.messages[1]?.content).toContain(
+			'None of the pages could be reached.',
+		)
+	})
+
+	it('writes a link table in the chosen language, and can still run it again', async () => {
+		const fetchText = async () => {
+			throw new Error('network down')
+		}
+		const { host, conversations } = makeHost([], { language: 'de' }, { fetchText })
+		render(<NgomateApp host={host} />)
+		const t = wordsFor('de')
+		await userEvent.type(
+			await screen.findByRole('textbox', { name: t('Message') }),
+			`${two}{Enter}`,
+		)
+		await waitFor(() => expect([...conversations.values()][0]?.messages).toHaveLength(2))
+		const written = [...conversations.values()][0]?.messages[1]?.content
+		expect(written).toContain('| Link | Antwort | Zitat aus der Quelle | Ergebnis |')
+		expect(written).toContain('Fehlgeschlagen: Die Seite war nicht erreichbar.')
+		await userEvent.click(await screen.findByRole('button', { name: t('Open as table') }))
+		expect(
+			await screen.findByRole('button', { name: t('Retry {n} failed', { n: 2 }) }),
+		).toBeTruthy()
+	})
+
+	// Every button in view on these screens, by its English name, must be gone once a language is chosen.
+	for (const language of ['de', 'fr', 'es', 'pt']) {
+		it(`leaves no English button on the chat and its table in ${language}`, async () => {
+			const t = wordsFor(language)
+			const { host } = makeHost([say(table)], { language })
+			render(<NgomateApp host={host} />)
+			const box = await screen.findByRole('textbox', { name: t('Message') })
+			await userEvent.type(box, 'List{Enter}')
+			await screen.findByText('Calls:')
+			await userEvent.click(screen.getByRole('button', { name: t('Open as table') }))
+			await screen.findByRole('textbox', { name: t('Filter rows') })
+			const english = [
+				...['Copy', 'Copy table', 'Open as table', 'More actions', 'Retry', 'Edit message'],
+				...['Attach document', 'Send', 'Speak', 'Edit cells', 'Copy as CSV', 'Save as CSV'],
+				...['Print or PDF', 'Add column', 'New conversation', 'Hide the sidebar', 'Close'],
+			].filter((name) => t(name) !== name)
+			const left = english.filter((name) => screen.queryAllByRole('button', { name }).length)
+			expect(left).toEqual([])
+		})
+	}
 })

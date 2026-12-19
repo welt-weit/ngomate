@@ -2,6 +2,7 @@ import { type LinkAnswer, answerLinks, answerTable, questionIn } from './linkAns
 import { followLinks, startLinkRun } from './linkRun.js'
 import { findMarkdownTable } from './markdownTables.js'
 import { type ColumnOptions, MAX_COLUMN_ROWS, addColumn } from './tableColumns.js'
+import { COLUMN_ASKED, type Say, sayEnglish } from './tableWords.js'
 import type { Table } from './tables.js'
 
 /**
@@ -15,27 +16,36 @@ export type Retryable = {
 	rows: number[]
 }
 
-/** How the chat words a request for a column, which is where a retry finds the question again. */
-export const COLUMN_REQUEST = 'Add a column: '
+const EMPTY_CELLS = ['Page not read', 'No answer']
+const LINK_HEAD = ['Link', 'Answer', 'Source quote', 'Result']
+const FAILED_RESULT = ['Failed', 'Not read yet', 'No answer from the model']
 
-const EMPTY_CELLS = new Set(['', 'Page not read', 'No answer'])
-const LINK_HEAD = ['Link', 'Answer', 'Source quote', 'Result'].join('|')
-const FAILED_RESULT = /^(Failed|Not read yet|No answer from the model)/
-
-/** What could be run again in a table, given the message that asked for it. Null when nothing failed. */
-export function retryableRows(table: Table, asked: string): Retryable | null {
-	const column = asked.startsWith(COLUMN_REQUEST)
-	if (!column && table.columns.join('|') !== LINK_HEAD) return null
+/**
+ * What could be run again in a table, given the message that asked for it. Null when nothing failed. A
+ * table written in another language is known by passing how that language says it: the person may have
+ * changed language since.
+ */
+export function retryableRows(table: Table, asked: string, says: Say[] = []): Retryable | null {
+	const all = [sayEnglish, ...says]
+	const prefix = all
+		.map((say) => say(COLUMN_ASKED, { question: '' }))
+		.find((start) => asked.startsWith(start))
+	const column = prefix !== undefined
+	const head = table.columns.join('|')
+	if (!column && !all.some((say) => LINK_HEAD.map((each) => say(each)).join('|') === head))
+		return null
+	const empty = new Set(['', ...all.flatMap((say) => EMPTY_CELLS.map((each) => say(each)))])
+	const failedWords = all.flatMap((say) => FAILED_RESULT.map((each) => say(each)))
 	const last = table.columns.length - 1
 	const rows = table.rows.flatMap((row, at) => {
 		const cell = row[last] ?? ''
-		const failed = column ? EMPTY_CELLS.has(cell) : FAILED_RESULT.test(cell)
+		const failed = column ? empty.has(cell) : failedWords.some((word) => cell.startsWith(word))
 		return failed && (!column || at < MAX_COLUMN_ROWS) ? [at] : []
 	})
 	if (!rows.length) return null
 	return {
 		kind: column ? 'column' : 'links',
-		question: column ? asked.slice(COLUMN_REQUEST.length) : questionIn(asked),
+		question: column ? asked.slice(prefix.length) : questionIn(asked),
 		rows,
 	}
 }
@@ -58,7 +68,7 @@ export async function retryRows(
 		})
 		return { columns: table.columns, rows: out }
 	}
-	const { reader, ask, signal, onReading, onProgress } = options
+	const { reader, ask, signal, onReading, onProgress, say = sayEnglish } = options
 	if (!reader) return table
 	const links = rows.map((at) => table.rows[at]?.[0] ?? '')
 	const run = await followLinks(startLinkRun(links.join('\n'), MAX_COLUMN_ROWS), reader, {
@@ -67,7 +77,7 @@ export async function retryRows(
 			onReading?.(now.links.filter((page) => page.status !== 'waiting').length, now.links.length),
 	})
 	const answers: LinkAnswer[] = await answerLinks(run, question, ask, { signal, onProgress })
-	for (const row of findMarkdownTable(answerTable(answers))?.rows ?? []) {
+	for (const row of findMarkdownTable(answerTable(answers, 0, say))?.rows ?? []) {
 		const at = rows.find((index) => table.rows[index]?.[0] === row[0])
 		if (at !== undefined) out[at] = row
 	}

@@ -1,5 +1,5 @@
 import {
-	COLUMN_REQUEST,
+	COLUMN_ASKED,
 	type CallContext,
 	type ChatMessage,
 	type ColumnOptions,
@@ -11,6 +11,7 @@ import {
 	type ModelClient,
 	type PolicyFile,
 	SAVE_NOTE_TOOL,
+	type Say,
 	TEAM_TOOLS,
 	type Table,
 	type TaskFile,
@@ -19,6 +20,7 @@ import {
 	type TeamNotes,
 	type ToolDefinition,
 	type ToolSource,
+	UNREACHABLE,
 	type WriteRequest,
 	addColumn,
 	answerLinks,
@@ -43,7 +45,7 @@ import {
 	tableToMarkdown,
 	taskFileToProfile,
 } from '@ngomate/core'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { connectAddonSource } from './builtinConnectors.js'
 import {
 	type Draft,
@@ -90,6 +92,20 @@ import {
 	standIn,
 	withStandIns,
 } from './standIns.js'
+import { WELCOME_LANGUAGES, welcomeLanguage, wordsFor } from './words/index.js'
+
+/** Every language a table may have been written in, to read one back after the language changed. */
+const ALL_LANGUAGES = WELCOME_LANGUAGES.map(({ code }) => wordsFor(code))
+
+/** Whether a line under a table says how many links the run never took. */
+const isSkippedNote = (line: string, say: Say) => {
+	const [before = '', after = ''] = say('{n} more links were not followed.').split('{n}')
+	return (
+		line.startsWith(before) &&
+		line.endsWith(after) &&
+		/^\d+$/.test(line.slice(before.length, line.length - after.length))
+	)
+}
 
 /** The text with stand-ins for what the conversation swaps, or as it is when it swaps nothing. */
 const standInsOr = (text: string, table: StandIn[]) => (table.length ? standIn(text, table) : text)
@@ -1071,6 +1087,8 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 	const { host } = deps
 	const depsRef = useRef(deps)
 	depsRef.current = deps
+	const language = deps.settings.language
+	const ui = useMemo(() => wordsFor(welcomeLanguage(language)), [language])
 
 	const [conversation, setConversation] = useState<Conversation>(() =>
 		newConversation(conversationId),
@@ -1408,7 +1426,10 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 					signal: controller.signal,
 					onProgress: (now) =>
 						setStreaming(
-							`Reading the links: ${now.links.filter((row) => row.status !== 'waiting').length} of ${now.links.length}`,
+							ui('Reading the links: {done} of {total}', {
+								done: now.links.filter((row) => row.status !== 'waiting').length,
+								total: now.links.length,
+							}),
 						),
 				})
 				const answers = await answerLinks(
@@ -1425,15 +1446,23 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 					{
 						signal: controller.signal,
 						onProgress: (done, total) =>
-							setStreaming(`Reading each page for your question: ${done} of ${total}`),
+							setStreaming(
+								ui('Reading each page for your question: {done} of {total}', {
+									done: done,
+									total: total,
+								}),
+							),
 					},
 				)
-				const table = answerTable(answers, run.skipped)
-				const note = controller.signal.aborted
-					? '\n\nStopped before every page was read. The rows without an answer were not asked.'
-					: refused
-						? '\n\nThe AI-use policy kept some pages from the model, so those have no answer.'
-						: ''
+				const table = answerTable(answers, run.skipped, ui)
+				const unreachable = run.links.every((row) => row.why === UNREACHABLE)
+				const note = unreachable
+					? `\n\n${ui('None of the pages could be reached. Check your internet connection, then open this as a table and press Retry.')}`
+					: controller.signal.aborted
+						? `\n\n${ui('Stopped before every page was read. The rows without an answer were not asked.')}`
+						: refused
+							? `\n\n${ui('The AI-use policy kept some pages from the model, so those have no answer.')}`
+							: ''
 				const now = new Date().toISOString()
 				const at = conversation.messages.length
 				await save({
@@ -1456,7 +1485,7 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 				abort.current = null
 			}
 		},
-		[conversation, save, loaded, host, askAlone],
+		[conversation, save, loaded, host, askAlone, ui],
 	)
 
 	/**
@@ -1488,12 +1517,17 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 						{ question, material: tableToMarkdown(table) },
 					),
 					signal: controller.signal,
-					onReading: (read, total) => setStreaming(`Reading the linked pages: ${read} of ${total}`),
-					onProgress: (asked, total) => setStreaming(`Asking each row: ${asked} of ${total}`),
+					say: ui,
+					onReading: (read, total) =>
+						setStreaming(
+							ui('Reading the linked pages: {done} of {total}', { done: read, total: total }),
+						),
+					onProgress: (asked, total) =>
+						setStreaming(ui('Asking each row: {done} of {total}', { done: asked, total: total })),
 				})
 				const notes = [
-					controller.signal.aborted ? 'Stopped before every row was asked.' : '',
-					refused ? 'The AI-use policy kept some rows from the model.' : '',
+					controller.signal.aborted ? ui('Stopped before every row was asked.') : '',
+					refused ? ui('The AI-use policy kept some rows from the model.') : '',
 				].filter(Boolean)
 				return { table: done, notes }
 			} catch (err) {
@@ -1506,7 +1540,7 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 				abort.current = null
 			}
 		},
-		[conversation, host, askAlone],
+		[conversation, host, askAlone, ui],
 	)
 
 	/** The table in one answer, and the message that asked for it. */
@@ -1550,7 +1584,7 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 			)
 			if (!done) return null
 			if (found.table.rows.length > MAX_COLUMN_ROWS)
-				done.notes.push(`Only the first ${MAX_COLUMN_ROWS} rows were asked.`)
+				done.notes.push(ui('Only the first {n} rows were asked.', { n: MAX_COLUMN_ROWS }))
 			const now = new Date().toISOString()
 			const at = conversation.messages.length
 			try {
@@ -1559,7 +1593,7 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 					updatedAt: now,
 					messages: [
 						...conversation.messages,
-						{ role: 'user', content: `${COLUMN_REQUEST}${question}` },
+						{ role: 'user', content: ui(COLUMN_ASKED, { question }) },
 						{
 							role: 'assistant',
 							content: [tableToMarkdown(done.table), ...done.notes].join('\n\n'),
@@ -1573,14 +1607,14 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 			}
 			return at + 1
 		},
-		[conversation, save, tableAt, runOnRows],
+		[conversation, save, tableAt, runOnRows, ui],
 	)
 
 	/** Runs the failed rows of a table again, in the same answer. */
 	const retryTableRows = useCallback(
 		async (index: number) => {
 			const found = tableAt(index)
-			const retry = found && retryableRows(found.table, found.asked)
+			const retry = found && retryableRows(found.table, found.asked, ALL_LANGUAGES)
 			if (!found || !retry) return
 			const done = await runOnRows(retry.question, found.table, (options) =>
 				retryRows(found.table, retry, options),
@@ -1589,7 +1623,7 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 			// Links the run never took stay said, under the rows run again.
 			const left = found.content
 				.split('\n')
-				.filter((line) => / more links were not followed\.$/.test(line))
+				.filter((line) => ALL_LANGUAGES.some((say) => isSkippedNote(line, say)))
 			await rewrite(index, [tableToMarkdown(done.table), ...left, ...done.notes].join('\n\n'))
 		},
 		[tableAt, runOnRows, rewrite],

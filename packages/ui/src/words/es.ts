@@ -75,7 +75,7 @@ export const es: Record<string, string> = {
 	'No, again': 'No, otra vez',
 	Back: 'Atrás',
 	Skip: 'Saltar',
-	Stop: 'Parar',
+	Stop: 'Detener',
 	'Show me what you already have': 'Muéstrame lo que ya tienes',
 	'Paste anything that helps me understand your work: notes, a web link, or a past proposal or report. Press Enter after each, or attach and drop files.':
 		'Pega todo lo que me ayude a entender tu trabajo: notas, un enlace, una propuesta o un informe anterior. Pulsa Enter después de cada uno, o adjunta archivos.',
@@ -101,7 +101,7 @@ export const es: Record<string, string> = {
 	'{names}: your AI-use policy treats this as more sensitive than a note, so it is not kept. Attach it to a chat when you need it.':
 		'{names}: vuestra política de uso de la IA lo considera más sensible que una nota, así que no se guarda. Adjúntalo a un chat cuando lo necesites.',
 	'Choose a model under Model, and I can pick facts out of what you show me.':
-		'Elige un modelo en Model y podré sacar datos de lo que me muestres.',
+		'Elige un modelo en Modelo y podré sacar datos de lo que me muestres.',
 	'This one stays on this computer, so the model server was not asked.':
 		'Esto se queda en este ordenador, así que no se consultó al servidor del modelo.',
 	'Your AI-use policy does not let this go to the chosen model.':
@@ -135,7 +135,7 @@ export const es: Record<string, string> = {
 		'Guardado. Adjúntalo o pégalo donde deba usarse.',
 	'Thank you. Here is your work on one page.': 'Gracias. Aquí está tu trabajo en una página.',
 	'I kept it. You can read and change it under Notes.':
-		'Lo guardé. Puedes leerlo y cambiarlo en Notes.',
+		'Lo guardé. Puedes leerlo y cambiarlo en Notas.',
 	'Who we are and what we need': 'Quiénes somos y qué necesitamos',
 	'Who we are': 'Quiénes somos',
 	'Save my page': 'Guardar mi página',
@@ -170,7 +170,7 @@ export const es: Record<string, string> = {
 	'To turn what you say into text on this computer, NGOmate needs a voice model: a one-time download of {size}. After that it works without the internet.':
 		'Para convertir en texto lo que dices en este ordenador, NGOmate necesita un modelo de voz: una sola descarga de {size}. Después funciona sin Internet.',
 	'What you say is turned into text here and then dropped. Nothing is recorded or sent anywhere. You can change or remove it under Built-in tools.':
-		'Lo que dices se convierte en texto aquí y se descarta. No se graba ni se envía nada. Puedes cambiar o quitar el modelo en Built-in tools.',
+		'Lo que dices se convierte en texto aquí y se descarta. No se graba ni se envía nada. Puedes cambiar o quitar el modelo en Herramientas incluidas.',
 	'Listening… {time}. Press the microphone again to write it down.':
 		'Escuchando… {time}. Pulsa otra vez el micrófono para anotarlo.',
 	'Writing down what you said…': 'Anotando lo que has dicho…',

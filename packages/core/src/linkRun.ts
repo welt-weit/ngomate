@@ -42,6 +42,15 @@ export const MAX_LINKS = 40
 /** What is kept of one page. Enough to answer a question from, small enough for a local model. */
 export const PAGE_TEXT_MAX = 4_000
 
+/**
+ * A page with fewer words than this is likely only the frame its scripts fill, a header and a footer, so
+ * it is opened the way a browser does.
+ */
+export const THIN_PAGE_CHARS = 200
+
+/** Why a row was not read when its address gave nothing at all. */
+export const UNREACHABLE = 'The page could not be reached.'
+
 /** What the host does for a link: fetch the page body as text, and turn it into words. */
 export type LinkReader = {
 	fetch: (url: string, signal?: AbortSignal) => Promise<string>
@@ -76,7 +85,7 @@ function problemWith(error: unknown): string {
 	if (status === '429') return 'The site said too many requests. Try again later.'
 	if (status) return `The site answered with an error (${status}).`
 	if (/abort|timeout|timed out/i.test(why)) return 'The site took too long to answer.'
-	return 'The page could not be reached.'
+	return UNREACHABLE
 }
 
 /** Why a PDF was not read, in words for the person. */
@@ -116,16 +125,16 @@ async function follow(row: LinkRow, reader: LinkReader, signal?: AbortSignal): P
 		}
 	let text = page.text.trim()
 	let scripted = false
-	if (!text && !isPdf && reader.browse && !signal?.aborted) {
+	if (text.length < THIN_PAGE_CHARS && !isPdf && reader.browse && !signal?.aborted) {
 		try {
 			const scriptedPage = reader.read(await reader.browse(row.url, signal))
-			if (scriptedPage.text.trim()) {
+			if (scriptedPage.text.trim().length > text.length) {
 				page = scriptedPage
 				text = scriptedPage.text.trim()
 				scripted = true
 			}
 		} catch {
-			// Nothing more to try: the page stays one with no words.
+			// Nothing more to try: the page keeps what it had.
 		}
 	}
 	if (!text)

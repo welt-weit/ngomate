@@ -79,7 +79,7 @@ export const de: Record<string, string> = {
 	'No, again': 'Nein, noch einmal',
 	Back: 'Zurück',
 	Skip: 'Überspringen',
-	Stop: 'Abbrechen',
+	Stop: 'Anhalten',
 	'Show me what you already have': 'Zeig mir, was du schon hast',
 	'Paste anything that helps me understand your work: notes, a web link, or a past proposal or report. Press Enter after each, or attach and drop files.':
 		'Füge alles ein, was mir hilft, deine Arbeit zu verstehen: Notizen, einen Weblink, einen früheren Antrag oder Bericht. Drücke danach jeweils Enter, oder hänge Dateien an.',
@@ -106,7 +106,7 @@ export const de: Record<string, string> = {
 	'{names}: your AI-use policy treats this as more sensitive than a note, so it is not kept. Attach it to a chat when you need it.':
 		'{names}: Eure KI-Richtlinie stuft das als vertraulicher als eine Notiz ein, deshalb wird es nicht behalten. Hänge es an einen Chat an, wenn du es brauchst.',
 	'Choose a model under Model, and I can pick facts out of what you show me.':
-		'Wähle unter Model ein Modell, dann kann ich Fakten aus dem Gezeigten herausholen.',
+		'Wähle unter Modell ein Modell, dann kann ich Fakten aus dem Gezeigten herausholen.',
 	'This one stays on this computer, so the model server was not asked.':
 		'Das bleibt auf diesem Computer, deshalb wurde der Modellserver nicht gefragt.',
 	'Your AI-use policy does not let this go to the chosen model.':
@@ -140,7 +140,7 @@ export const de: Record<string, string> = {
 		'Gespeichert. Hänge sie dort an, wo sie gebraucht wird.',
 	'Thank you. Here is your work on one page.': 'Danke. Hier ist deine Arbeit auf einer Seite.',
 	'I kept it. You can read and change it under Notes.':
-		'Ich habe es behalten. Du kannst es unter Notes lesen und ändern.',
+		'Ich habe es behalten. Du kannst es unter Notizen lesen und ändern.',
 	'Who we are and what we need': 'Wer wir sind und was wir brauchen',
 	'Who we are': 'Wer wir sind',
 	'Save my page': 'Meine Seite speichern',
@@ -175,7 +175,7 @@ export const de: Record<string, string> = {
 	'To turn what you say into text on this computer, NGOmate needs a voice model: a one-time download of {size}. After that it works without the internet.':
 		'Um Gesprochenes auf diesem Computer in Text zu verwandeln, braucht NGOmate ein Sprachmodell: einmal {size} herunterladen. Danach geht es ohne Internet.',
 	'What you say is turned into text here and then dropped. Nothing is recorded or sent anywhere. You can change or remove it under Built-in tools.':
-		'Was du sagst, wird hier zu Text und dann verworfen. Nichts wird aufgezeichnet oder verschickt. Unter Built-in tools kannst du das Modell wechseln oder entfernen.',
+		'Was du sagst, wird hier zu Text und dann verworfen. Nichts wird aufgezeichnet oder verschickt. Unter Eingebaute Werkzeuge kannst du das Modell wechseln oder entfernen.',
 	'Listening… {time}. Press the microphone again to write it down.':
 		'Ich höre zu… {time}. Drücke noch einmal aufs Mikrofon, um es aufzuschreiben.',
 	'Writing down what you said…': 'Ich schreibe auf, was du gesagt hast…',

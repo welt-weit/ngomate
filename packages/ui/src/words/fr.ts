@@ -104,7 +104,7 @@ export const fr: Record<string, string> = {
 	'{names}: your AI-use policy treats this as more sensitive than a note, so it is not kept. Attach it to a chat when you need it.':
 		'{names} : votre règle d’usage de l’IA le juge plus sensible qu’une note, il n’est donc pas gardé. Joignez-le à une conversation quand il vous le faut.',
 	'Choose a model under Model, and I can pick facts out of what you show me.':
-		'Choisissez un modèle sous Model et je pourrai relever des faits dans ce que vous montrez.',
+		'Choisissez un modèle sous Modèle et je pourrai relever des faits dans ce que vous montrez.',
 	'This one stays on this computer, so the model server was not asked.':
 		'Ceci reste sur cet ordinateur, le serveur du modèle n’a donc pas été interrogé.',
 	'Your AI-use policy does not let this go to the chosen model.':
@@ -172,7 +172,7 @@ export const fr: Record<string, string> = {
 	'To turn what you say into text on this computer, NGOmate needs a voice model: a one-time download of {size}. After that it works without the internet.':
 		'Pour transformer ce que vous dites en texte sur cet ordinateur, NGOmate a besoin d’un modèle vocal : un seul téléchargement de {size}. Ensuite cela fonctionne sans Internet.',
 	'What you say is turned into text here and then dropped. Nothing is recorded or sent anywhere. You can change or remove it under Built-in tools.':
-		'Ce que vous dites devient du texte ici puis est effacé. Rien n’est enregistré ni envoyé. Vous pouvez changer ou retirer le modèle sous Built-in tools.',
+		'Ce que vous dites devient du texte ici puis est effacé. Rien n’est enregistré ni envoyé. Vous pouvez changer ou retirer le modèle sous Outils intégrés.',
 	'Listening… {time}. Press the microphone again to write it down.':
 		'J’écoute… {time}. Appuyez de nouveau sur le micro pour l’écrire.',
 	'Writing down what you said…': 'Je note ce que vous avez dit…',

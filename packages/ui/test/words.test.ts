@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync } from 'node:fs'
-import { listOf, parseSkillFile } from '@ngomate/core'
+import { TABLE_WORDS, listOf, parseSkillFile } from '@ngomate/core'
 import { describe, expect, it } from 'vitest'
 import { QUESTIONS, aboutText, fileText, readAbout, toldOn } from '../src/about.js'
 import { TABLES, WELCOME_LANGUAGES, wordsFor } from '../src/words/index.js'
@@ -96,6 +96,40 @@ describe('the welcome screens in other languages', () => {
 			expect(readAbout(note), code).toEqual(about)
 			expect(toldOn(note), code).toBe('2027-01-02')
 			expect(fileText(about, '2027-01-02', [], t), code).toContain(`## ${t('Our work')}\n`)
+		}
+	})
+})
+
+describe('the everyday screens in other languages', () => {
+	/** Every sentence those screens ask to have translated, either side of a choice included. */
+	function shown(): string[] {
+		const found = new Set<string>()
+		for (const name of [
+			'Chat.tsx',
+			'TabBar.tsx',
+			'TableView.tsx',
+			'WorkPanel.tsx',
+			'NgomateApp.tsx',
+			'useChat.ts',
+		]) {
+			for (const call of source(name).matchAll(/\bui\(\s*'((?:[^'\\]|\\.)*)'/g)) {
+				found.add(call[1] as string)
+			}
+		}
+		const titles = /const PAGE_TITLES[^{]*\{([^}]*)\}/.exec(source('NgomateApp.tsx'))?.[1] ?? ''
+		for (const title of titles.matchAll(/'([^']+)'/g)) found.add(title[1] as string)
+		for (const word of TABLE_WORDS) found.add(word)
+		for (const label of ['Chats', 'Tasks', 'Jobs', 'Today', 'Yesterday', 'Last 7 days', 'Earlier'])
+			found.add(label)
+		return [...found]
+	}
+
+	it('have every sentence in every language offered', () => {
+		const sentences = shown()
+		expect(sentences.length).toBeGreaterThan(80)
+		for (const { code } of WELCOME_LANGUAGES.filter((each) => each.code !== 'en')) {
+			const missing = sentences.filter((sentence) => !TABLES[code]?.[sentence])
+			expect(missing, code).toEqual([])
 		}
 	})
 })

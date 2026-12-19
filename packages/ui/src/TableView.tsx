@@ -2,6 +2,11 @@ import { type Table, findMarkdownTable, numberOf, retryableRows, tableToCsv } fr
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import type { NgomateHost } from './host.js'
 import { usePrimitives } from './primitives.js'
+import { printPart } from './print.js'
+import { useUi } from './words/context.js'
+import { WELCOME_LANGUAGES, wordsFor } from './words/index.js'
+
+const ALL_LANGUAGES = WELCOME_LANGUAGES.map(({ code }) => wordsFor(code))
 
 const LINK = /^https?:\/\/\S+$/i
 
@@ -72,6 +77,7 @@ export function TableView({
 	/** Rows that came back with nothing and can be run again. */
 	failed?: number
 }) {
+	const ui = useUi()
 	const { Button, Input } = usePrimitives()
 	const [order, setOrder] = useState<Order>(null)
 	const [filter, setFilter] = useState('')
@@ -97,21 +103,25 @@ export function TableView({
 			<div className="ngm-table-bar">
 				<h2>{title}</h2>
 				<Input
-					aria-label="Filter rows"
-					placeholder="Filter rows"
+					aria-label={ui('Filter rows')}
+					placeholder={ui('Filter rows')}
 					value={filter}
 					onChange={(event) => setFilter(event.target.value)}
 				/>
 				<output className="ngm-muted">
 					{shown.length === table.rows.length
-						? `${table.rows.length} rows`
-						: `${shown.length} of ${table.rows.length} rows`}
+						? ui('{n} rows', { n: table.rows.length })
+						: ui('{shown} of {total} rows', { shown: shown.length, total: table.rows.length })}
 				</output>
 				{onRequest && failed > 0 && !draft && (
-					<Button onClick={() => onRequest({ retry: true })}>Retry {failed} failed</Button>
+					<Button onClick={() => onRequest({ retry: true })}>
+						{ui('Retry {n} failed', { n: failed })}
+					</Button>
 				)}
 				{onRequest && !draft && (
-					<Button onClick={() => setDraft(table.rows.map((row) => [...row]))}>Edit cells</Button>
+					<Button onClick={() => setDraft(table.rows.map((row) => [...row]))}>
+						{ui('Edit cells')}
+					</Button>
 				)}
 				{onRequest && draft && (
 					<>
@@ -122,9 +132,9 @@ export function TableView({
 								setDraft(null)
 							}}
 						>
-							Save changes
+							{ui('Save changes')}
 						</Button>
-						<Button onClick={() => setDraft(null)}>Cancel</Button>
+						<Button onClick={() => setDraft(null)}>{ui('Cancel')}</Button>
 					</>
 				)}
 				<Button
@@ -134,12 +144,23 @@ export function TableView({
 							.then(() => setCopied(true), onProblem)
 					}
 				>
-					{copied ? 'Copied' : 'Copy as CSV'}
+					{copied ? ui('Copied') : ui('Copy as CSV')}
 				</Button>
+				{!draft && (
+					<Button
+						onClick={(event) => {
+							const view = event.currentTarget.closest('.ngm-table-view')
+							const shownTable = view?.querySelector('table')
+							if (shownTable) printPart(shownTable, title)
+						}}
+					>
+						{ui('Print or PDF')}
+					</Button>
+				)}
 				<Button
 					onClick={() => void host.saveDocument('table.csv', tableToCsv(ofShown)).catch(onProblem)}
 				>
-					Save as CSV
+					{ui('Save as CSV')}
 				</Button>
 			</div>
 			{onRequest && !draft && (
@@ -152,13 +173,13 @@ export function TableView({
 					}}
 				>
 					<Input
-						aria-label="Question for every row"
-						placeholder="Ask every row a question, as a new column"
+						aria-label={ui('Question for every row')}
+						placeholder={ui('Ask every row a question, as a new column')}
 						value={question}
 						onChange={(event) => setQuestion(event.target.value)}
 					/>
 					<Button type="submit" disabled={!question.trim()}>
-						Add column
+						{ui('Add column')}
 					</Button>
 				</form>
 			)}
@@ -218,7 +239,7 @@ export function TableView({
 						))}
 					</tbody>
 				</table>
-				{!draft && !shown.length && <p className="ngm-muted">No row has those words.</p>}
+				{!draft && !shown.length && <p className="ngm-muted">{ui('No row has those words.')}</p>}
 			</div>
 		</section>
 	)
@@ -242,6 +263,7 @@ export function TableTab({
 	/** Changes when the conversation is saved. */
 	version?: string
 }) {
+	const ui = useUi()
 	const [state, setState] = useState<
 		{ title: string; table: Table | null; failed: number } | 'loading'
 	>('loading')
@@ -260,7 +282,10 @@ export function TableTab({
 					title: conversation?.title || 'Table',
 					table,
 					failed:
-						(table && typeof asked === 'string' && retryableRows(table, asked)?.rows.length) || 0,
+						(table &&
+							typeof asked === 'string' &&
+							retryableRows(table, asked, ALL_LANGUAGES)?.rows.length) ||
+						0,
 				})
 			})
 			.catch(
@@ -273,8 +298,8 @@ export function TableTab({
 	}, [host, conversationId, index, version])
 
 	if (problem) return <p className="ngm-error">{problem}</p>
-	if (state === 'loading') return <p className="ngm-muted">Loading…</p>
-	if (!state.table) return <p className="ngm-muted">That answer has no table any more.</p>
+	if (state === 'loading') return <p className="ngm-muted">{ui('Loading…')}</p>
+	if (!state.table) return <p className="ngm-muted">{ui('That answer has no table any more.')}</p>
 	return (
 		<TableView
 			table={state.table}

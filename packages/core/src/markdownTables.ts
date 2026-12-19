@@ -68,8 +68,41 @@ export function tableToMarkdown(table: Table): string {
 	)
 }
 
+/** The words of a line without the marks for emphasis and code; a link keeps its address beside them. */
+export function inlinePlain(line: string) {
+	// Code and addresses are set aside first: their stars and underscores are part of them.
+	const kept: string[] = []
+	const keep = (text: string) => `\uE000${kept.push(text) - 1}\uE000`
+	return line
+		.replace(/!?\[([^\]]*)\]\(([^)\s]+)\)/g, (_, words: string, url: string) =>
+			words && words !== url ? `${words} (${url})` : url,
+		)
+		.replace(/`([^`]+)`/g, (_, code: string) => keep(code))
+		.replace(/https?:\/\/[^\s)]*[^\s)*_.,]/g, keep)
+		.replace(/(\*\*|__)([^\s*_](?:.*?[^\s])??)\1/g, '$2')
+		.replace(/(^|[^\w*])\*([^\s*](?:[^*]*[^\s*])?)\*(?![\w*])/g, '$1$2')
+		.replace(/\uE000(\d+)\uE000/g, (_, at: string) => kept[Number(at)] ?? '')
+}
+
+/**
+ * A cell a spreadsheet would run as a formula is kept as text. Cells hold words from web pages, and a
+ * formula can send what is in the sheet somewhere else. Only what calls something or reaches elsewhere is
+ * marked, so that amounts, phone numbers and names with @ stay as they are.
+ */
+const asText = (cell: string) =>
+	/^=|^[+\-@].*(?:[A-Za-z]\(|\||![$A-Z]+\d)/.test(cell) ? `'${cell}` : cell
+
+/** A table as tab separated text, which pastes into the cells of a spreadsheet or a document. */
+export function tableToTsv(table: Table): string {
+	const cell = (text: string) => asText(inlinePlain(text).replace(/[\t\r\n]+/g, ' '))
+	return [table.columns, ...table.rows].map((row) => row.map(cell).join('\t')).join('\n')
+}
+
 /** A table as CSV, quoted where a cell holds a comma, a quote or a line break. */
 export function tableToCsv(table: Table): string {
-	const cell = (text: string) => (/[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text)
+	const cell = (raw: string) => {
+		const text = asText(raw)
+		return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+	}
 	return [table.columns, ...table.rows].map((row) => row.map(cell).join(',')).join('\r\n')
 }

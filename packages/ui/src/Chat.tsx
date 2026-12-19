@@ -5,13 +5,17 @@ import {
 	type DataClass,
 	type PromptDefinition,
 	type TaskFile,
+	actsWhenOpened,
 	decide,
 	extractLinks,
 	findMarkdownTable,
+	plainText,
+	tableToTsv,
 } from '@ngomate/core'
 import {
 	type FormEvent,
 	type KeyboardEvent,
+	type ReactNode,
 	type UIEvent,
 	memo,
 	useCallback,
@@ -54,6 +58,7 @@ import {
 	reviewCovers,
 } from './policyCheck.js'
 import { usePrimitives } from './primitives.js'
+import { printPart } from './print.js'
 import { type Identifier, type IdentifierKind, addStandIns, standIn } from './standIns.js'
 import {
 	type ChatDeps,
@@ -64,7 +69,14 @@ import {
 	useChat,
 } from './useChat.js'
 import { WAVE_BARS, useVoice } from './useVoice.js'
+import { useUi } from './words/context.js'
 import { english, welcomeLanguage, wordsFor } from './words/index.js'
+
+/** The most words, in characters, that still read as a question about the links beside them. */
+const QUESTION_MAX = 300
+
+/** How much was written besides the addresses, so that a long list of them with a short question counts as short. */
+const wordsAround = (text: string) => text.replace(/https?:\/\/\S+/gi, '').trim().length
 
 /** The AI-use policy asking once whether this conversation may leave the computer. */
 const KIND_WORDS: Record<IdentifierKind, string> = {
@@ -319,7 +331,10 @@ function MessageMeta({
 	onEdit,
 	items,
 	note,
+	actions,
 }: {
+	/** What people reach for most, in view beside the menu that holds the rest. */
+	actions?: ReactNode
 	time?: string
 	/** Shown when pointing at the time. */
 	timeTitle?: string
@@ -328,6 +343,7 @@ function MessageMeta({
 	items: ActionItem[]
 	note?: string | null
 }) {
+	const ui = useUi()
 	const { Button } = usePrimitives()
 	return (
 		<div className="ngm-row ngm-message-meta">
@@ -341,8 +357,8 @@ function MessageMeta({
 				<Button
 					variant="quiet"
 					className="ngm-chip-remove"
-					aria-label="Retry"
-					title="Retry"
+					aria-label={ui('Retry')}
+					title={ui('Retry')}
 					onClick={onRetry}
 				>
 					<Icon path={ICONS.retry} size={14} />
@@ -352,14 +368,15 @@ function MessageMeta({
 				<Button
 					variant="quiet"
 					className="ngm-chip-remove"
-					aria-label="Edit message"
-					title="Edit message"
+					aria-label={ui('Edit message')}
+					title={ui('Edit message')}
 					onClick={onEdit}
 				>
 					<Icon path={ICONS.edit} size={14} />
 				</Button>
 			)}
-			<ActionMenu label="More actions" items={items} className="" />
+			{actions}
+			<ActionMenu label={ui('More actions')} items={items} className="" />
 		</div>
 	)
 }
@@ -377,13 +394,14 @@ function EditMessage({
 	onSend: (text: string) => void
 	onCancel: () => void
 }) {
+	const ui = useUi()
 	const { Button, TextArea } = usePrimitives()
 	const [value, setValue] = useState(text)
 	const send = () => value.trim() && onSend(value.trim())
 	return (
 		<div className="ngm-user-turn ngm-editing">
 			<TextArea
-				aria-label="Edit your message"
+				aria-label={ui('Edit your message')}
 				value={value}
 				rows={3}
 				autoFocus
@@ -398,14 +416,15 @@ function EditMessage({
 			/>
 			<div className="ngm-row ngm-message-meta">
 				<span className="ngm-muted">
-					Replaces this message and everything after it.
-					{changed.length > 0 && ` Already done, and not undone: ${changed.join(', ')}.`}
+					{ui('Replaces this message and everything after it.')}
+					{changed.length > 0 &&
+						` ${ui('Already done, and not undone: {list}.', { list: changed.join(', ') })}`}
 				</span>
 				<Button
 					variant="quiet"
 					className="ngm-chip-remove"
-					aria-label="Cancel"
-					title="Cancel"
+					aria-label={ui('Cancel')}
+					title={ui('Cancel')}
 					onClick={onCancel}
 				>
 					<Icon path={ICONS.close} size={14} />
@@ -413,8 +432,8 @@ function EditMessage({
 				<Button
 					variant="quiet"
 					className="ngm-chip-remove"
-					aria-label="Send again"
-					title="Send again"
+					aria-label={ui('Send again')}
+					title={ui('Send again')}
 					onClick={send}
 				>
 					<Icon path={ICONS.send} size={14} />
@@ -456,10 +475,14 @@ const MessageView = memo(function MessageView({
 	/** Opens an answer's table in a tab of its own. Left out where a host has no such tab. */
 	onOpenTable?: (index: number) => void
 }) {
+	const ui = useUi()
+	const { Button } = usePrimitives()
 	const [copied, setCopied] = useState(false)
+	const [copiedTable, setCopiedTable] = useState(false)
+	const answerRef = useRef<HTMLDivElement>(null)
 	const [editing, setEditing] = useState(false)
 	const copy = (text: string): ActionItem => ({
-		label: copied ? 'Copied' : 'Copy',
+		label: copied ? ui('Copied') : ui('Copy'),
 		onSelect: () => navigator.clipboard.writeText(text).then(() => setCopied(true), onProblem),
 	})
 	if (message.role === 'user') {
@@ -481,7 +504,7 @@ const MessageView = memo(function MessageView({
 				<div className="ngm-message ngm-user">{message.content}</div>
 				<MessageMeta
 					time={time}
-					note={unanswered ? 'No answer' : null}
+					note={unanswered ? ui('No answer') : null}
 					onRetry={onRetry}
 					onEdit={onEdit ? () => setEditing(true) : undefined}
 					items={[copy(message.content)]}
@@ -502,11 +525,44 @@ const MessageView = memo(function MessageView({
 		onSelect: () =>
 			void saveExport(host, answerDocument(text, notice), 'draft', format).catch(onProblem),
 	})
-	const hasTable = (findMarkdownTable(text)?.rows.length ?? 0) >= 3
+	const table = findMarkdownTable(text)
+	const actions = (
+		<>
+			<Button
+				variant="quiet"
+				className="ngm-meta-action"
+				title={ui('Without formatting marks, ready for a message or an email')}
+				onClick={() => void copy(plainText(text)).onSelect()}
+			>
+				{copied ? ui('Copied') : ui('Copy')}
+			</Button>
+			{table && table.rows.length > 0 && (
+				<>
+					{onOpenTable && (
+						<Button variant="quiet" className="ngm-meta-action" onClick={() => onOpenTable(index)}>
+							{ui('Open as table')}
+						</Button>
+					)}
+					<Button
+						variant="quiet"
+						className="ngm-meta-action"
+						title={ui('Paste it into a spreadsheet or a document')}
+						onClick={() =>
+							navigator.clipboard
+								.writeText(tableToTsv(table))
+								.then(() => setCopiedTable(true), onProblem)
+						}
+					>
+						{copiedTable ? ui('Table copied') : ui('Copy table')}
+					</Button>
+				</>
+			)}
+		</>
+	)
 	return (
 		<div className="ngm-message ngm-assistant">
 			{/* Model text is never rendered as HTML, and its links do not navigate this window. */}
-			<div className="ngm-answer-text">
+			<div className="ngm-answer-text" ref={answerRef}>
 				<Markdown
 					remarkPlugins={[remarkGfm]}
 					components={{
@@ -525,14 +581,18 @@ const MessageView = memo(function MessageView({
 			<MessageMeta
 				time={time}
 				timeTitle={notice?.timing ? describeTiming(notice.timing) : undefined}
+				actions={actions}
 				items={[
-					copy(text),
-					...(onOpenTable && hasTable
-						? [{ label: 'Open as table', onSelect: () => onOpenTable(index) }]
-						: []),
-					...(host.saveFile ? [save('Save as Word', 'word')] : []),
-					save('Save as Markdown', 'markdown'),
-					...(onRetry ? [{ label: 'Retry', onSelect: onRetry }] : []),
+					{
+						label: ui('Print or save as PDF'),
+						onSelect: () => {
+							const answer = answerRef.current
+							if (answer) printPart(answer, host.appName)
+						},
+					},
+					...(host.saveFile ? [save(ui('Save as Word'), 'word')] : []),
+					save(ui('Save as Markdown'), 'markdown'),
+					...(onRetry ? [{ label: ui('Retry'), onSelect: onRetry }] : []),
 				]}
 			/>
 		</div>
@@ -619,6 +679,7 @@ export function Chat({
 	tableRequest?: TableRequest
 	onTableTaken?: () => void
 }) {
+	const ui = useUi()
 	const { Button, Checkbox, TextArea, Chip, Dialog, Select } = usePrimitives()
 	const chat = useChat(deps, conversationId)
 	const openTable = useMemo(
@@ -723,9 +784,16 @@ export function Chat({
 
 	/** Follows the end of the chat, until the person scrolls up to read; sending follows it again. */
 	const following = useRef(true)
+	const [scrolledUp, setScrolledUp] = useState(false)
 	const onScroll = (event: UIEvent<HTMLDivElement>) => {
 		const box = event.currentTarget
 		following.current = box.scrollHeight - box.scrollTop - box.clientHeight < 48
+		setScrolledUp(!following.current)
+	}
+	const toLatest = () => {
+		following.current = true
+		setScrolledUp(false)
+		bottom.current?.scrollIntoView?.({ block: 'end' })
 	}
 	const shownCount = useRef(0)
 	// biome-ignore lint/correctness/useExhaustiveDependencies: scrolls when any of these change
@@ -868,7 +936,22 @@ export function Chat({
 	}, [answering, documents, take])
 	const linksInText = useMemo(() => extractLinks(text), [text])
 
-	const submit = async (event?: FormEvent) => {
+	// Links with a question are meant to be read: with two or more, sending follows them. One link stays
+	// a mention, so that "write an email with our website" does not become a table, and so does a long
+	// text with links in it, such as a pasted email to translate.
+	const followsOnSend =
+		linksInText.length > 1 &&
+		wordsAround(text) <= QUESTION_MAX &&
+		Boolean(deps.host.fetchText) &&
+		Boolean(deps.settings.model) &&
+		!task &&
+		!prompt &&
+		!documents.length &&
+		!chat.conversation.documents?.length &&
+		!linksInText.some(actsWhenOpened) &&
+		!(draft && !draft.saved)
+
+	const submit = async (event?: FormEvent, asText = false) => {
 		event?.preventDefault()
 		// An answer to a question about their work goes into the note, not to the model.
 		if (answering) {
@@ -890,10 +973,15 @@ export function Chat({
 		setDocuments([])
 		setTask(undefined)
 		setPrompt(undefined)
-		await chat.send(text.trim(), options)
+		if (followsOnSend && !asText && navigator.onLine !== false) await chat.followPasted(text.trim())
+		else await chat.send(text.trim(), options)
 	}
 
 	const onKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+		if (event.key === 'Escape' && chat.busy && !event.nativeEvent.isComposing) {
+			event.preventDefault()
+			chat.stop()
+		}
 		if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
 			event.preventDefault()
 			submit()
@@ -1003,7 +1091,7 @@ export function Chat({
 			}
 	return (
 		<div className={drop.over ? 'ngm-chat ngm-chat-dropping' : 'ngm-chat'} {...drop.handlers}>
-			{drop.over && <div className="ngm-drop-hint">Drop to attach</div>}
+			{drop.over && <div className="ngm-drop-hint">{ui('Drop to attach')}</div>}
 			{draft && making && (
 				<DraftCard
 					draft={draft}
@@ -1123,14 +1211,14 @@ export function Chat({
 				{chat.busy && (!chat.streaming || whole) && !chat.pendingWrite && (
 					<output className="ngm-tool-line ngm-working">
 						{chat.streaming
-							? 'Writing the answer…'
+							? ui('Writing the answer…')
 							: chat.startingModel
-								? 'Starting the model. This can take a minute…'
+								? ui('Starting the model. This can take a minute…')
 								: chat.readingDocument
-									? 'Reading your document. A long one can take a minute…'
+									? ui('Reading your document. A long one can take a minute…')
 									: chat.activity
-										? `Using ${chat.activity}…`
-										: 'Thinking…'}
+										? ui('Using {tool}…', { tool: chat.activity })
+										: ui('Thinking…')}
 					</output>
 				)}
 				{making &&
@@ -1139,27 +1227,27 @@ export function Chat({
 					lastAnswer > lastQuestion &&
 					(makeFrom ? (
 						<div className="ngm-row">
-							<Button onClick={() => startDraft('task')}>As a task you run again</Button>
-							<Button onClick={() => startDraft('job')}>As a job on a schedule</Button>
+							<Button onClick={() => startDraft('task')}>{ui('As a task you run again')}</Button>
+							<Button onClick={() => startDraft('job')}>{ui('As a job on a schedule')}</Button>
 							<Button variant="quiet" onClick={() => setMakeFrom(false)}>
-								Cancel
+								{ui('Cancel')}
 							</Button>
 						</div>
 					) : (
 						<div className="ngm-row">
 							<Button variant="quiet" className="ngm-ai" onClick={() => setMakeFrom(true)}>
 								<Icon path={ICONS.spark} size={14} />
-								Make a task or job from this
+								{ui('Make a task or job from this')}
 							</Button>
 						</div>
 					))}
 				{confirmRetry && (
 					<Dialog
-						title="Try again?"
+						title={ui('Try again?')}
 						onClose={() => setConfirmRetry(false)}
 						actions={
 							<>
-								<Button onClick={() => setConfirmRetry(false)}>Cancel</Button>
+								<Button onClick={() => setConfirmRetry(false)}>{ui('Cancel')}</Button>
 								<Button
 									variant="primary"
 									onClick={() => {
@@ -1167,12 +1255,14 @@ export function Chat({
 										void chat.retry(makingNow)
 									}}
 								>
-									Try again
+									{ui('Try again')}
 								</Button>
 							</>
 						}
 					>
-						<p>Already done, and not undone: {changedSinceAsked.join(', ')}.</p>
+						<p>
+							{ui('Already done, and not undone: {list}.', { list: changedSinceAsked.join(', ') })}
+						</p>
 					</Dialog>
 				)}
 				{chat.pendingWrite && <WriteConfirmation request={chat.pendingWrite} />}
@@ -1195,6 +1285,13 @@ export function Chat({
 				<div ref={bottom} />
 			</div>
 
+			{scrolledUp && chat.conversation.messages.length > 0 && (
+				<div className="ngm-jump">
+					<Button className="ngm-jump-button" onClick={toLatest}>
+						<Icon path={ICONS.down} size={14} /> {ui('Newest message')}
+					</Button>
+				</div>
+			)}
 			<form className="ngm-composer" onSubmit={submit}>
 				{/* One line for everything attached: each a chip with its own ×. */}
 				{(task || prompt || Boolean(chat.conversation.documents?.length)) && (
@@ -1217,29 +1314,35 @@ export function Chat({
 								// biome-ignore lint/suspicious/noArrayIndexKey: two files can share a name
 								key={index}
 								className="ngm-attached"
-								title="Read again with each message in this conversation."
+								title={ui('Read again with each message in this conversation.')}
 							>
 								<Chip>{document.name}</Chip>
-								{remove(`Stop using ${document.name}`, () => chat.removeDocument(index), chat.busy)}
+								{remove(
+									ui('Stop using {name}', { name: document.name }),
+									() => chat.removeDocument(index),
+									chat.busy,
+								)}
 							</span>
 						))}
 					</div>
 				)}
-				{reading && <output className="ngm-muted">Reading {reading}…</output>}
+				{reading && (
+					<output className="ngm-muted">{ui('Reading {name}…', { name: reading })}</output>
+				)}
 				{documents.length > 0 && (
 					<div className="ngm-chip-line ngm-files">
 						{documents.map((document, index) => (
 							// biome-ignore lint/suspicious/noArrayIndexKey: two files can share a name
 							<span className="ngm-attached" key={index}>
 								<Chip>{document.name}</Chip>
-								{remove(`Remove ${document.name}`, () =>
+								{remove(ui('Remove {name}', { name: document.name }), () =>
 									setDocuments((known) => known.filter((_, at) => at !== index)),
 								)}
 								{policy && (
-									<span className="ngm-inline ngm-counts-as" title="Counts as">
+									<span className="ngm-inline ngm-counts-as" title={ui('Counts as')}>
 										<Icon path={ICONS.shield} size={14} />
 										<Select
-											aria-label="Counts as"
+											aria-label={ui('Counts as')}
 											value={documentClass(document, deps.settings.labels)}
 											onChange={(event) => {
 												const dataClass = event.target.value as DataClass
@@ -1257,23 +1360,25 @@ export function Chat({
 									</span>
 								)}
 								{document.scanned && (
-									<span className="ngm-muted">Read from a scan: check names and figures.</span>
+									<span className="ngm-muted">
+										{ui('Read from a scan: check names and figures.')}
+									</span>
 								)}
 								{(document.unreadPages ?? 0) > 0 && (
 									<span className="ngm-muted">
 										{document.unreadPages === 1
-											? '1 page could not be read.'
-											: `${document.unreadPages} pages could not be read.`}
+											? ui('1 page could not be read.')
+											: ui('{n} pages could not be read.', { n: document.unreadPages ?? 0 })}
 									</span>
 								)}
 								{document.truncated ? (
 									<span className="ngm-muted">
-										Very long: only the first part of the file can be read.
+										{ui('Very long: only the first part of the file can be read.')}
 									</span>
 								) : (
 									document.text.length > chat.documentLimit && (
 										<span className="ngm-muted">
-											Long: it reads the parts closest to each message.
+											{ui('Long: it reads the parts closest to each message.')}
 										</span>
 									)
 								)}
@@ -1289,7 +1394,7 @@ export function Chat({
 							as personal.
 						</span>
 						<Button disabled={chat.busy} onClick={() => void chat.setCountsAs('personal')}>
-							Count it as personal
+							{ui('Count it as personal')}
 						</Button>
 					</output>
 				)}
@@ -1303,16 +1408,16 @@ export function Chat({
 							disabled={chat.busy}
 							onClick={() => void chat.setCountsAs(undefined)}
 						>
-							Undo
+							{ui('Undo')}
 						</Button>
 					</div>
 				)}
 				{/* Said before anything is typed, with the way there, not only after a failed send. */}
 				{!deps.settings.model && onChooseModel && (
 					<div className="ngm-chip-line ngm-no-model">
-						<span>No model yet, so nothing can be answered.</span>
+						<span>{ui('No model yet, so nothing can be answered.')}</span>
 						<Button variant="primary" onClick={onChooseModel}>
-							Choose a model
+							{ui('Choose a model')}
 						</Button>
 					</div>
 				)}
@@ -1325,7 +1430,7 @@ export function Chat({
 								checked={keepHere}
 								onChange={(event) => void chat.setKeepHere(event.target.checked)}
 							/>
-							<span>Keep this one on this computer</span>
+							<span>{ui('Keep this one on this computer')}</span>
 						</label>
 					</div>
 				)}
@@ -1353,7 +1458,7 @@ export function Chat({
 				)}
 				{voice.needsSetup && !onCard && !skillAsks && (
 					<Dialog
-						title={welcome('Speak instead of typing')}
+						title={ui('Speak instead of typing')}
 						onClose={voice.dismissSetup}
 						actions={
 							<>
@@ -1383,34 +1488,48 @@ export function Chat({
 				{!chat.busy && !answering && !task && linksInText.length > 0 && (
 					<div className="ngm-chip-line ngm-links-found">
 						<span className="ngm-muted">
-							{linksInText.length === 1 ? '1 link found.' : `${linksInText.length} links found.`}
+							{navigator.onLine === false
+								? ui('You are offline, so links cannot be read now. Your model still answers.')
+								: followsOnSend
+									? ui('{n} links found. Sending reads each one and answers in a table.', {
+											n: linksInText.length,
+										})
+									: linksInText.length === 1
+										? ui('1 link found.')
+										: ui('{n} links found.', { n: linksInText.length })}
 						</span>
 						<Button
 							variant="quiet"
+							disabled={navigator.onLine === false && !followsOnSend}
 							onClick={() => {
+								if (followsOnSend) return void submit(undefined, true)
 								const pasted = text.trim()
 								setText('')
 								void chat.followPasted(pasted)
 							}}
 						>
-							Follow {linksInText.length === 1 ? 'it' : 'them'} and answer
+							{followsOnSend
+								? ui('Send as text only')
+								: linksInText.length === 1
+									? ui('Follow it and answer')
+									: ui('Follow them and answer')}
 						</Button>
 					</div>
 				)}
 				{/* One frame for the text and its actions, so no row of buttons sits under it. */}
 				<div className="ngm-composer-box" ref={composerBox}>
 					<TextArea
-						aria-label="Message"
+						aria-label={ui('Message')}
 						value={text}
 						rows={1}
 						placeholder={
 							answering
 								? knowing.step.at === 'adding'
-									? welcome('Paste notes or a link, then press Enter')
-									: welcome('Answer here, or press the microphone')
+									? ui('Paste notes or a link, then press Enter')
+									: ui('Answer here, or press the microphone')
 								: task
 									? task.ask
-									: welcome('Write a message')
+									: ui('Write a message')
 						}
 						onChange={(event) => setText(event.target.value)}
 						onKeyDown={onKey}
@@ -1420,12 +1539,14 @@ export function Chat({
 							<Button
 								variant="quiet"
 								className={`ngm-icon-button${voice.status.kind === 'listening' ? ' ngm-listening' : ''}`}
-								aria-label={voice.status.kind === 'listening' ? 'Stop and write it down' : 'Speak'}
+								aria-label={
+									voice.status.kind === 'listening' ? ui('Stop and write it down') : ui('Speak')
+								}
 								aria-pressed={voice.status.kind === 'listening'}
 								title={
 									voice.status.kind === 'listening'
-										? 'Stop and write it down'
-										: 'Speak instead of typing'
+										? ui('Stop and write it down')
+										: ui('Speak instead of typing')
 								}
 								disabled={voice.status.kind === 'writing' || voice.status.kind === 'getting-ready'}
 								onClick={() => void voice.press()}
@@ -1436,8 +1557,8 @@ export function Chat({
 						<Button
 							variant="quiet"
 							className="ngm-icon-button"
-							aria-label="Attach document"
-							title="Attach a document"
+							aria-label={ui('Attach document')}
+							title={ui('Attach a document')}
 							onClick={attach}
 							disabled={chat.busy}
 						>
@@ -1446,8 +1567,8 @@ export function Chat({
 						{chat.busy ? (
 							<Button
 								className="ngm-icon-button"
-								aria-label="Stop"
-								title="Stop"
+								aria-label={ui('Stop')}
+								title={ui('Stop')}
 								onClick={chat.stop}
 							>
 								<Icon path={ICONS.stop} />
@@ -1457,8 +1578,8 @@ export function Chat({
 								type="submit"
 								variant="primary"
 								className="ngm-icon-button"
-								aria-label="Send"
-								title="Send (Enter)"
+								aria-label={ui('Send')}
+								title={ui('Send (Enter)')}
 							>
 								<Icon path={ICONS.send} />
 							</Button>

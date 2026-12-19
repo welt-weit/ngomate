@@ -1,4 +1,5 @@
 import type { LinkRow, LinkRun, LinkStatus } from './linkRun.js'
+import { type Say, sayEnglish, sayWhy } from './tableWords.js'
 
 /**
  * One question put to each page that was read, with the answer kept beside the words it came from. The
@@ -131,16 +132,17 @@ const cell = (text = '') =>
 		.trim()
 
 /** Every link as a row, in the order they were written. Pages not read say why instead of an answer. */
-export function answerTable(answers: LinkAnswer[], skipped = 0): string {
-	const lines = ['| Link | Answer | Source quote | Result |', '| --- | --- | --- | --- |']
+export function answerTable(answers: LinkAnswer[], skipped = 0, say: Say = sayEnglish): string {
+	const heads = ['Link', 'Answer', 'Source quote', 'Result'].map((head) => cell(say(head)))
+	const lines = [`| ${heads.join(' | ')} |`, '| --- | --- | --- | --- |']
 	for (const each of answers) {
 		const result = each.verdict
-			? WORD[each.verdict]
-			: `${STATUS_WORD[each.status]}${each.why ? `: ${each.why}` : ''}`
+			? say(WORD[each.verdict])
+			: `${say(STATUS_WORD[each.status])}${each.why ? `: ${sayWhy(each.why, say)}` : ''}`
 		lines.push(
 			`| ${cell(each.url)} | ${cell(each.answer)} | ${each.quote ? `"${cell(each.quote)}"` : ''} | ${cell(result)} |`,
 		)
 	}
-	if (skipped) lines.push('', `${skipped} more links were not followed.`)
+	if (skipped) lines.push('', say('{n} more links were not followed.', { n: skipped }))
 	return lines.join('\n')
 }
