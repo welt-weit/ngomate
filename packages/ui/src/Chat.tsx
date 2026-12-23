@@ -48,13 +48,11 @@ import {
 	composerStatus,
 	documentClass,
 	effectivePolicy,
-	keptHereText,
 	labelled,
 	looksPersonal,
 	modelApproved,
 	onThisComputer,
 	ownPolicy,
-	policyNoticeText,
 	reviewCovers,
 } from './policyCheck.js'
 import { usePrimitives } from './primitives.js'
@@ -99,8 +97,9 @@ function LeaveConfirmation({
 		resolve: (answer: LeaveAnswer) => void
 	}
 }) {
+	const ui = useUi()
 	const { Button, Checkbox, Input } = usePrimitives()
-	const where = request.notice.where.includes('model') ? 'the model server' : 'a connector'
+	const toModel = request.notice.where.includes('model')
 	const redact = request.notice.action === 'redact'
 	const [items, setItems] = useState(() => request.found.map((each) => ({ ...each, take: true })))
 	const [name, setName] = useState('')
@@ -116,17 +115,23 @@ function LeaveConfirmation({
 		<div
 			className="ngm-confirm"
 			role="alertdialog"
-			aria-label="Confirm before it leaves this computer"
+			aria-label={ui('Confirm before it leaves this computer')}
 		>
-			<strong>Send this conversation to {where}?</strong>
+			<strong>
+				{toModel
+					? ui('Send this conversation to the model server?')
+					: ui('Send this conversation to a connector?')}
+			</strong>
 			<p className="ngm-muted">
-				It holds {CLASS_WORDS[request.notice.dataClass].toLowerCase()}
+				{ui('Data class: {class}.', { class: ui(CLASS_WORDS[request.notice.dataClass]) })}{' '}
 				{redact
-					? '. Your AI-use policy lets it leave only without names or anything else that says who someone is.'
-					: ', which your AI-use policy lets leave this computer only once you confirm.'}{' '}
-				What you tick goes out as a stand-in such as [PERSON_1], in the message, its documents and
-				what was said before; the real ones stay here and are shown again in the answer. You are
-				asked once in this conversation.
+					? ui(
+							'Your AI-use policy lets it leave only without names or anything else that says who someone is.',
+						)
+					: ui('Your AI-use policy lets it leave this computer only once you confirm.')}{' '}
+				{ui(
+					'What you tick goes out as a stand-in such as [PERSON_1], in the message, its documents and what was said before; the real ones stay here and are shown again in the answer. You are asked once in this conversation.',
+				)}
 			</p>
 			{items.length > 0 && (
 				<div className="ngm-stand-ins">
@@ -143,7 +148,7 @@ function LeaveConfirmation({
 								}
 							/>
 							<span>
-								{each.text} <span className="ngm-muted">({KIND_WORDS[each.kind]})</span>
+								{each.text} <span className="ngm-muted">({ui(KIND_WORDS[each.kind])})</span>
 							</span>
 						</label>
 					))}
@@ -151,8 +156,8 @@ function LeaveConfirmation({
 			)}
 			<div className="ngm-row">
 				<Input
-					aria-label="A name to take out"
-					placeholder="For example: a name it did not find"
+					aria-label={ui('A name to take out')}
+					placeholder={ui('For example: a name it did not find')}
 					value={name}
 					onChange={(event) => setName(event.target.value)}
 					onKeyDown={(event) => {
@@ -163,25 +168,26 @@ function LeaveConfirmation({
 					}}
 				/>
 				<Button onClick={add} disabled={!name.trim()}>
-					Take out
+					{ui('Take out')}
 				</Button>
 			</div>
 			{request.message && (
 				<p className="ngm-stand-in-preview">
-					<span className="ngm-muted">Your message leaves as: </span>
+					<span className="ngm-muted">{ui('Your message leaves as: ')}</span>
 					{leaving}
 				</p>
 			)}
 			{redact && (
 				<p className="ngm-muted">
-					Names are found only when you add them, and a role and a place can still say who someone
-					is: you are the check.
+					{ui(
+						'Names are found only when you add them, and a role and a place can still say who someone is: you are the check.',
+					)}
 				</p>
 			)}
 			<div className="ngm-row">
-				<Button onClick={() => request.resolve(false)}>Don't send</Button>
+				<Button onClick={() => request.resolve(false)}>{ui("Don't send")}</Button>
 				<Button variant="primary" onClick={() => request.resolve({ takeOut })}>
-					Send
+					{ui('Send')}
 				</Button>
 			</div>
 		</div>
@@ -189,14 +195,19 @@ function LeaveConfirmation({
 }
 
 function WriteConfirmation({ request }: { request: PendingWrite }) {
+	const ui = useUi()
 	const { Button } = usePrimitives()
 	const isMemory = request.tool === 'save_memory'
 	return (
-		<div className="ngm-confirm" role="alertdialog" aria-label="Confirm this action">
-			<strong>{isMemory ? 'Save this note?' : `Allow ${request.tool}?`}</strong>
+		<div className="ngm-confirm" role="alertdialog" aria-label={ui('Confirm this action')}>
+			<strong>
+				{isMemory ? ui('Save this note?') : ui('Allow {tool}?', { tool: request.tool })}
+			</strong>
 			{isMemory ? (
 				<>
-					<p className="ngm-muted">Name: {String(request.args.name ?? '')}</p>
+					<p className="ngm-muted">
+						{ui('Name: {name}', { name: String(request.args.name ?? '') })}
+					</p>
 					<pre className="ngm-pre">{String(request.args.text ?? '')}</pre>
 				</>
 			) : (
@@ -215,17 +226,18 @@ function WriteConfirmation({ request }: { request: PendingWrite }) {
 					))
 				) : (
 					<Button variant="primary" onClick={() => request.resolve(true)}>
-						Allow
+						{ui('Allow')}
 					</Button>
 				)}
-				<Button onClick={() => request.resolve(false)}>Don't allow</Button>
+				<Button onClick={() => request.resolve(false)}>{ui("Don't allow")}</Button>
 			</div>
 		</div>
 	)
 }
 
 function Notice({ notice }: { notice: AnswerNotice }) {
-	const lines = noticeLines(notice)
+	const ui = useUi()
+	const lines = noticeLines(notice, ui)
 	if (!lines.length) return null
 	return (
 		<div className="ngm-notice">
@@ -523,7 +535,7 @@ const MessageView = memo(function MessageView({
 	const save = (label: string, format: ExportFormat) => ({
 		label,
 		onSelect: () =>
-			void saveExport(host, answerDocument(text, notice), 'draft', format).catch(onProblem),
+			void saveExport(host, answerDocument(text, notice, ui), 'draft', format).catch(onProblem),
 	})
 	const table = findMarkdownTable(text)
 	const actions = (
@@ -1353,7 +1365,7 @@ export function Chat({
 										>
 											{DATA_CLASSES.map((each) => (
 												<option key={each} value={each}>
-													{CLASS_WORDS[each]}
+													{ui(CLASS_WORDS[each])}
 												</option>
 											))}
 										</Select>
@@ -1401,7 +1413,9 @@ export function Chat({
 				{countsAs && (
 					<div className="ngm-chip-line ngm-policy-warning">
 						<span className="ngm-muted">
-							This conversation counts as {CLASS_WORDS[countsAs].toLowerCase()}, as you said.
+							{ui('You said this conversation counts as: {class}.', {
+								class: ui(CLASS_WORDS[countsAs]),
+							})}
 						</span>
 						<Button
 							variant="quiet"

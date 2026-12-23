@@ -14,6 +14,7 @@ import {
 } from '@ngomate/core'
 import type { ModelChoice, NgomateHost, PolicyLabels, PolicyNotice, ReviewedFor } from './host.js'
 import { findIdentifiers } from './standIns.js'
+import { type Translate, english, inContext } from './words/index.js'
 
 /**
  * Whether the model runs on this computer: the bundled one, or a model server on this computer (Ollama, a
@@ -82,44 +83,80 @@ export function policyNotice(
 	}
 }
 
-const TEMPLATE_WORDS: Record<string, string> = {
-	open: 'Open',
-	standard: 'Standard',
-	strict: 'Strict',
-	custom: 'own',
-}
-
 /** The line under an answer the person chose to keep on this computer. */
-export function keptHereText(kept: { model?: string }): string {
+export function keptHereText(kept: { model?: string }, ui: Translate = english): string {
 	return kept.model
-		? `Kept on this computer, as you chose: answered by ${kept.model} instead of your model server, which may answer less well, and no connector was called.`
-		: 'Kept on this computer, as you chose: no connector was called.'
+		? ui(
+				'Kept on this computer, as you chose: answered by {model} instead of your model server, which may answer less well, and no connector was called.',
+				{ model: kept.model },
+			)
+		: ui('Kept on this computer, as you chose: no connector was called.')
 }
 
 /** The line under an answer, in plain words: what the policy did, or would have done. */
-export function policyNoticeText(notice: PolicyNotice): string {
-	const name = TEMPLATE_WORDS[notice.template ?? 'custom'] ?? 'own'
-	const under = `Under your ${name} policy`
-	const held = `it holds ${CLASS_WORDS[notice.dataClass].toLowerCase()}`
+export function policyNoticeText(notice: PolicyNotice, ui: Translate = english): string {
+	const template = notice.template ?? 'custom'
+	const under =
+		template === 'open' || template === 'standard' || template === 'strict'
+			? ui('Under your {name} policy', {
+					name: ui(inContext('policy', `${template[0]?.toUpperCase()}${template.slice(1)}`)),
+				})
+			: ui('Under your own policy')
+	const held = ui('it holds {class}', { class: ui(CLASS_WORDS[notice.dataClass].toLowerCase()) })
 	const would = notice.observed
 	const model = notice.where.includes('model')
 	const connector = notice.where.includes('connector')
-	const what = [model ? 'the model server' : '', connector ? 'a connector' : '']
-		.filter(Boolean)
-		.join(' and ')
+	const phrase = (preposition: 'from' | 'to') => {
+		if (model && connector) {
+			return preposition === 'from'
+				? ui('from the model server and a connector')
+				: ui('to the model server and a connector')
+		}
+		if (model)
+			return preposition === 'from' ? ui('from the model server') : ui('to the model server')
+		return preposition === 'from' ? ui('from a connector') : ui('to a connector')
+	}
+	const sentence = (wasText: string, wouldText: string, values: Record<string, string>) =>
+		ui(would ? wouldText : wasText, { under, held, ...values })
 	if (notice.action === 'block')
-		return `${under} this conversation ${would ? 'would have been' : 'was'} kept from ${what}: ${held}, which it never uses.`
+		return sentence(
+			'{under} this conversation was kept {from}: {held}, which it never uses.',
+			'{under} this conversation would have been kept {from}: {held}, which it never uses.',
+			{ from: phrase('from') },
+		)
 	if (notice.action === 'allow_with_review')
-		return `${under} you ${would ? 'would have been' : 'were'} asked before it went to ${what}: ${held}.`
+		return sentence(
+			'{under} you were asked before it went {to}: {held}.',
+			'{under} you would have been asked before it went {to}: {held}.',
+			{ to: phrase('to') },
+		)
 	if (notice.action === 'redact')
-		return `${under} you ${would ? 'would have been' : 'were'} asked to take out names and what else identifies people before it went to ${what}: ${held}.`
+		return sentence(
+			'{under} you were asked to take out names and what else identifies people before it went {to}: {held}.',
+			'{under} you would have been asked to take out names and what else identifies people before it went {to}: {held}.',
+			{ to: phrase('to') },
+		)
 	const stayed = model
-		? `${would ? 'would have stayed' : 'stayed'} on the local model instead of reaching the model server${connector ? ', and called no connector' : ''}`
-		: `${would ? 'would have called' : 'called'} no connector`
+		? connector
+			? sentence(
+					'{under} this conversation stayed on the local model instead of reaching the model server, and called no connector: {held}.',
+					'{under} this conversation would have stayed on the local model instead of reaching the model server, and called no connector: {held}.',
+					{},
+				)
+			: sentence(
+					'{under} this conversation stayed on the local model instead of reaching the model server: {held}.',
+					'{under} this conversation would have stayed on the local model instead of reaching the model server: {held}.',
+					{},
+				)
+		: sentence(
+				'{under} this conversation called no connector: {held}.',
+				'{under} this conversation would have called no connector: {held}.',
+				{},
+			)
 	const by = notice.localModel
-		? ` It was answered by ${notice.localModel} on this computer, which may answer less well than your model server.`
+		? ` ${ui('It was answered by {model} on this computer, which may answer less well than your model server.', { model: notice.localModel })}`
 		: ''
-	return `${under} this conversation ${stayed}: ${held}.${by}`
+	return `${stayed}${by}`
 }
 
 /** One line of the record of use: what was held back, never what the conversation said. */

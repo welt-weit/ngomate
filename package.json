@@ -27,7 +27,11 @@
 		"release": "node scripts/release.mjs cut",
 		"release:check": "node scripts/release.mjs check",
 		"release:publish": "node scripts/release.mjs publish",
-		"promote": "node scripts/release.mjs promote"
+		"promote": "node scripts/release.mjs promote",
+		"words:new": "node scripts/words.mjs new",
+		"words:extract": "node scripts/words.mjs extract",
+		"words:build": "node scripts/words.mjs build",
+		"words:check": "node scripts/words.mjs check"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "1.9.4",

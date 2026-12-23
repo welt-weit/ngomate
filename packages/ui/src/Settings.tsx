@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from 'react'
 import type { NgomateHost, Settings } from './host.js'
 import { usePrimitives } from './primitives.js'
+import { useUi } from './words/context.js'
 
 export type SettingsSection = 'you' | 'model' | 'addons' | 'tools' | 'policy' | 'team' | 'about'
 
@@ -10,11 +11,12 @@ function YouSection({
 	onChange,
 }: { settings: Settings; onChange: (settings: Settings) => void }) {
 	const { Button, Input } = usePrimitives()
+	const ui = useUi()
 	const [name, setName] = useState(settings.yourName ?? '')
 	const [saved, setSaved] = useState(false)
 	return (
 		<section className="ngm-panel">
-			<h2>You</h2>
+			<h2>{ui('You')}</h2>
 			<form
 				className="ngm-form"
 				onSubmit={(event) => {
@@ -24,7 +26,7 @@ function YouSection({
 				}}
 			>
 				<label>
-					Your name, as your teams see it
+					{ui('Your name, as your teams see it')}
 					<Input
 						value={name}
 						onChange={(event) => {
@@ -34,11 +36,12 @@ function YouSection({
 					/>
 				</label>
 				<p className="ngm-muted">
-					Shown to a team as who set it up. It stays on this computer otherwise. NGOmate has no
-					account: there is nothing else about you to set.
+					{ui(
+						'Shown to a team as who set it up. It stays on this computer otherwise. NGOmate has no account: there is nothing else about you to set.',
+					)}
 				</p>
 				<div className="ngm-row">
-					<Button type="submit">{saved ? 'Saved' : 'Save'}</Button>
+					<Button type="submit">{saved ? ui('Saved') : ui('Save')}</Button>
 				</div>
 			</form>
 		</section>
@@ -47,16 +50,18 @@ function YouSection({
 
 function AboutSection({ host, onCheckUpdates }: { host: NgomateHost; onCheckUpdates: () => void }) {
 	const { Button } = usePrimitives()
+	const ui = useUi()
 	return (
 		<section className="ngm-panel">
-			<h2>About {host.appName}</h2>
+			<h2>{ui('About {name}', { name: host.appName })}</h2>
 			<p className="ngm-muted">
-				An assistant that runs on your own computer, with your documents, your notes and the tools
-				you connect.
+				{ui(
+					'An assistant that runs on your own computer, with your documents, your notes and the tools you connect.',
+				)}
 			</p>
 			{host.checkForUpdate && (
 				<div className="ngm-row">
-					<Button onClick={onCheckUpdates}>Check for updates</Button>
+					<Button onClick={onCheckUpdates}>{ui('Check for updates')}</Button>
 				</div>
 			)}
 		</section>

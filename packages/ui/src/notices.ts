@@ -1,5 +1,6 @@
 import type { AnswerNotice } from './host.js'
 import { keptHereText, policyNoticeText } from './policyCheck.js'
+import { type Translate, english } from './words/index.js'
 
 export type NoticeLine = {
 	text: string
@@ -13,83 +14,112 @@ export type NoticeLine = {
  * What the checks have to say about an answer, in words. One list for the screen and for an exported
  * file, so a warning cannot be worded two ways or get lost on the way out.
  */
-export function noticeLines(notice: AnswerNotice): NoticeLine[] {
+export function noticeLines(notice: AnswerNotice, ui: Translate = english): NoticeLine[] {
 	const lines: NoticeLine[] = []
 	const say = (text: string) => lines.push({ text })
-	if (notice.policy) lines.push({ text: policyNoticeText(notice.policy), policy: true })
-	if (notice.keptHere) lines.push({ text: keptHereText(notice.keptHere), policy: true })
+	const join = (names: string[]) => names.join(', ')
+	if (notice.policy) lines.push({ text: policyNoticeText(notice.policy, ui), policy: true })
+	if (notice.keptHere) lines.push({ text: keptHereText(notice.keptHere, ui), policy: true })
 	if ((notice.tookOut ?? 0) > 0) {
 		lines.push({
 			text:
 				notice.tookOut === 1
-					? 'One detail that says who someone is went out as a stand-in, and is shown here again.'
-					: `${notice.tookOut} details that say who someone is went out as stand-ins, and are shown here again.`,
+					? ui(
+							'One detail that says who someone is went out as a stand-in, and is shown here again.',
+						)
+					: ui(
+							'{count} details that say who someone is went out as stand-ins, and are shown here again.',
+							{ count: notice.tookOut ?? 0 },
+						),
 			policy: true,
 		})
 	}
-	if (notice.stopped) say(notice.stopped)
+	if (notice.stopped) say(ui(notice.stopped))
 	if (notice.knowledgeEntries?.length) {
-		say(`Looked up in the knowledge base: ${notice.knowledgeEntries.join(', ')}.`)
+		say(ui('Looked up in the knowledge base: {names}.', { names: join(notice.knowledgeEntries) }))
 	}
 	if (notice.knowledgeUnavailable) {
-		say('The knowledge base did not answer, so this was written without it.')
+		say(ui('The knowledge base did not answer, so this was written without it.'))
 	}
 	if (notice.cutOff) {
-		say('This answer reached the length limit and was cut off. Ask it to continue.')
+		say(ui('This answer reached the length limit and was cut off. Ask it to continue.'))
 	}
 	if (notice.toolsDidNotFit?.length) {
 		say(
-			`There was no room to offer these tools with this message: ${notice.toolsDidNotFit.join(', ')}. Turning off others under Connectors makes room.`,
+			ui(
+				'There was no room to offer these tools with this message: {names}. Turning off others under Connectors makes room.',
+				{ names: join(notice.toolsDidNotFit) },
+			),
 		)
 	}
 	if (notice.neverRead?.length) {
 		say(
-			`${notice.neverRead.join(', ')} is too long to read to the end, so its last part was not searched at all.`,
+			ui('{names} is too long to read to the end, so its last part was not searched at all.', {
+				names: join(notice.neverRead),
+			}),
 		)
 	}
 	if (notice.partlyRead?.length) {
 		say(
-			`Read only part of ${notice.partlyRead.join(', ')}, the part closest to your request. If something seems missing, ask about it directly.`,
+			ui(
+				'Read only part of {names}, the part closest to your request. If something seems missing, ask about it directly.',
+				{ names: join(notice.partlyRead) },
+			),
 		)
 	}
 	if (notice.fromScan?.length) {
 		say(
-			`Read from a scan, so check names and figures against the original: ${notice.fromScan.join(', ')}.`,
+			ui('Read from a scan, so check names and figures against the original: {names}.', {
+				names: join(notice.fromScan),
+			}),
 		)
 	}
 	if (notice.pagesLeftOut?.length) {
 		say(
-			`Some pages of ${notice.pagesLeftOut.join(', ')} could not be read, so what is on them is missing from this answer.`,
+			ui(
+				'Some pages of {names} could not be read, so what is on them is missing from this answer.',
+				{ names: join(notice.pagesLeftOut) },
+			),
 		)
 	}
 	if (notice.earlierLeftOut) {
-		say('This conversation is too long for the model to hold, so it did not see the earliest part.')
+		say(
+			ui(
+				'This conversation is too long for the model to hold, so it did not see the earliest part.',
+			),
+		)
 	}
 	if (notice.figureProblems?.length) {
 		lines.push({
-			text: 'Check these figures against your material:',
+			text: ui('Check these figures against your material:'),
 			items: notice.figureProblems.map((item) => ({
 				name: item.figure,
 				text:
 					item.problem === 'different'
-						? `: your material says ${item.material?.join(', ')}`
-						: ': not found in your material',
+						? ui(': your material says {values}', { values: join(item.material ?? []) })
+						: ui(': not found in your material'),
 			})),
 		})
 	}
 	if (notice.checkFigures) {
 		say(
-			`${notice.figureProblems?.length ? 'Also check' : 'Check'} every name and figure against your material. The model can mix them up.`,
+			notice.figureProblems?.length
+				? ui('Also check every name and figure against your material. The model can mix them up.')
+				: ui('Check every name and figure against your material. The model can mix them up.'),
 		)
 	}
 	if (notice.unsourcedDates.length) {
 		say(
-			`Not found in your material or in any tool's result, so check them: ${notice.unsourcedDates.join(', ')}`,
+			ui("Not found in your material or in any tool's result, so check them: {names}", {
+				names: join(notice.unsourcedDates),
+			}),
 		)
 	}
 	if (notice.unsourcedLinks.length) {
 		say(
-			`These links did not come from your material or any tool, and may not exist: ${notice.unsourcedLinks.join(', ')}`,
+			ui('These links did not come from your material or any tool, and may not exist: {names}', {
+				names: join(notice.unsourcedLinks),
+			}),
 		)
 	}
 	return lines

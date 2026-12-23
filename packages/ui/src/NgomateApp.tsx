@@ -893,7 +893,7 @@ function AppContent({
 		try {
 			const conversation = await host.readConversation(id)
 			if (!conversation) throw new Error('This chat could not be read.')
-			const content = chatDocument(conversation, host.appName)
+			const content = chatDocument(conversation, host.appName, ui)
 			await saveExport(host, content, conversation.title, format)
 		} catch (err) {
 			setExportProblem(err instanceof Error ? err.message : String(err))

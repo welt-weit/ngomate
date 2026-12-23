@@ -10,11 +10,13 @@ import { useCallback, useEffect, useState } from 'react'
 import { formatBytes, recommendedModelId } from './format.js'
 import type { DownloadProgress, ModelInfo, NgomateHost, Settings } from './host.js'
 import { usePrimitives } from './primitives.js'
+import { useUi } from './words/context.js'
 
 type PanelProps = { host: NgomateHost; settings: Settings; onChange: (settings: Settings) => void }
 
 export function ModelPanel({ host, settings, onChange }: PanelProps) {
 	const { Button, Checkbox, Chip } = usePrimitives()
+	const ui = useUi()
 	const [info, setInfo] = useState<ModelInfo | null>(null)
 	const [progress, setProgress] = useState<DownloadProgress | null>(null)
 	const [problem, setProblem] = useState<string | null>(null)
@@ -52,40 +54,47 @@ export function ModelPanel({ host, settings, onChange }: PanelProps) {
 
 	return (
 		<section className="ngm-panel">
-			<h2>Model</h2>
+			<h2>{ui('Model')}</h2>
 			{models && info && (
 				<>
 					<p className="ngm-muted">
-						This computer has {info.ramGb} GB of memory and {formatBytes(info.freeDiskBytes)} of
-						free disk. Models run here and nothing you type leaves this computer.
+						{ui(
+							'This computer has {ram} GB of memory and {disk} of free disk. Models run here and nothing you type leaves this computer.',
+							{ ram: info.ramGb, disk: formatBytes(info.freeDiskBytes) },
+						)}
 					</p>
 					{!info.folderAvailable && (
 						<p className="ngm-notice">
-							The model folder is not available, so its models cannot be used. Connect its drive, or
-							choose another folder.
+							{ui(
+								'The model folder is not available, so its models cannot be used. Connect its drive, or choose another folder.',
+							)}
 						</p>
 					)}
 					<div className="ngm-row">
-						<span className="ngm-muted ngm-grow">Kept in {info.folder}</span>
+						<span className="ngm-muted ngm-grow">
+							{ui('Kept in {folder}', { folder: info.folder })}
+						</span>
 						<Button
 							onClick={() => guarded(() => models.chooseFolder())}
 							disabled={Boolean(running)}
 						>
-							Change folder
+							{ui('Change folder')}
 						</Button>
 						{!info.folderIsDefault && (
 							<Button
 								onClick={() => guarded(() => models.resetFolder())}
 								disabled={Boolean(running)}
 							>
-								Use the usual folder
+								{ui('Use the usual folder')}
 							</Button>
 						)}
 					</div>
 					{info.freeRamGb > 0 && info.freeRamGb < 4 && !info.runningId && (
 						<p className="ngm-notice">
-							Only {info.freeRamGb} GB of memory is free right now. Close other programs if the
-							model is slow to start.
+							{ui(
+								'Only {ram} GB of memory is free right now. Close other programs if the model is slow to start.',
+								{ ram: info.freeRamGb },
+							)}
 						</p>
 					)}
 					{info.models.map((model) => {
@@ -96,16 +105,22 @@ export function ModelPanel({ host, settings, onChange }: PanelProps) {
 							<div className="ngm-card" key={model.id}>
 								<div className="ngm-row">
 									<strong>{model.name}</strong>
-									{model.id === recommended && <Chip>Recommended for this computer</Chip>}
-									{selected && <Chip>In use</Chip>}
+									{model.id === recommended && <Chip>{ui('Recommended for this computer')}</Chip>}
+									{selected && <Chip>{ui('In use')}</Chip>}
 								</div>
 								<p className="ngm-muted">
-									{model.vendor} · {model.license} · {formatBytes(model.sizeBytes)} · needs{' '}
-									{model.minRamGb} GB of memory
+									{ui('{vendor} · {license} · {size} · needs {ram} GB of memory', {
+										vendor: model.vendor,
+										license: model.license,
+										size: formatBytes(model.sizeBytes),
+										ram: model.minRamGb,
+									})}
 								</p>
 								{tooBig && (
 									<p className="ngm-notice">
-										This computer has less memory than this model needs. It may be very slow.
+										{ui(
+											'This computer has less memory than this model needs. It may be very slow.',
+										)}
 									</p>
 								)}
 								{downloading && running && (
@@ -113,8 +128,11 @@ export function ModelPanel({ host, settings, onChange }: PanelProps) {
 										<progress max={running.totalBytes} value={running.receivedBytes} />
 										<p className="ngm-muted">
 											{running.phase === 'verifying'
-												? 'Checking the file…'
-												: `${formatBytes(running.receivedBytes)} of ${formatBytes(running.totalBytes)}`}
+												? ui('Checking the file…')
+												: ui('{received} of {total}', {
+														received: formatBytes(running.receivedBytes),
+														total: formatBytes(running.totalBytes),
+													})}
 										</p>
 									</>
 								)}
@@ -128,7 +146,7 @@ export function ModelPanel({ host, settings, onChange }: PanelProps) {
 													onChange({ ...settings, model: { kind: 'local', id: model.id } })
 												}
 											>
-												Use this model
+												{ui('Use this model')}
 											</Button>
 											<Button
 												onClick={() =>
@@ -138,11 +156,11 @@ export function ModelPanel({ host, settings, onChange }: PanelProps) {
 													})
 												}
 											>
-												Remove
+												{ui('Remove')}
 											</Button>
 										</>
 									) : downloading ? (
-										<Button onClick={() => models.cancelDownload(model.id)}>Pause</Button>
+										<Button onClick={() => models.cancelDownload(model.id)}>{ui('Pause')}</Button>
 									) : (
 										<>
 											<Button
@@ -159,15 +177,15 @@ export function ModelPanel({ host, settings, onChange }: PanelProps) {
 												}
 											>
 												{model.partialBytes > 0
-													? `Resume (${formatBytes(model.partialBytes)} done)`
-													: 'Download'}
+													? ui('Resume ({size} done)', { size: formatBytes(model.partialBytes) })
+													: ui('Download')}
 											</Button>
 											<Button onClick={() => guarded(() => models.importFile(model.id))}>
-												From a file
+												{ui('From a file')}
 											</Button>
 											{model.partialBytes > 0 && (
 												<Button onClick={() => guarded(() => models.remove(model.id))}>
-													Discard download
+													{ui('Discard download')}
 												</Button>
 											)}
 										</>
@@ -184,23 +202,24 @@ export function ModelPanel({ host, settings, onChange }: PanelProps) {
 				</p>
 			)}
 
-			<h3>Or use a model server you run</h3>
+			<h3>{ui('Or use a model server you run')}</h3>
 			<p className="ngm-muted">
-				Anything that speaks the chat completions format, such as Ollama on this computer. If the
-				address is not on this computer, what you type goes there.
+				{ui(
+					'Anything that speaks the chat completions format, such as Ollama on this computer. If the address is not on this computer, what you type goes there.',
+				)}
 			</p>
 			<ServerForm host={host} settings={settings} onChange={onChange} initial={server} />
 
-			<h3>Answers</h3>
+			<h3>{ui('Answers')}</h3>
 			<label className="ngm-tool-switch">
 				<Checkbox
 					checked={Boolean(settings.wholeAnswers)}
 					onChange={(event) => onChange({ ...settings, wholeAnswers: event.target.checked })}
 				/>
 				<span>
-					Show each answer when it is complete
+					{ui('Show each answer when it is complete')}
 					<span className="ngm-muted ngm-tool-about">
-						Instead of watching it being written. It takes no longer either way.
+						{ui('Instead of watching it being written. It takes no longer either way.')}
 					</span>
 				</span>
 			</label>
@@ -215,6 +234,7 @@ function ServerForm({
 	initial,
 }: PanelProps & { initial: { baseUrl: string; model: string } | null }) {
 	const { Button, Input, Chip } = usePrimitives()
+	const ui = useUi()
 	const [baseUrl, setBaseUrl] = useState(initial?.baseUrl ?? 'http://127.0.0.1:11434/v1')
 	const [model, setModel] = useState(initial?.model ?? '')
 	const [key, setKey] = useState('')
@@ -232,15 +252,15 @@ function ServerForm({
 			}}
 		>
 			<label>
-				Address
+				{ui('Address')}
 				<Input value={baseUrl} onChange={(event) => setBaseUrl(event.target.value)} required />
 			</label>
 			<label>
-				Model name
+				{ui('Model name')}
 				<Input value={model} onChange={(event) => setModel(event.target.value)} required />
 			</label>
 			<label>
-				Key, if it needs one
+				{ui('Key, if it needs one')}
 				<Input
 					type="password"
 					value={key}
@@ -249,8 +269,8 @@ function ServerForm({
 				/>
 			</label>
 			<div className="ngm-row">
-				<Button type="submit">{initial ? 'Update' : 'Use this server'}</Button>
-				{initial && <Chip>In use</Chip>}
+				<Button type="submit">{initial ? ui('Update') : ui('Use this server')}</Button>
+				{initial && <Chip>{ui('In use')}</Chip>}
 			</div>
 		</form>
 	)
@@ -266,6 +286,7 @@ function TeamNotesGroup({
 	moveToMe: (name: string, text: string) => Promise<void>
 }) {
 	const { Button, TextArea } = usePrimitives()
+	const ui = useUi()
 	const [entries, setEntries] = useState<TeamEntry[]>([])
 	const [open, setOpen] = useState<{ name: string; text: string } | null>(null)
 	const [theirs, setTheirs] = useState<string | null>(null)
@@ -300,11 +321,13 @@ function TeamNotesGroup({
 
 	return (
 		<>
-			<h3>Team notes</h3>
+			<h3>{ui('Team notes')}</h3>
 			<p className="ngm-muted">
-				Shared with everyone in your team. The assistant reads the ones that fit your question.
+				{ui(
+					'Shared with everyone in your team. The assistant reads the ones that fit your question.',
+				)}
 			</p>
-			{entries.length === 0 && <p className="ngm-muted">No team notes yet.</p>}
+			{entries.length === 0 && <p className="ngm-muted">{ui('No team notes yet.')}</p>}
 			{entries.map((entry) => (
 				<div className="ngm-row" key={entry.name}>
 					<Button
@@ -321,8 +344,9 @@ function TeamNotesGroup({
 						entries.map((other) => other.name),
 					) && (
 						<span className="ngm-error">
-							a copy your sync app made when two people changed a note at once: compare it, then
-							delete one
+							{ui(
+								'a copy your sync app made when two people changed a note at once: compare it, then delete one',
+							)}
 						</span>
 					)}
 					<span className="ngm-grow" />
@@ -334,7 +358,7 @@ function TeamNotesGroup({
 							})
 						}
 					>
-						Delete
+						{ui('Delete')}
 					</Button>
 				</div>
 			))}
@@ -360,7 +384,7 @@ function TeamNotesGroup({
 					{theirs !== null && (
 						<div className="ngm-card">
 							<p className="ngm-error">
-								Someone in the team changed this note since you opened it. Their version:
+								{ui('Someone in the team changed this note since you opened it. Their version:')}
 							</p>
 							<pre className="ngm-pre">{theirs}</pre>
 							<div className="ngm-row">
@@ -370,7 +394,7 @@ function TeamNotesGroup({
 										setTheirs(null)
 									}}
 								>
-									Keep theirs
+									{ui('Keep theirs')}
 								</Button>
 								<Button
 									onClick={() =>
@@ -381,13 +405,13 @@ function TeamNotesGroup({
 										})
 									}
 								>
-									Save mine over it
+									{ui('Save mine over it')}
 								</Button>
 							</div>
 						</div>
 					)}
 					<div className="ngm-row">
-						<Button type="submit">Save</Button>
+						<Button type="submit">{ui('Save')}</Button>
 						<Button
 							onClick={() =>
 								act(async () => {
@@ -397,9 +421,9 @@ function TeamNotesGroup({
 								})
 							}
 						>
-							Move to my notes
+							{ui('Move to my notes')}
 						</Button>
-						<Button onClick={() => setOpen(null)}>Close</Button>
+						<Button onClick={() => setOpen(null)}>{ui('Close')}</Button>
 					</div>
 				</form>
 			)}
@@ -413,6 +437,7 @@ export function MemoryPanel({
 	teamNotes,
 }: { host: NgomateHost; teamNotes?: TeamNotes | null }) {
 	const { Button, TextArea } = usePrimitives()
+	const ui = useUi()
 	const [notes, setNotes] = useState<MemoryNote[]>([])
 	const [open, setOpen] = useState<{ name: string; text: string } | null>(null)
 	const [moved, setMoved] = useState(0)
@@ -425,13 +450,14 @@ export function MemoryPanel({
 
 	return (
 		<section className="ngm-panel">
-			<h2>Notes</h2>
+			<h2>{ui('Notes')}</h2>
 			<p className="ngm-muted">
-				Notes the assistant reads at the start of a conversation. They are plain Markdown files on
-				this computer, and it asks you before saving one.
+				{ui(
+					'Notes the assistant reads at the start of a conversation. They are plain Markdown files on this computer, and it asks you before saving one.',
+				)}
 			</p>
-			{teamNotes && <h3>My notes</h3>}
-			{notes.length === 0 && <p className="ngm-muted">No notes yet.</p>}
+			{teamNotes && <h3>{ui('My notes')}</h3>}
+			{notes.length === 0 && <p className="ngm-muted">{ui('No notes yet.')}</p>}
 			{notes.map((note) => (
 				<div className="ngm-row" key={note.name}>
 					<Button
@@ -450,7 +476,7 @@ export function MemoryPanel({
 							await refresh()
 						}}
 					>
-						Delete
+						{ui('Delete')}
 					</Button>
 				</div>
 			))}
@@ -472,14 +498,15 @@ export function MemoryPanel({
 						/>
 					</label>
 					<div className="ngm-row">
-						<Button type="submit">Save</Button>
+						<Button type="submit">{ui('Save')}</Button>
 						{teamNotes && (
 							<Button
 								onClick={async () => {
 									setProblem(null)
 									try {
 										const name = memoryNoteName(open.name)
-										if (!name) throw new Error('This note needs a name that has letters or digits.')
+										if (!name)
+											throw new Error(ui('This note needs a name that has letters or digits.'))
 										await teamNotes.save(name, open.text)
 										await host.memory.remove(open.name)
 										setOpen(null)
@@ -487,7 +514,7 @@ export function MemoryPanel({
 									} catch (err) {
 										setProblem(
 											err instanceof TeamConflict
-												? 'The team already has a note with this name. Rename yours first.'
+												? ui('The team already has a note with this name. Rename yours first.')
 												: err instanceof Error
 													? err.message
 													: String(err),
@@ -496,10 +523,10 @@ export function MemoryPanel({
 									await refresh()
 								}}
 							>
-								Move to the team
+								{ui('Move to the team')}
 							</Button>
 						)}
-						<Button onClick={() => setOpen(null)}>Close</Button>
+						<Button onClick={() => setOpen(null)}>{ui('Close')}</Button>
 					</div>
 				</form>
 			)}
@@ -510,7 +537,7 @@ export function MemoryPanel({
 					onMoved={moved}
 					moveToMe={async (name, text) => {
 						if ((await host.memory.read(name)) !== null) {
-							throw new Error('You already have a note with this name. Rename one first.')
+							throw new Error(ui('You already have a note with this name. Rename one first.'))
 						}
 						await host.memory.write(name, text)
 						await refresh()

@@ -1,26 +1,10 @@
-import { de } from './de.js'
-import { es } from './es.js'
-import { fr } from './fr.js'
-import { pt } from './pt.js'
-import { skillsDe } from './skills-de.js'
-import { skillsEs } from './skills-es.js'
-import { skillsFr } from './skills-fr.js'
-import { skillsPt } from './skills-pt.js'
-import { uiDe } from './ui-de.js'
-import { uiEs } from './ui-es.js'
-import { uiFr } from './ui-fr.js'
-import { uiPt } from './ui-pt.js'
+import { GENERATED, LANGUAGES } from './generated.js'
 
 /**
- * The welcome screens in the person's language. The English sentence is the key, so a missing one
- * shows in English. The rest of the interface is English.
+ * The interface in the person's language. The English sentence is the key, so a missing one shows in
+ * English. The words are written in packages/ui/locales/*.po and built into `generated.ts`.
  */
-export const TABLES: Record<string, Record<string, string>> = {
-	de: { ...uiDe, ...de, ...skillsDe },
-	es: { ...uiEs, ...es, ...skillsEs },
-	fr: { ...uiFr, ...fr, ...skillsFr },
-	pt: { ...uiPt, ...pt, ...skillsPt },
-}
+export const TABLES: Record<string, Record<string, string>> = { ...GENERATED }
 
 export type WelcomeLanguage = { code: string; label: string; dir?: 'rtl' }
 
@@ -30,17 +14,25 @@ export type WelcomeLanguage = { code: string; label: string; dir?: 'rtl' }
  */
 export const WELCOME_LANGUAGES: WelcomeLanguage[] = [
 	{ code: 'en', label: 'English' },
-	{ code: 'de', label: 'Deutsch' },
-	{ code: 'fr', label: 'Français' },
-	{ code: 'es', label: 'Español' },
-	{ code: 'pt', label: 'Português' },
+	...(LANGUAGES as WelcomeLanguage[]),
 ]
 
 export type Translate = (english: string, values?: Record<string, string | number>) => string
 
+/** Where a context and a sentence meet in a key. The same character gettext uses. */
+const CONTEXT = '\u0004'
+
+/**
+ * The same English word in two places can need two translations: "Open" as a policy and "Open" as a
+ * button. Say which, and the translator is shown the context beside the word.
+ */
+export function inContext(context: string, english: string): string {
+	return `${context}${CONTEXT}${english}`
+}
+
 function make(table: Record<string, string> | undefined): Translate {
 	return (english, values) => {
-		const text = table?.[english] ?? english
+		const text = table?.[english] ?? english.slice(english.indexOf(CONTEXT) + 1)
 		if (!values) return text
 		return text.replace(/\{(\w+)\}/g, (hole, name: string) => String(values[name] ?? hole))
 	}

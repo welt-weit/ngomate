@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { TABLE_WORDS, listOf, parseSkillFile } from '@ngomate/core'
 import { describe, expect, it } from 'vitest'
 import { QUESTIONS, aboutText, fileText, readAbout, toldOn } from '../src/about.js'
-import { TABLES, WELCOME_LANGUAGES, wordsFor } from '../src/words/index.js'
+import { TABLES, WELCOME_LANGUAGES, english, inContext, wordsFor } from '../src/words/index.js'
 
 const source = (name: string) => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8')
 
@@ -109,6 +109,12 @@ describe('the everyday screens in other languages', () => {
 			'TabBar.tsx',
 			'TableView.tsx',
 			'WorkPanel.tsx',
+			'Settings.tsx',
+			'ToolsPanel.tsx',
+			'AddonsPanel.tsx',
+			'panels.tsx',
+			'TeamPanel.tsx',
+			'PolicyPanel.tsx',
 			'NgomateApp.tsx',
 			'useChat.ts',
 		]) {
@@ -131,5 +137,13 @@ describe('the everyday screens in other languages', () => {
 			const missing = sentences.filter((sentence) => !TABLES[code]?.[sentence])
 			expect(missing, code).toEqual([])
 		}
+	})
+})
+
+describe('a word in its context', () => {
+	it('reads the translation made for that context, and plain English where there is none', () => {
+		expect(wordsFor('de')(inContext('policy', 'Open'))).toBe('Offen')
+		expect(english(inContext('policy', 'Open'))).toBe('Open')
+		expect(wordsFor('de')(inContext('nowhere', 'Open'))).toBe('Open')
 	})
 })

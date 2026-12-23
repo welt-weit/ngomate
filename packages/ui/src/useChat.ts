@@ -1135,7 +1135,12 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 			(err) => {
 				if (current)
 					setError(
-						`This chat could not be read: ${err instanceof Error ? err.message : String(err)}`,
+						wordsFor(welcomeLanguage(depsRef.current.settings.language))(
+							'This chat could not be read: {why}',
+							{
+								why: err instanceof Error ? err.message : String(err),
+							},
+						),
 					)
 			},
 		)
@@ -1183,7 +1188,7 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 			// Retry starts from the conversation without its last question, which this render has not seen yet.
 			const current = from ?? conversation
 			// Before the stored chat is read, anything saved would replace it with this empty one.
-			if (!loaded) return setError('This chat is not read yet. Wait a moment and send again.')
+			if (!loaded) return setError(ui('This chat is not read yet. Wait a moment and send again.'))
 			if (!text.trim() && !options.prompt?.text?.trim() && !options.documents?.length) return
 			// Said before anything starts, as it always was: nothing is sent, so nothing is busy.
 			const missing = missingConnector(depsRef.current, options.task)
@@ -1254,7 +1259,7 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 				abort.current = null
 			}
 		},
-		[conversation, save, loaded, askToLeave],
+		[conversation, save, loaded, askToLeave, ui],
 	)
 
 	const stop = useCallback(() => abort.current?.abort(), [])
@@ -1409,10 +1414,10 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 	 */
 	const followPasted = useCallback(
 		async (text: string) => {
-			if (!loaded) return setError('This chat is not read yet. Wait a moment and send again.')
+			if (!loaded) return setError(ui('This chat is not read yet. Wait a moment and send again.'))
 			const first = startLinkRun(text)
 			if (!first.links.length) return
-			if (!host.fetchText) return setError('This app cannot open web pages.')
+			if (!host.fetchText) return setError(ui('This app cannot open web pages.'))
 			setBusy(true)
 			depsRef.current.onBusyChange?.(true)
 			setError(null)
@@ -1477,7 +1482,7 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 					times: { ...conversation.times, [at]: now, [at + 1]: now },
 				})
 			} catch (err) {
-				setError(err instanceof Error ? err.message : 'The links could not be followed.')
+				setError(err instanceof Error ? err.message : ui('The links could not be followed.'))
 			} finally {
 				depsRef.current.onBusyChange?.(false)
 				setStreaming('')
@@ -1531,7 +1536,7 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 				].filter(Boolean)
 				return { table: done, notes }
 			} catch (err) {
-				setError(err instanceof Error ? err.message : 'The rows could not be asked.')
+				setError(err instanceof Error ? err.message : ui('The rows could not be asked.'))
 				return null
 			} finally {
 				depsRef.current.onBusyChange?.(false)
@@ -1549,13 +1554,13 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 			const content = conversation.messages[index]?.content
 			const table = typeof content === 'string' ? findMarkdownTable(content) : null
 			if (typeof content !== 'string' || !table || !loaded) {
-				setError('That table is not there any more.')
+				setError(ui('That table is not there any more.'))
 				return null
 			}
 			const asked = conversation.messages[index - 1]?.content
 			return { table, content, asked: typeof asked === 'string' ? asked : '' }
 		},
-		[conversation, loaded],
+		[conversation, loaded, ui],
 	)
 
 	/** Writes one answer anew, for a table that was corrected or had rows run again. */
@@ -1567,8 +1572,10 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 				messages: conversation.messages.map((message, at) =>
 					at === index ? { ...message, content } : message,
 				),
-			}).catch((err) => setError(err instanceof Error ? err.message : 'It could not be saved.')),
-		[conversation, save],
+			}).catch((err) =>
+				setError(err instanceof Error ? err.message : ui('It could not be saved.')),
+			),
+		[conversation, save, ui],
 	)
 
 	/**
@@ -1602,7 +1609,7 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 					times: { ...conversation.times, [at]: now, [at + 1]: now },
 				})
 			} catch (err) {
-				setError(err instanceof Error ? err.message : 'The column could not be saved.')
+				setError(err instanceof Error ? err.message : ui('The column could not be saved.'))
 				return null
 			}
 			return at + 1

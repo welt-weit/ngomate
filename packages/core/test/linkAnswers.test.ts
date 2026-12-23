@@ -102,3 +102,22 @@ describe('answerLinks and answerTable', () => {
 		expect(table).toContain('"x y"')
 	})
 })
+
+describe('an answer and its quote must say the same thing', () => {
+	const page =
+		'The fund offers grants. Applications close on 30 March 2027. Groups must be registered.'
+	it('does not call an answer supported by a quote about something else', () => {
+		const reply =
+			'ANSWER: Non, les frais de voyage ne sont pas couverts.\nQUOTE: Applications close on 30 March 2027.'
+		expect(readPageAnswer(reply, page).verdict).toBe('unsupported')
+		const echoed = 'ANSWER: Are travel costs covered?\nQUOTE: Groups must be registered.'
+		expect(readPageAnswer(echoed, page).verdict).toBe('unsupported')
+	})
+	it('still supports an answer that shares a number or a word with its quote', () => {
+		const reply =
+			'ANSWER: Applications close on 30 March 2027.\nQUOTE: Applications close on 30 March 2027.'
+		expect(readPageAnswer(reply, page).verdict).toBe('supported')
+		const short = 'ANSWER: 30 March 2027\nQUOTE: Applications close on 30 March 2027.'
+		expect(readPageAnswer(short, page).verdict).toBe('supported')
+	})
+})

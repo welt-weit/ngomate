@@ -1,0 +1,3376 @@
+# NGOmate interface words.
+# Translate each msgstr. Keep every {placeholder} exactly as written.
+# "fuzzy" means a native speaker has not read the line yet: clear it when you have.
+msgid ""
+msgstr "Project-Id-Version: NGOmate\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: Chat.tsx
+msgid "Copy"
+msgstr ""
+
+#: Chat.tsx
+#: TableView.tsx
+msgid "Copied"
+msgstr ""
+
+#: Chat.tsx
+msgid "Open as table"
+msgstr ""
+
+#: Chat.tsx
+msgid "Copy table"
+msgstr ""
+
+#: Chat.tsx
+msgid "Table copied"
+msgstr ""
+
+#: Chat.tsx
+msgid "Print or save as PDF"
+msgstr ""
+
+#: Chat.tsx
+#: WorkPanel.tsx
+msgid "Save as Word"
+msgstr ""
+
+#: Chat.tsx
+#: WorkPanel.tsx
+msgid "Save as Markdown"
+msgstr ""
+
+#: Chat.tsx
+msgid "Retry"
+msgstr ""
+
+#: Chat.tsx
+msgid "Edit message"
+msgstr ""
+
+#: Chat.tsx
+msgid "More actions"
+msgstr ""
+
+#: Chat.tsx
+msgid "No answer"
+msgstr ""
+
+#: Chat.tsx
+msgid "Newest message"
+msgstr ""
+
+#: Chat.tsx
+msgid "You are offline, so links cannot be read now. Your model still answers."
+msgstr ""
+
+#: Chat.tsx
+msgid "{n} links found. Sending reads each one and answers in a table."
+msgstr ""
+
+#: Chat.tsx
+msgid "1 link found."
+msgstr ""
+
+#: Chat.tsx
+msgid "{n} links found."
+msgstr ""
+
+#: Chat.tsx
+msgid "Send as text only"
+msgstr ""
+
+#: Chat.tsx
+msgid "Follow it and answer"
+msgstr ""
+
+#: Chat.tsx
+msgid "Follow them and answer"
+msgstr ""
+
+#: Chat.tsx
+msgid "Stop"
+msgstr ""
+
+#: Chat.tsx
+msgid "Send"
+msgstr ""
+
+#: Chat.tsx
+msgid "Send (Enter)"
+msgstr ""
+
+#: Chat.tsx
+msgid "Attach document"
+msgstr ""
+
+#: Chat.tsx
+msgid "Attach a document"
+msgstr ""
+
+#: Chat.tsx
+msgid "Speak"
+msgstr ""
+
+#: Chat.tsx
+msgid "Stop and write it down"
+msgstr ""
+
+#: TableView.tsx
+msgid "Filter rows"
+msgstr ""
+
+#: TableView.tsx
+msgid "{n} rows"
+msgstr ""
+
+#: TableView.tsx
+msgid "{shown} of {total} rows"
+msgstr ""
+
+#: TableView.tsx
+msgid "Retry {n} failed"
+msgstr ""
+
+#: TableView.tsx
+msgid "Edit cells"
+msgstr ""
+
+#: TableView.tsx
+msgid "Save changes"
+msgstr ""
+
+#: AddonsPanel.tsx
+#: Chat.tsx
+#: TableView.tsx
+#: TeamPanel.tsx
+msgid "Cancel"
+msgstr ""
+
+#: TableView.tsx
+msgid "Copy as CSV"
+msgstr ""
+
+#: TableView.tsx
+msgid "Save as CSV"
+msgstr ""
+
+#: TableView.tsx
+msgid "Print or PDF"
+msgstr ""
+
+#: TableView.tsx
+msgid "Question for every row"
+msgstr ""
+
+#: TableView.tsx
+msgid "Ask every row a question, as a new column"
+msgstr ""
+
+#: TableView.tsx
+msgid "Add column"
+msgstr ""
+
+#: TableView.tsx
+msgid "No row has those words."
+msgstr ""
+
+#: TableView.tsx
+msgid "Loading…"
+msgstr ""
+
+#: TableView.tsx
+msgid "That answer has no table any more."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Sidebar"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Show the sidebar"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Hide the sidebar"
+msgstr ""
+
+#: NgomateApp.tsx
+#: TabBar.tsx
+msgid "New conversation"
+msgstr ""
+
+#: TabBar.tsx
+msgid "New conversation in this pane"
+msgstr ""
+
+#: TabBar.tsx
+msgid "New conversation side by side"
+msgstr ""
+
+#: TabBar.tsx
+msgid "No room for another pane"
+msgstr ""
+
+#: AddonsPanel.tsx
+#: TabBar.tsx
+#: panels.tsx
+msgid "Close"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Pinned"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Pin a chat to keep it here."
+msgstr ""
+
+#: NgomateApp.tsx
+#: WorkPanel.tsx
+msgid "Unpin"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Set up"
+msgstr ""
+
+#: NgomateApp.tsx
+#: panels.tsx
+msgid "Model"
+msgstr ""
+
+#: AddonsPanel.tsx
+#: NgomateApp.tsx
+msgid "Connectors"
+msgstr ""
+
+#: NgomateApp.tsx
+#: ToolsPanel.tsx
+msgid "Built-in tools"
+msgstr ""
+
+#: NgomateApp.tsx
+#: PolicyPanel.tsx
+msgid "AI-use policy"
+msgstr ""
+
+#: NgomateApp.tsx
+#: WorkPanel.tsx
+#: panels.tsx
+msgid "Notes"
+msgstr ""
+
+#: NgomateApp.tsx
+#: TeamPanel.tsx
+msgid "Teams"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "About"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Chats"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Tasks"
+msgstr ""
+
+msgid "Jobs"
+msgstr ""
+
+msgid "Today"
+msgstr ""
+
+msgid "Yesterday"
+msgstr ""
+
+msgid "Last 7 days"
+msgstr ""
+
+msgid "Earlier"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Your work"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Find…  ⌘K"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Find chats, tasks and notes"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Open side by side"
+msgstr ""
+
+#: NgomateApp.tsx
+#: WorkPanel.tsx
+#: panels.tsx
+msgid "Delete"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Edit"
+msgstr ""
+
+#: ToolsPanel.tsx
+#: WorkPanel.tsx
+msgid "Looking…"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Your conversations will be listed here."
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "New task…"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "New job…"
+msgstr ""
+
+#: useChat.ts
+msgid "Reading the links: {done} of {total}"
+msgstr ""
+
+#: useChat.ts
+msgid "Reading each page for your question: {done} of {total}"
+msgstr ""
+
+#: useChat.ts
+msgid "Reading the linked pages: {done} of {total}"
+msgstr ""
+
+#: useChat.ts
+msgid "Asking each row: {done} of {total}"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Pin"
+msgstr ""
+
+#: NgomateApp.tsx
+#: PolicyPanel.tsx
+#: WorkPanel.tsx
+msgid "Actions for {name}"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Drag onto a tab bar to open it there"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Show your work"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Hide your work"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Find (⌘K)"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Skills, step by step"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Yours"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Ready-made"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "From your team"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "From {name}"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Jobs are tasks that run on their own, such as a weekly status every Monday. This app cannot run jobs."
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "A job runs a ready-made task on a schedule, such as new funding every Monday, while this app is open, and writes the result to a note, a file or a connector you choose."
+msgstr ""
+
+#: Settings.tsx
+msgid "You"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Change in chat"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Copy and change"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Remind me to do this…"
+msgstr ""
+
+#: Chat.tsx
+msgid "Without formatting marks, ready for a message or an email"
+msgstr ""
+
+#: Chat.tsx
+msgid "Paste it into a spreadsheet or a document"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Table: {name}"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "answer"
+msgstr ""
+
+#: Chat.tsx
+msgid "Edit your message"
+msgstr ""
+
+#: Chat.tsx
+msgid "Replaces this message and everything after it."
+msgstr ""
+
+#: Chat.tsx
+msgid "Already done, and not undone: {list}."
+msgstr ""
+
+#: Chat.tsx
+msgid "Send again"
+msgstr ""
+
+#: Chat.tsx
+msgid "Drop to attach"
+msgstr ""
+
+#: Chat.tsx
+msgid "Writing the answer…"
+msgstr ""
+
+#: Chat.tsx
+msgid "Starting the model. This can take a minute…"
+msgstr ""
+
+#: Chat.tsx
+msgid "Reading your document. A long one can take a minute…"
+msgstr ""
+
+#: Chat.tsx
+msgid "Thinking…"
+msgstr ""
+
+#: Chat.tsx
+msgid "Using {tool}…"
+msgstr ""
+
+#: Chat.tsx
+msgid "As a task you run again"
+msgstr ""
+
+#: Chat.tsx
+msgid "As a job on a schedule"
+msgstr ""
+
+#: Chat.tsx
+msgid "Make a task or job from this"
+msgstr ""
+
+#: AddonsPanel.tsx
+#: Chat.tsx
+#: TeamPanel.tsx
+msgid "Try again"
+msgstr ""
+
+#: Chat.tsx
+msgid "Try again?"
+msgstr ""
+
+#: Chat.tsx
+msgid "No model yet, so nothing can be answered."
+msgstr ""
+
+#: Chat.tsx
+msgid "Choose a model"
+msgstr ""
+
+#: Chat.tsx
+msgid "Keep this one on this computer"
+msgstr ""
+
+#: Chat.tsx
+msgid "Count it as personal"
+msgstr ""
+
+#: Chat.tsx
+msgid "Undo"
+msgstr ""
+
+#: Chat.tsx
+msgid "Read from a scan: check names and figures."
+msgstr ""
+
+#: Chat.tsx
+msgid "1 page could not be read."
+msgstr ""
+
+#: Chat.tsx
+msgid "{n} pages could not be read."
+msgstr ""
+
+#: Chat.tsx
+msgid "Very long: only the first part of the file can be read."
+msgstr ""
+
+#: Chat.tsx
+msgid "Long: it reads the parts closest to each message."
+msgstr ""
+
+#: Chat.tsx
+msgid "Read again with each message in this conversation."
+msgstr ""
+
+#: Chat.tsx
+msgid "Stop using {name}"
+msgstr ""
+
+#: AddonsPanel.tsx
+#: Chat.tsx
+msgid "Remove {name}"
+msgstr ""
+
+#: Chat.tsx
+msgid "Counts as"
+msgstr ""
+
+#: Chat.tsx
+msgid "Reading {name}…"
+msgstr ""
+
+#: Chat.tsx
+msgid "Message"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Being made"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Open the chat where it is being made"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "draft"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "team"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Nothing found for “{words}”."
+msgstr ""
+
+#: TabBar.tsx
+msgid "Close {title}"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Pane {n}"
+msgstr ""
+
+#: useChat.ts
+msgid "Stopped before every page was read. The rows without an answer were not asked."
+msgstr ""
+
+#: useChat.ts
+msgid "The AI-use policy kept some pages from the model, so those have no answer."
+msgstr ""
+
+#: useChat.ts
+msgid "None of the pages could be reached. Check your internet connection, then open this as a table and press Retry."
+msgstr ""
+
+#: useChat.ts
+msgid "Stopped before every row was asked."
+msgstr ""
+
+#: useChat.ts
+msgid "The AI-use policy kept some rows from the model."
+msgstr ""
+
+msgid "Add a column: {question}"
+msgstr ""
+
+msgid "Link"
+msgstr ""
+
+msgid "Answer"
+msgstr ""
+
+msgid "Source quote"
+msgstr ""
+
+msgid "Result"
+msgstr ""
+
+msgid "Found, with its source"
+msgstr ""
+
+msgid "Found, but the quote is not on the page. Check it"
+msgstr ""
+
+msgid "The page does not say"
+msgstr ""
+
+msgid "No answer from the model"
+msgstr ""
+
+msgid "Not read yet"
+msgstr ""
+
+msgid "Read"
+msgstr ""
+
+msgid "Not opened"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+msgid "Not a page"
+msgstr ""
+
+msgid "No words"
+msgstr ""
+
+msgid "{n} more links were not followed."
+msgstr ""
+
+msgid "Page not read"
+msgstr ""
+
+msgid "Not found"
+msgstr ""
+
+msgid "{answer} (check: not in the source)"
+msgstr ""
+
+msgid "The page is not there any more."
+msgstr ""
+
+msgid "The site would not let this app read the page."
+msgstr ""
+
+msgid "The site said too many requests. Try again later."
+msgstr ""
+
+msgid "The site answered with an error ({code})."
+msgstr ""
+
+msgid "The site took too long to answer."
+msgstr ""
+
+msgid "The page could not be reached."
+msgstr ""
+
+msgid "The PDF is too big to read here."
+msgstr ""
+
+msgid "The PDF could not be read. It may be a scan with no text."
+msgstr ""
+
+msgid "This is a PDF, which this app cannot read here."
+msgstr ""
+
+msgid "This is not a web page that can be read."
+msgstr ""
+
+msgid "The PDF has no text. It may be a scan."
+msgstr ""
+
+msgid "The page has no words, even after its scripts ran."
+msgstr ""
+
+msgid "The page has no words. It may need JavaScript to show them."
+msgstr ""
+
+msgid "That is not a web address."
+msgstr ""
+
+msgid "Only web addresses that start with http or https can be opened."
+msgstr ""
+
+msgid "An address with a name and password in it is not opened."
+msgstr ""
+
+msgid "An address on this computer or its network is not opened."
+msgstr ""
+
+#: useChat.ts
+msgid "Only the first {n} rows were asked."
+msgstr ""
+
+#: Chat.tsx
+msgid "Confirm before it leaves this computer"
+msgstr ""
+
+#: Chat.tsx
+msgid "Send this conversation to the model server?"
+msgstr ""
+
+#: Chat.tsx
+msgid "Send this conversation to a connector?"
+msgstr ""
+
+#: Chat.tsx
+msgid "Data class: {class}."
+msgstr ""
+
+#: Chat.tsx
+msgid "Your AI-use policy lets it leave only without names or anything else that says who someone is."
+msgstr ""
+
+#: Chat.tsx
+msgid "Your AI-use policy lets it leave this computer only once you confirm."
+msgstr ""
+
+#: Chat.tsx
+msgid "What you tick goes out as a stand-in such as [PERSON_1], in the message, its documents and what was said before; the real ones stay here and are shown again in the answer. You are asked once in this conversation."
+msgstr ""
+
+msgid "name"
+msgstr ""
+
+msgid "email address"
+msgstr ""
+
+msgid "phone number"
+msgstr ""
+
+#: Chat.tsx
+msgid "A name to take out"
+msgstr ""
+
+#: Chat.tsx
+msgid "For example: a name it did not find"
+msgstr ""
+
+#: Chat.tsx
+msgid "Take out"
+msgstr ""
+
+#: Chat.tsx
+msgid "Your message leaves as: "
+msgstr ""
+
+#: Chat.tsx
+msgid "Names are found only when you add them, and a role and a place can still say who someone is: you are the check."
+msgstr ""
+
+#: Chat.tsx
+msgid "Don't send"
+msgstr ""
+
+#: Chat.tsx
+msgid "Confirm this action"
+msgstr ""
+
+#: Chat.tsx
+msgid "Save this note?"
+msgstr ""
+
+#: Chat.tsx
+msgid "Allow {tool}?"
+msgstr ""
+
+#: Chat.tsx
+msgid "Name: {name}"
+msgstr ""
+
+#: Chat.tsx
+msgid "Allow"
+msgstr ""
+
+#: Chat.tsx
+msgid "Don't allow"
+msgstr ""
+
+msgid "Public"
+msgstr ""
+
+msgid "Internal"
+msgstr ""
+
+msgid "Confidential"
+msgstr ""
+
+msgid "Personal data"
+msgstr ""
+
+msgid "Sensitive personal data"
+msgstr ""
+
+msgid "Secrets"
+msgstr ""
+
+#: Chat.tsx
+msgid "You said this conversation counts as: {class}."
+msgstr ""
+
+#: useChat.ts
+msgid "This chat is not read yet. Wait a moment and send again."
+msgstr ""
+
+#: useChat.ts
+msgid "This app cannot open web pages."
+msgstr ""
+
+#: useChat.ts
+msgid "The links could not be followed."
+msgstr ""
+
+#: useChat.ts
+msgid "The rows could not be asked."
+msgstr ""
+
+#: useChat.ts
+msgid "That table is not there any more."
+msgstr ""
+
+#: useChat.ts
+msgid "It could not be saved."
+msgstr ""
+
+#: useChat.ts
+msgid "The column could not be saved."
+msgstr ""
+
+msgid "This chat could not be read: {why}"
+msgstr ""
+
+#: notices.ts
+msgid "One detail that says who someone is went out as a stand-in, and is shown here again."
+msgstr ""
+
+#: notices.ts
+msgid "{count} details that say who someone is went out as stand-ins, and are shown here again."
+msgstr ""
+
+msgid "Stopped because its tool calls kept failing."
+msgstr ""
+
+msgid "Stopped at the limit on tool calls for one request."
+msgstr ""
+
+msgid "Stopped because the request took too many steps."
+msgstr ""
+
+#: notices.ts
+msgid "Looked up in the knowledge base: {names}."
+msgstr ""
+
+#: notices.ts
+msgid "The knowledge base did not answer, so this was written without it."
+msgstr ""
+
+#: notices.ts
+msgid "This answer reached the length limit and was cut off. Ask it to continue."
+msgstr ""
+
+#: notices.ts
+msgid "There was no room to offer these tools with this message: {names}. Turning off others under Connectors makes room."
+msgstr ""
+
+#: notices.ts
+msgid "{names} is too long to read to the end, so its last part was not searched at all."
+msgstr ""
+
+#: notices.ts
+msgid "Read only part of {names}, the part closest to your request. If something seems missing, ask about it directly."
+msgstr ""
+
+#: notices.ts
+msgid "Read from a scan, so check names and figures against the original: {names}."
+msgstr ""
+
+#: notices.ts
+msgid "Some pages of {names} could not be read, so what is on them is missing from this answer."
+msgstr ""
+
+#: notices.ts
+msgid "This conversation is too long for the model to hold, so it did not see the earliest part."
+msgstr ""
+
+#: notices.ts
+msgid "Check these figures against your material:"
+msgstr ""
+
+#: notices.ts
+msgid ": your material says {values}"
+msgstr ""
+
+#: notices.ts
+msgid ": not found in your material"
+msgstr ""
+
+#: notices.ts
+msgid "Also check every name and figure against your material. The model can mix them up."
+msgstr ""
+
+#: notices.ts
+msgid "Check every name and figure against your material. The model can mix them up."
+msgstr ""
+
+#: notices.ts
+msgid "Not found in your material or in any tool's result, so check them: {names}"
+msgstr ""
+
+#: notices.ts
+msgid "These links did not come from your material or any tool, and may not exist: {names}"
+msgstr ""
+
+#: policyCheck.ts
+msgid "Under your {name} policy"
+msgstr ""
+
+#: policyCheck.ts
+msgid "Under your own policy"
+msgstr ""
+
+#: policyCheck.ts
+msgid "it holds {class}"
+msgstr ""
+
+msgid "public"
+msgstr ""
+
+msgid "internal"
+msgstr ""
+
+msgid "confidential"
+msgstr ""
+
+msgid "personal data"
+msgstr ""
+
+msgid "sensitive personal data"
+msgstr ""
+
+msgid "secrets"
+msgstr ""
+
+#: policyCheck.ts
+msgid "from the model server"
+msgstr ""
+
+#: policyCheck.ts
+msgid "from a connector"
+msgstr ""
+
+#: policyCheck.ts
+msgid "from the model server and a connector"
+msgstr ""
+
+#: PolicyPanel.tsx
+#: policyCheck.ts
+msgid "to the model server"
+msgstr ""
+
+#: PolicyPanel.tsx
+#: policyCheck.ts
+msgid "to a connector"
+msgstr ""
+
+#: PolicyPanel.tsx
+#: policyCheck.ts
+msgid "to the model server and a connector"
+msgstr ""
+
+msgid "{under} this conversation was kept {from}: {held}, which it never uses."
+msgstr ""
+
+msgid "{under} this conversation would have been kept {from}: {held}, which it never uses."
+msgstr ""
+
+msgid "{under} you were asked before it went {to}: {held}."
+msgstr ""
+
+msgid "{under} you would have been asked before it went {to}: {held}."
+msgstr ""
+
+msgid "{under} you were asked to take out names and what else identifies people before it went {to}: {held}."
+msgstr ""
+
+msgid "{under} you would have been asked to take out names and what else identifies people before it went {to}: {held}."
+msgstr ""
+
+msgid "{under} this conversation stayed on the local model instead of reaching the model server, and called no connector: {held}."
+msgstr ""
+
+msgid "{under} this conversation would have stayed on the local model instead of reaching the model server, and called no connector: {held}."
+msgstr ""
+
+msgid "{under} this conversation stayed on the local model instead of reaching the model server: {held}."
+msgstr ""
+
+msgid "{under} this conversation would have stayed on the local model instead of reaching the model server: {held}."
+msgstr ""
+
+msgid "{under} this conversation called no connector: {held}."
+msgstr ""
+
+msgid "{under} this conversation would have called no connector: {held}."
+msgstr ""
+
+#: policyCheck.ts
+msgid "It was answered by {model} on this computer, which may answer less well than your model server."
+msgstr ""
+
+#: policyCheck.ts
+msgid "Kept on this computer, as you chose: answered by {model} instead of your model server, which may answer less well, and no connector was called."
+msgstr ""
+
+#: policyCheck.ts
+msgid "Kept on this computer, as you chose: no connector was called."
+msgstr ""
+
+#: Settings.tsx
+msgid "Your name, as your teams see it"
+msgstr ""
+
+#: Settings.tsx
+msgid "Shown to a team as who set it up. It stays on this computer otherwise. NGOmate has no account: there is nothing else about you to set."
+msgstr ""
+
+#: AddonsPanel.tsx
+#: Settings.tsx
+#: panels.tsx
+msgid "Save"
+msgstr ""
+
+#: Settings.tsx
+msgid "Saved"
+msgstr ""
+
+#: Settings.tsx
+msgid "About {name}"
+msgstr ""
+
+#: Settings.tsx
+msgid "An assistant that runs on your own computer, with your documents, your notes and the tools you connect."
+msgstr ""
+
+#: Settings.tsx
+msgid "Check for updates"
+msgstr ""
+
+#: ToolsPanel.tsx
+msgid "What NGOmate adds on this computer. Each works without the internet once it is set up."
+msgstr ""
+
+#: ToolsPanel.tsx
+msgid "What you speak is heard as this language, answers are written in it, and the app's own words follow it where they are translated."
+msgstr ""
+
+#: ToolsPanel.tsx
+msgid "Language"
+msgstr ""
+
+#: ToolsPanel.tsx
+msgid "Whichever I use"
+msgstr ""
+
+#: ToolsPanel.tsx
+msgid "How well it works depends on the models. Try it, and pick a speech model below or add one made for your language."
+msgstr ""
+
+#: ToolsPanel.tsx
+msgid "Voice"
+msgstr ""
+
+#: ToolsPanel.tsx
+msgid "Speak instead of typing: press the microphone in the message field, and what you say is written into it for you to read before sending."
+msgstr ""
+
+#: ToolsPanel.tsx
+msgid "It is turned into text on this computer and then dropped. Nothing is recorded or sent anywhere."
+msgstr ""
+
+#: ToolsPanel.tsx
+#: panels.tsx
+msgid "In use"
+msgstr ""
+
+#: ToolsPanel.tsx
+msgid "Suits this computer"
+msgstr ""
+
+msgid "Added by you."
+msgstr ""
+
+#: ToolsPanel.tsx
+msgid "Checking the download…"
+msgstr ""
+
+#: ToolsPanel.tsx
+msgid "{done} of {total}"
+msgstr ""
+
+#: ToolsPanel.tsx
+#: panels.tsx
+msgid "Pause"
+msgstr ""
+
+#: ToolsPanel.tsx
+msgid "Use this"
+msgstr ""
+
+#: PolicyPanel.tsx
+#: TeamPanel.tsx
+#: ToolsPanel.tsx
+#: panels.tsx
+msgid "Remove"
+msgstr ""
+
+#: ToolsPanel.tsx
+msgid "Go on downloading"
+msgstr ""
+
+#: ToolsPanel.tsx
+#: panels.tsx
+msgid "Download"
+msgstr ""
+
+#: ToolsPanel.tsx
+msgid "Is your language heard badly? Add a speech model made for it: a Whisper model in whisper.cpp's format (a .bin file). It runs on this computer like the others. Only add files from someone you trust."
+msgstr ""
+
+#: ToolsPanel.tsx
+msgid "Adding the model…"
+msgstr ""
+
+#: ToolsPanel.tsx
+msgid "Add your own speech model"
+msgstr ""
+
+msgid "Quickest, and fine for short, clear messages. For a computer with little memory."
+msgstr ""
+
+msgid "Good for most computers and most voices."
+msgstr ""
+
+msgid "Hears accents and noisy rooms better. Slower, for a newer computer."
+msgstr ""
+
+msgid "The best of these for languages other than English. Slowest, for a newer computer."
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "The token was not accepted. Check that you copied all of it and that it has not expired."
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Nothing answered at that address. Check that it is right."
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "The program could not start. {text}"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Could not reach it. Check your internet connection and the address."
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "It could not connect: {text}"
+msgstr ""
+
+msgid "{count} tool"
+msgstr ""
+
+msgid "{count} tools"
+msgstr ""
+
+msgid "{count} tool to read"
+msgstr ""
+
+msgid "{count} tools to read"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "{read}, {changing} to change things after asking you."
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "{read}."
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Checking the connection…"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "A program on this computer. It starts when a message needs it."
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Turned off."
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Connected"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Not connected"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Off"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Manage {name}"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Manage"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Let the assistant use this"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "See what it can do"
+msgstr ""
+
+msgid "It can read"
+msgstr ""
+
+msgid "Used without asking. What it reads goes to your model."
+msgstr ""
+
+msgid "It can change, after asking you"
+msgstr ""
+
+msgid "You see exactly what it will do, every time, and can say no."
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "It could delete or archive"
+msgstr ""
+
+msgid "{count} tool kept off, because it cannot be undone."
+msgstr ""
+
+msgid "{count} tools kept off, because they cannot be undone."
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Allow these too, still asking first"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "When a question in chat needs it, the assistant sends your question to its knowledge search, so the answer can draw on it. With some small models it sends every question. Your documents are not sent. Turn off the knowledge search tool to stop this."
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Turning off what you do not use leaves the assistant fewer tools to choose from, which can make it faster."
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Program"
+msgstr ""
+
+#: AddonsPanel.tsx
+#: TeamPanel.tsx
+#: panels.tsx
+msgid "Address"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Comes with the app"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "New token for {name}"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Replace the token"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Removing it deletes its token from this computer. To use it again, connect it again."
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Connecting…"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Connect"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "What should it be called?"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Where does it run?"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "A service on the web"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "A program on this computer"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Its MCP address"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Where is your KoboToolbox?"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "The command that starts it"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "This runs a program on your computer with your permissions, so only add one you trust. You will be asked to confirm the exact command first."
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Paste your token"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Token, if it needs one"
+msgstr ""
+
+msgid "From the service you are connecting."
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "It is kept in this computer's keychain."
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Connect the tools you already use, so the assistant can look things up and do work in them. What it sends to a tool goes to that tool's service, and anything that would change something asks you first."
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Comes with the app."
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Add {name}"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Add"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Your team suggests this."
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Connect {name}"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Something else"
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Any tool that speaks the Model Context Protocol, on the web or on this computer."
+msgstr ""
+
+#: AddonsPanel.tsx
+msgid "Connect your own"
+msgstr ""
+
+msgid "Find funding opportunities, and work with your workspaces and wiki."
+msgstr ""
+
+msgid "An access token from your Action Network Worldwide account."
+msgstr ""
+
+msgid "Search the web and read pages."
+msgstr ""
+
+msgid "Apify bills your account by use."
+msgstr ""
+
+msgid "An API token from your Apify account."
+msgstr ""
+
+msgid "Read and update the bases and tables in your Airtable account."
+msgstr ""
+
+msgid "A personal access token from your Airtable account, with the scopes you want to allow."
+msgstr ""
+
+msgid "Read repositories, issues and pull requests, and write to them when you allow it."
+msgstr ""
+
+msgid "A personal access token from your GitHub account, with only the scopes you need."
+msgstr ""
+
+msgid "Read a web page"
+msgstr ""
+
+msgid "Opens a public web page and reads its words."
+msgstr ""
+
+msgid "Read a page that needs JavaScript"
+msgstr ""
+
+msgid "Opens a page the way a browser does, for pages that stay empty without scripts."
+msgstr ""
+
+msgid "Slower than reading a page. It only reads: nothing is clicked or typed."
+msgstr ""
+
+msgid "Read a news feed (RSS)"
+msgstr ""
+
+msgid "Reads the newest entries of an RSS or Atom feed, as many sites and funders publish."
+msgstr ""
+
+msgid "Read a shared Google Sheet"
+msgstr ""
+
+msgid "Reads a sheet that anyone with the link may view, to look at or add up."
+msgstr ""
+
+msgid "No Google account is used. It only reads, and only sheets shared that way."
+msgstr ""
+
+msgid "Work with tables"
+msgstr ""
+
+msgid "Adds up, groups and filters a table pasted as text, in code instead of by the model."
+msgstr ""
+
+msgid "Search the web (Brave)"
+msgstr ""
+
+msgid "Finds web pages for a question, through Brave Search."
+msgstr ""
+
+msgid "An API key from your Brave Search API account."
+msgstr ""
+
+msgid "Your question goes to Brave. Brave has a free plan; beyond it they bill your account."
+msgstr ""
+
+msgid "Lists your survey forms and reads their submitted data, to look at or add up."
+msgstr ""
+
+msgid "The API key from your KoboToolbox account settings, under Security."
+msgstr ""
+
+msgid "The address of your KoboToolbox. Use https://eu.kobotoolbox.org for the European server, or your own."
+msgstr ""
+
+msgid "It only reads. It never changes or deletes a form or a submission."
+msgstr ""
+
+#: Chat.tsx
+msgid "What are we working on?"
+msgstr ""
+
+#: Chat.tsx
+msgid "Everything stays on this computer unless you add a connector. Attach a document or pick a ready-made task to start."
+msgstr ""
+
+msgid "Get to know us"
+msgstr ""
+
+#: ToolsPanel.tsx
+msgid "Your language"
+msgstr ""
+
+msgid "Tell me about your work"
+msgstr ""
+
+msgid "Your community, your projects, what you need and what is hard. Paste anything that helps me understand: notes, web links, files. Then I can help you get around."
+msgstr ""
+
+msgid "A few minutes. Type or speak, in your own language, and skip anything. It stays on this computer."
+msgstr ""
+
+msgid "Talk with me"
+msgstr ""
+
+msgid "Type instead"
+msgstr ""
+
+msgid "Get started"
+msgstr ""
+
+msgid "Add files or links"
+msgstr ""
+
+msgid "Not now"
+msgstr ""
+
+msgid "Read this aloud"
+msgstr ""
+
+msgid "Stop reading aloud"
+msgstr ""
+
+msgid "This computer has no voice installed that can read this aloud."
+msgstr ""
+
+msgid "You can press: {buttons}."
+msgstr ""
+
+msgid ", or "
+msgstr ""
+
+msgid "Change what I know about your work"
+msgstr ""
+
+msgid "Add notes, files or links"
+msgstr ""
+
+msgid "Send my file"
+msgstr ""
+
+msgid "Our work"
+msgstr ""
+
+msgid "Tell me about your work. What do you do, and where?"
+msgstr ""
+
+msgid "Everything written for you starts from this."
+msgstr ""
+
+msgid "Tell me a little more. Where is it, and since when?"
+msgstr ""
+
+msgid "What we need"
+msgstr ""
+
+msgid "What do you need most right now?"
+msgstr ""
+
+msgid "Money, things, skills or partners: it decides what is worth looking for."
+msgstr ""
+
+msgid "Tell me a little more. How much, or how many?"
+msgstr ""
+
+msgid "Our community"
+msgstr ""
+
+msgid "Who is your community, and what is life like for them? Numbers help, names are not needed."
+msgstr ""
+
+msgid "Funders ask who benefits and how many."
+msgstr ""
+
+msgid "About how many people are they?"
+msgstr ""
+
+msgid "Our projects"
+msgstr ""
+
+msgid "What are you working on, and what have you already done?"
+msgstr ""
+
+msgid "What you have done is your best evidence."
+msgstr ""
+
+msgid "What has come of it so far?"
+msgstr ""
+
+msgid "What is hard"
+msgstr ""
+
+msgid "What gets in your way? What takes too long, or what are you stuck on?"
+msgstr ""
+
+msgid "So I can help where it hurts."
+msgstr ""
+
+msgid "Can you give me one example?"
+msgstr ""
+
+msgid "Who does what"
+msgstr ""
+
+msgid "Who does the work, and what can they do? It may be just you."
+msgstr ""
+
+msgid "Plans and budgets depend on who can do the work."
+msgstr ""
+
+msgid "How many of you are there?"
+msgstr ""
+
+msgid "Funders and partners"
+msgstr ""
+
+msgid "Who supports you or works with you, and who have you asked?"
+msgstr ""
+
+msgid "So you are not sent to ask the same people twice."
+msgstr ""
+
+msgid "Did they say yes, no, or not yet?"
+msgstr ""
+
+msgid "Question {n} of {total}"
+msgstr ""
+
+msgid "Press the microphone and speak, or type below."
+msgstr ""
+
+msgid "Answer in the box below."
+msgstr ""
+
+msgid "I am done speaking"
+msgstr ""
+
+msgid "Speak your answer"
+msgstr ""
+
+msgid "Listening. Press again when you are done."
+msgstr ""
+
+msgid "Writing it down…"
+msgstr ""
+
+msgid "Getting the voice ready…"
+msgstr ""
+
+msgid "I heard:"
+msgstr ""
+
+msgid "Is that right?"
+msgstr ""
+
+msgid "Yes"
+msgstr ""
+
+msgid "No, again"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Back"
+msgstr ""
+
+msgid "Skip"
+msgstr ""
+
+msgid "Show me what you already have"
+msgstr ""
+
+msgid "Paste anything that helps me understand your work: notes, a web link, or a past proposal or report. Press Enter after each, or attach and drop files."
+msgstr ""
+
+msgid "I keep it as notes and read it when it helps. A link is opened from this computer, so that site sees the visit."
+msgstr ""
+
+msgid "What you showed me"
+msgstr ""
+
+msgid "{count} characters"
+msgstr ""
+
+msgid "{count} characters, the rest cut"
+msgstr ""
+
+msgid "Done"
+msgstr ""
+
+msgid "Nothing to add"
+msgstr ""
+
+msgid "Reading what you showed me"
+msgstr ""
+
+msgid "{n} of {total}. This can take a few minutes on this computer."
+msgstr ""
+
+msgid "That is enough"
+msgstr ""
+
+msgid "Links cannot be opened here. Paste the text instead."
+msgstr ""
+
+msgid "There was no text on this page. Paste it instead."
+msgstr ""
+
+msgid "This link is a PDF. Download it and attach it here."
+msgstr ""
+
+msgid "{names}: your AI-use policy treats this as more sensitive than a note, so it is not kept. Attach it to a chat when you need it."
+msgstr ""
+
+msgid "Choose a model under Model, and I can pick facts out of what you show me."
+msgstr ""
+
+msgid "This one stays on this computer, so the model server was not asked."
+msgstr ""
+
+msgid "Your AI-use policy does not let this go to the chosen model."
+msgstr ""
+
+msgid "I could not pick out facts. What you showed me is still kept as notes."
+msgstr ""
+
+msgid "I could not read it all: {why}"
+msgstr ""
+
+msgid "This is what I will remember"
+msgstr ""
+
+msgid "Change anything that is wrong. Nothing is kept until you say so."
+msgstr ""
+
+msgid "Also in your note"
+msgstr ""
+
+msgid "These sentences of yours say something about your work. Tick what to keep."
+msgstr ""
+
+msgid "Facts I found"
+msgstr ""
+
+msgid "Keep this"
+msgstr ""
+
+msgid "Throw it away"
+msgstr ""
+
+msgid "What do you understand about our work, and what is missing?"
+msgstr ""
+
+msgid "Who could help us with what we need, and how do we ask them?"
+msgstr ""
+
+msgid "Help me think through what is hardest for us, one step at a time."
+msgstr ""
+
+msgid "Write a short update about what we have done."
+msgstr ""
+
+msgid "Write a one-page description of our work."
+msgstr ""
+
+msgid "Untick what should stay with you, then read the rest: names and private details in it go along. You save a copy and share it yourself."
+msgstr ""
+
+msgid "What the file will say"
+msgstr ""
+
+msgid "Saved. Attach or paste it wherever it should be used."
+msgstr ""
+
+msgid "Thank you. Here is your work on one page."
+msgstr ""
+
+msgid "I kept it. You can read and change it under Notes."
+msgstr ""
+
+msgid "Who we are and what we need"
+msgstr ""
+
+msgid "Who we are"
+msgstr ""
+
+msgid "Save my page"
+msgstr ""
+
+msgid "One thing to do next:"
+msgstr ""
+
+msgid "Save a copy"
+msgstr ""
+
+msgid "About our work"
+msgstr ""
+
+msgid "Told by us, last on {date}"
+msgstr ""
+
+msgid "This file is what we have said about our work, kept by us. If you are a person or an assistant helping us:"
+msgstr ""
+
+msgid "Use what is here, so we do not have to explain it again."
+msgstr ""
+
+msgid "It was last told on {date}. Ask us before relying on a figure or a date that may have changed."
+msgstr ""
+
+msgid "Ask us before relying on a figure or a date that may have changed."
+msgstr ""
+
+msgid "Do not fill in what is missing. Ask us."
+msgstr ""
+
+msgid "Some parts may have been left out on purpose."
+msgstr ""
+
+msgid "(from \"{name}\", {date})"
+msgstr ""
+
+msgid "pasted"
+msgstr ""
+
+msgid "from {link}"
+msgstr ""
+
+msgid "from the file {name}"
+msgstr ""
+
+msgid "Shown to NGOmate on {date}, {from}"
+msgstr ""
+
+msgid "(Cut here: the rest was too long to keep.)"
+msgstr ""
+
+#: Chat.tsx
+msgid "Paste notes or a link, then press Enter"
+msgstr ""
+
+#: Chat.tsx
+msgid "Answer here, or press the microphone"
+msgstr ""
+
+#: Chat.tsx
+msgid "Write a message"
+msgstr ""
+
+#: Chat.tsx
+msgid "Speak instead of typing"
+msgstr ""
+
+#: Chat.tsx
+msgid "Download {size}"
+msgstr ""
+
+#: Chat.tsx
+msgid "To turn what you say into text on this computer, NGOmate needs a voice model: a one-time download of {size}. After that it works without the internet."
+msgstr ""
+
+#: Chat.tsx
+msgid "What you say is turned into text here and then dropped. Nothing is recorded or sent anywhere. You can change or remove it under Built-in tools."
+msgstr ""
+
+#: Chat.tsx
+msgid "Listening… {time}. Press the microphone again to write it down."
+msgstr ""
+
+#: Chat.tsx
+msgid "Writing down what you said…"
+msgstr ""
+
+#: Chat.tsx
+msgid "Getting voice ready: {received} of {total}"
+msgstr ""
+
+#: Chat.tsx
+msgid "Getting voice ready…"
+msgstr ""
+
+msgid "Press the arrow to get what I need to hear you: {size}, once. Then it works without the internet."
+msgstr ""
+
+msgid "What you say stays on this computer."
+msgstr ""
+
+msgid "I could not read it."
+msgstr ""
+
+msgid "The model wrote nothing."
+msgstr ""
+
+msgid "I could not write it."
+msgstr ""
+
+msgid "That file is too long to be a skill."
+msgstr ""
+
+msgid "That file is not a skill I can read."
+msgstr ""
+
+msgid "I could not make it."
+msgstr ""
+
+msgid "Make a skill of your own"
+msgstr ""
+
+msgid "Say what you want help with, in your own words. I will write the steps, and you read them and try them before they are yours."
+msgstr ""
+
+msgid "What should it help you do?"
+msgstr ""
+
+msgid "Writing it…"
+msgstr ""
+
+msgid "Make it"
+msgstr ""
+
+msgid "Pick up where you left off"
+msgstr ""
+
+msgid "Continue"
+msgstr ""
+
+msgid "Discard"
+msgstr ""
+
+msgid "Where I can help first"
+msgstr ""
+
+msgid "Work through it with me"
+msgstr ""
+
+msgid "You told me about: {topic}."
+msgstr ""
+
+msgid "What {skill} does"
+msgstr ""
+
+msgid "What it does, and its file"
+msgstr ""
+
+msgid "More ({count})"
+msgstr ""
+
+msgid "Add a skill from a file"
+msgstr ""
+
+msgid "What I already know ({count})"
+msgstr ""
+
+msgid "What you told me about your work"
+msgstr ""
+
+msgid "Stop for now"
+msgstr ""
+
+msgid "{title} · step {at} of {total}"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "The call says: “{quote}”"
+msgstr ""
+
+msgid "{at} of {total}"
+msgstr ""
+
+msgid "This app cannot open a web address. Paste the words of the call here instead."
+msgstr ""
+
+msgid "I could not read that address. Paste the words of the call here instead."
+msgstr ""
+
+msgid "Reading…"
+msgstr ""
+
+msgid "Read it"
+msgstr ""
+
+msgid "Reading it carefully. This can take a minute."
+msgstr ""
+
+msgid "Looking for what decides it"
+msgstr ""
+
+msgid "I could not do that"
+msgstr ""
+
+msgid "I found nothing that matches. Go back and check the text you gave me."
+msgstr ""
+
+msgid "Nothing found"
+msgstr ""
+
+msgid "Untick anything that is not right."
+msgstr ""
+
+msgid "The text is very long, so I read only the first part of it."
+msgstr ""
+
+msgid "I could not find these words in the text"
+msgstr ""
+
+msgid "These are right"
+msgstr ""
+
+msgid "What I found"
+msgstr ""
+
+msgid "Rows so far"
+msgstr ""
+
+msgid "Remove {item}"
+msgstr ""
+
+msgid "That is everything"
+msgstr ""
+
+msgid "Writing it from what you told me. This can take a minute."
+msgstr ""
+
+msgid "I could not write it"
+msgstr ""
+
+msgid "Read it, and change anything that is not right. It is yours."
+msgstr ""
+
+msgid "The text"
+msgstr ""
+
+msgid "{count} of {limit} {unit}"
+msgstr ""
+
+msgid "words"
+msgstr ""
+
+msgid "characters"
+msgstr ""
+
+msgid "a little too long"
+msgstr ""
+
+msgid "This is right"
+msgstr ""
+
+msgid "Write it again"
+msgstr ""
+
+msgid "This step is not available in this app yet."
+msgstr ""
+
+msgid "Save {file}"
+msgstr ""
+
+msgid "my file"
+msgstr ""
+
+msgid "Saved."
+msgstr ""
+
+msgid "Keep this for later"
+msgstr ""
+
+msgid "Kept. Later skills and the assistant can use it."
+msgstr ""
+
+msgid "One next step"
+msgstr ""
+
+msgid "At least one condition of the call rules you out, going by what you told me."
+msgstr ""
+
+msgid "Nothing in the call rules you out, going by what you told me. Read the call yourself before you apply."
+msgstr ""
+
+msgid "Not clear yet: some conditions are not known, or I could not find their words in the call."
+msgstr ""
+
+msgid "Row {row}: the {what} could not be read, so it is not in the total."
+msgstr ""
+
+msgid "item"
+msgstr ""
+
+msgid "quantity"
+msgstr ""
+
+msgid "cost"
+msgstr ""
+
+msgid "Item"
+msgstr ""
+
+msgid "Quantity"
+msgstr ""
+
+msgid "Unit cost"
+msgstr ""
+
+msgid "Total"
+msgstr ""
+
+msgid "From the call: “{quote}”"
+msgstr ""
+
+msgid "I could not find these words in the call, so this is not counted."
+msgstr ""
+
+msgid "Budget"
+msgstr ""
+
+msgid "Do we qualify?"
+msgstr ""
+
+msgid "Made on {date}"
+msgstr ""
+
+msgid "yes"
+msgstr ""
+
+msgid "no"
+msgstr ""
+
+msgid "not known"
+msgstr ""
+
+msgid "Ask your community"
+msgstr ""
+
+msgid "Makes a short list of plain questions to take to the people your project is for, and a simple way to note down what they answer."
+msgstr ""
+
+msgid "Who will you talk to? Say who they are and where you will meet them."
+msgstr ""
+
+msgid "The questions are made for these people, in the way they speak."
+msgstr ""
+
+msgid "What do you most want to understand from them?"
+msgstr ""
+
+msgid "Good questions come from one clear thing you do not know yet."
+msgstr ""
+
+msgid "How will you talk with them?"
+msgstr ""
+
+msgid "A group needs questions that let everyone speak; one person can be asked more closely."
+msgstr ""
+
+msgid "Questions to ask"
+msgstr ""
+
+msgid "Questions for our community"
+msgstr ""
+
+msgid "Turn what people told us into a short list of findings."
+msgstr ""
+
+msgid "one person at a time"
+msgstr ""
+
+msgid "a small group"
+msgstr ""
+
+msgid "Checks a funder's call against what you tell me, one condition at a time, and shows the words of the call each one comes from."
+msgstr ""
+
+msgid "Bring the funder's call: paste its web address, or attach the document."
+msgstr ""
+
+msgid "Every condition is checked against these words, so nothing is guessed."
+msgstr ""
+
+msgid "Is this true for you?"
+msgstr ""
+
+msgid "A no that the call really says is the thing to know before you spend days writing."
+msgstr ""
+
+msgid "Do we qualify"
+msgstr ""
+
+msgid "Explain this call in plain words, and what we would need to write."
+msgstr ""
+
+msgid "First message to a funder or partner"
+msgstr ""
+
+msgid "Writes a short first message to a funder or a partner, from who you are, why them and what you ask, for you to read and change before you send it yourself."
+msgstr ""
+
+msgid "Who will you write to? Give the name of the organisation or person."
+msgstr ""
+
+msgid "A message that names them is read; one that could be sent to anyone is not."
+msgstr ""
+
+msgid "Why them? What do they do that fits your work?"
+msgstr ""
+
+msgid "Say something true that you know about them, not praise."
+msgstr ""
+
+msgid "Who are you, and what do you do, in one or two sentences?"
+msgstr ""
+
+msgid "They decide in the first lines whether to go on reading."
+msgstr ""
+
+msgid "What do you ask of them? A short call, advice, a meeting, or funding."
+msgstr ""
+
+msgid "One clear and small ask is easier to say yes to."
+msgstr ""
+
+msgid "Your message"
+msgstr ""
+
+msgid "Our first message"
+msgstr ""
+
+msgid "Practise what to say if they answer."
+msgstr ""
+
+msgid "Say how you will know it worked"
+msgstr ""
+
+msgid "Helps you choose two or three things to count that show your project worked, and how you will count them."
+msgstr ""
+
+msgid "What should be different for the people you help when the project has worked?"
+msgstr ""
+
+msgid "You can only count a change you can name."
+msgstr ""
+
+msgid "Tell me one thing you could count that shows this change: what you count, how you will count it, how often, and who counts."
+msgstr ""
+
+msgid "Two or three simple counts, done on time, are worth more than ten you cannot keep up."
+msgstr ""
+
+msgid "How we will know"
+msgstr ""
+
+msgid "How we will know it worked"
+msgstr ""
+
+msgid "Write a first message to a funder or partner."
+msgstr ""
+
+msgid "What we count"
+msgstr ""
+
+msgid "How"
+msgstr ""
+
+msgid "How often"
+msgstr ""
+
+msgid "Who counts"
+msgstr ""
+
+msgid "Plan the work"
+msgstr ""
+
+msgid "Asks for the activities of a project one at a time, with who does them and when, and lays them out as a plan by month."
+msgstr ""
+
+msgid "How many months will the project last?"
+msgstr ""
+
+msgid "Every activity is placed inside this time, so the plan cannot run longer than the money."
+msgstr ""
+
+msgid "Tell me one activity: what is done, who does it, from which month and to which month."
+msgstr ""
+
+msgid "A small plan with real names and months is easier to trust than a long list."
+msgstr ""
+
+msgid "Our work plan"
+msgstr ""
+
+msgid "Say how we will know it worked: what to count, and how."
+msgstr ""
+
+msgid "Activity"
+msgstr ""
+
+msgid "Who"
+msgstr ""
+
+msgid "From month"
+msgstr ""
+
+msgid "To month"
+msgstr ""
+
+msgid "Shape an idea into a project"
+msgstr ""
+
+msgid "Asks a few plain questions about an idea you have and shapes the answers into a short project: the problem, who it is for, and what changes."
+msgstr ""
+
+msgid "Tell me your idea in a few sentences. What would you like to do?"
+msgstr ""
+
+msgid "Everything after this builds on your own words, so say it the way you would tell a neighbour."
+msgstr ""
+
+msgid "What is the problem, and who has it today?"
+msgstr ""
+
+msgid "A funder first wants to know what is wrong, and for whom."
+msgstr ""
+
+msgid "Who would take part or be helped, and about how many?"
+msgstr ""
+
+msgid "A real number, even rough, is better than a big word."
+msgstr ""
+
+msgid "What will be different when it has worked?"
+msgstr ""
+
+msgid "This is the change you will later count, so name something someone could see."
+msgstr ""
+
+msgid "Your project in short"
+msgstr ""
+
+msgid "Our project idea"
+msgstr ""
+
+msgid "Ask your community what they need, with questions to take into the field."
+msgstr ""
+
+msgid "Build a small budget"
+msgstr ""
+
+msgid "Asks for what you need to buy or pay for, one thing at a time, and adds it up for you."
+msgstr ""
+
+msgid "What is the money for? One sentence."
+msgstr ""
+
+msgid "The budget carries this sentence at the top, so whoever reads it knows what it pays for."
+msgstr ""
+
+msgid "Which money do you count in?"
+msgstr ""
+
+msgid "Every amount is in this one, so the total means something."
+msgstr ""
+
+msgid "Tell me one thing you need to buy or pay for: what it is, how many, and what one costs."
+msgstr ""
+
+msgid "Many small honest lines are easier for a funder to believe than one big round number."
+msgstr ""
+
+msgid "Our budget"
+msgstr ""
+
+msgid "Add what this budget means to the one page about our work."
+msgstr ""
+
+msgid "What to know before you use it"
+msgstr ""
+
+msgid "What it does, step by step"
+msgstr ""
+
+msgid "The file, word for word"
+msgstr ""
+
+msgid "Try it first"
+msgstr ""
+
+msgid "Add this skill"
+msgstr ""
+
+msgid "Replace my copy"
+msgstr ""
+
+msgid "Export"
+msgstr ""
+
+msgid "by {name}"
+msgstr ""
+
+msgid "version {version}"
+msgstr ""
+
+msgid "licence {licence}"
+msgstr ""
+
+msgid "written in {lang}"
+msgstr ""
+
+msgid "A skill called {id} already comes with the app. Change its name in the file to add it."
+msgstr ""
+
+msgid "Saved. To use it in another app, put it in a folder called {id}, named SKILL.md."
+msgstr ""
+
+msgid "That did not work. Try again."
+msgstr ""
+
+msgid "Guided skills"
+msgstr ""
+
+msgid "A note with that name is already there and this skill did not make it. It was not replaced."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgctxt "policy"
+msgid "Open"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "For a small team that holds little about other people. Personal data leaves only once you have taken out who it is about, and confirmed."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgctxt "policy"
+msgid "Standard"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "For most organisations. Personal data, and that of the people you serve, stays on this computer."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgctxt "policy"
+msgid "Strict"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "For work with people at risk. Everything above ordinary working material stays on this computer."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "read here after you confirm"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "never used"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "read here"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Ordinary work, nothing about people"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Confidential work, such as budgets or contracts"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Staff, volunteers, donors or partners"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "The people we serve, or health, migration or similar"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "This app cannot fetch it."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "The written policy could not be fetched: {reason}"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Rules for what may leave this computer, by how sensitive it is. What the policy keeps here is only read by the model on this computer, and connectors are held to the same rules. It keeps to what you label and does not read your text for you; whoever uses this app can change these settings."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Set for this computer"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Set by your organisation"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "This computer keeps to a policy of its own set by your organisation. It is the least that applies here, whatever you choose below, and nothing in this app can change it."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "This computer keeps to a {template} policy set by your organisation. It is the least that applies here, whatever you choose below, and nothing in this app can change it."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Policy"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "{name} (recommended)"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Your own"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "None: nothing is held back"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Made from a template and changed."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Applied until you choose another."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "You keep to no policy of your own; your team's or organisation's still applies."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Nothing is held back, and nothing is noted."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "What your places hold"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "A few questions first"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "The policy keeps to what each place holds, and anything not said counts as ordinary work. Answer once; you can change it under Advanced settings at any time."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "What do your notes usually say?"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "What do the documents you attach usually hold?"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "What do the notes and tasks of {team} hold?"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "this team"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "What does {name} give back?"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "That is right"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "The team {name} keeps to a policy of its own: for each kind of data, the stricter of the team's and yours applies."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "The team {name} keeps to a {template} policy: for each kind of data, the stricter of the team's and yours applies."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Advanced settings"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "How it applies"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Keep to it: hold back what it says"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Watch only: say what it would hold back"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "What it keeps here is answered by the model on this computer, with no connector; what it asks about waits for your yes; what it never uses is not sent. Each time, the answer says so underneath."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Nothing is held back yet. An answer it would have kept on this computer says so underneath, and is listed below."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "The team's policy"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "The team {name}"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "The team keeps to a {template} policy. For each kind of data, the stricter of the team's and yours applies."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "The team keeps to a policy of its own. For each kind of data, the stricter of the team's and yours applies."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "The team has no policy. Sharing yours makes it the least every member keeps to."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Make yours the team's policy"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Share yours with the team"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Remove the team's policy"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "This month across one computer: {kept} kept on the computer, {asked} asked first, {stopped} not sent, {watched} noted under a policy that only watches. Counts only, never what a conversation said; in a small team, when a count was last added can still hint at who."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "This month across {computers} computers: {kept} kept on the computer, {asked} asked first, {stopped} not sent, {watched} noted under a policy that only watches. Counts only, never what a conversation said; in a small team, when a count was last added can still hint at who."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "What applies"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Data"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "To a model server or connector"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "To an approved model server"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "To the model on this computer"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "What counts as what"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Set once for each place data comes from. What is not labelled counts as internal."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Your notes"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Documents you attach, unless you choose otherwise"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "whose name is not known yet"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "What {name} returns"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Approved model servers"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "A server you trust more, such as your organisation's own or one that keeps nothing, may read personal data under Open and Standard. Any other server is held to the stricter rule."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Approve the server you use: {server}"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "A model server to approve"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "For example: https://models.example.org/v1"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Approve"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "The written policy"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Each template is also a policy to adopt in writing, free to anyone and open to change: who it covers, what never goes into an AI tool, and who is accountable."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Which one fits?"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Saved: {name}."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "What it held back"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Nothing yet."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Kept on this computer only, without anything a conversation said. The newest first."
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "{feature} holding {data}, {where}: {result}"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "A job"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "A task"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "A chat"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "Clear the list"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "would have been stopped"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "was stopped"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "would have asked first"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "asked first"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "would have stayed on this computer"
+msgstr ""
+
+#: PolicyPanel.tsx
+msgid "stayed on this computer"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Endpoint"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Region, if the provider asks for one"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Bucket"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Access key ID"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Secret access key"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Kept in this computer's keychain. If the team shares one key, everyone with it can read and change every team note, and nothing records who wrote what."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Connect to the bucket"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Your Nextcloud address"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Open the Nextcloud sign-in page"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "and allow NGOmate there. This page carries on by itself."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Sign in with Nextcloud"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Another WebDAV server"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Signed in as {name}. Nextcloud made a password for this app, which you can revoke there."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "The team folder in your Nextcloud files"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Use this folder"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "The team folder's WebDAV address"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "User name"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Password, preferably one made for this app"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Connect to the folder"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Sign in with Nextcloud instead"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Looking for connectors that can hold a team…"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "None of your connectors can hold a team's notes."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Open Connectors"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "There is no team in that folder. Pick the folder called “{folder}”. If it was just shared with you, wait until your sync app has brought it in."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "There is no team there for your account."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "That holds the team {found}, not {invited}."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "The connector has no team set up for your account."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "This already holds the team {name}, so you have joined it instead of setting up a new one."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Choose the folder"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Choose the shared folder"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "A team shares memory notes and ready-made tasks through storage it already has: a folder your sync app shares (Google Drive, OneDrive, Dropbox, Nextcloud, Syncthing), a folder on Nextcloud or another WebDAV server, S3 storage, or a connector that can hold a team. Nothing goes to us."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Set up a team"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Join a team"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Your name, as the team will see it"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "The team's name"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Where the team keeps its notes"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "A folder my sync app shares"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Nextcloud or another WebDAV server"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "S3 storage"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "A connector"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Everyone who can reach that storage can read and change the team's notes and tasks."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "The invite you were sent, a link or a code"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Read the invite"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Join {team}"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "This team keeps its notes in a shared folder called “{folder}”. Make sure it has been shared with you and that your sync app has it, then pick it."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "This team keeps its notes with the connector at {url}. Connect it under Connectors with your own account first, then pick it here."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "This team keeps its notes in the bucket “{bucket}” at {endpoint}. Enter the key the person who set up the team gave you. Never send a key in a chat."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "This team keeps its notes in a folder on the server at {server}. Make sure the folder has been shared with you, then sign in with your own account."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "This team keeps its notes in the folder “{folder}” on the Nextcloud at {server}. Make sure it has been shared with you, then sign in with your own account."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "{label}: {used} of {limit}, full"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "{label}: {used} of {limit}, nearly full"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "{label}: {used} of {limit}"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "All team notes, in MB"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "One team note, in KB"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "All team tasks and jobs, in MB"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Save limits"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Name"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Suggest to the team"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Everyone who has this folder can read and change every team note and task. Who has it is set in your sync app, not here: to remove someone, stop sharing the folder with them. Changes reach the others while their sync app runs."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Everyone with a key to this bucket can read and change every team note and task. Keys are made and taken back with your storage provider, not here."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Everyone the folder on the server is shared with can read and change every team note and task. Sharing is set on the server, not here."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Who can read and change the team's notes is decided by the connector's service."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Share the folder with them first."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Give them a key for the bucket first, by a safer way than a chat."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Share the folder on the server with them first."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "They need their own account with the service."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "in the shared folder {path}"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "by the connector {name}"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "by the connector that was removed"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "in the bucket {bucket} at {endpoint}"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "on {url}"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Someone in the team changed the team settings meanwhile. Check them and save again."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Could not copy. Select the text and copy it yourself."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Another team"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Back to {name}"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Back to your team"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Kept {where}, set up by {name}."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Kept {where}."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "You opened an invite to {name}, and you are already in it."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Switch to it"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "OK"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "When the app tested this storage, it did not refuse to save over a note that had changed. If two people save the same note at once, the last save wins without a warning."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Choose the folder again"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Invite someone"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "The invite only says where the team is, never a password or key."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Link copied"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Copy link"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Code copied"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Copy code"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Space"
+msgstr ""
+
+#: TeamPanel.tsx
+#: panels.tsx
+msgid "Team notes"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Team tasks"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "These team tasks cannot be read and are left out: {names}."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "The limits and the suggested connectors are set by the connector's service."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Connectors the team suggests"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "None yet."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "You have not connected {names} yet. Each person signs in with their own account."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Your teams"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "The active team's notes and tasks are the ones the assistant uses. Switching changes nothing in any team, and your own notes stay the same."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "A team not read yet"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Active"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Join or set up another team"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Leave"
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Stops using this team on this computer. Its notes and tasks stay where they are, and your own notes stay with you."
+msgstr ""
+
+#: TeamPanel.tsx
+msgid "Leave this team"
+msgstr ""
+
+#: panels.tsx
+msgid "This computer has {ram} GB of memory and {disk} of free disk. Models run here and nothing you type leaves this computer."
+msgstr ""
+
+#: panels.tsx
+msgid "The model folder is not available, so its models cannot be used. Connect its drive, or choose another folder."
+msgstr ""
+
+#: panels.tsx
+msgid "Kept in {folder}"
+msgstr ""
+
+#: panels.tsx
+msgid "Change folder"
+msgstr ""
+
+#: panels.tsx
+msgid "Use the usual folder"
+msgstr ""
+
+#: panels.tsx
+msgid "Only {ram} GB of memory is free right now. Close other programs if the model is slow to start."
+msgstr ""
+
+#: panels.tsx
+msgid "Recommended for this computer"
+msgstr ""
+
+#: panels.tsx
+msgid "{vendor} · {license} · {size} · needs {ram} GB of memory"
+msgstr ""
+
+#: panels.tsx
+msgid "This computer has less memory than this model needs. It may be very slow."
+msgstr ""
+
+#: panels.tsx
+msgid "Checking the file…"
+msgstr ""
+
+#: panels.tsx
+msgid "{received} of {total}"
+msgstr ""
+
+#: panels.tsx
+msgid "Use this model"
+msgstr ""
+
+#: panels.tsx
+msgid "Resume ({size} done)"
+msgstr ""
+
+#: panels.tsx
+msgid "From a file"
+msgstr ""
+
+#: panels.tsx
+msgid "Discard download"
+msgstr ""
+
+#: panels.tsx
+msgid "Or use a model server you run"
+msgstr ""
+
+#: panels.tsx
+msgid "Anything that speaks the chat completions format, such as Ollama on this computer. If the address is not on this computer, what you type goes there."
+msgstr ""
+
+#: panels.tsx
+msgid "Answers"
+msgstr ""
+
+#: panels.tsx
+msgid "Show each answer when it is complete"
+msgstr ""
+
+#: panels.tsx
+msgid "Instead of watching it being written. It takes no longer either way."
+msgstr ""
+
+#: panels.tsx
+msgid "Model name"
+msgstr ""
+
+#: panels.tsx
+msgid "Key, if it needs one"
+msgstr ""
+
+#: panels.tsx
+msgid "Update"
+msgstr ""
+
+#: panels.tsx
+msgid "Use this server"
+msgstr ""
+
+#: panels.tsx
+msgid "Shared with everyone in your team. The assistant reads the ones that fit your question."
+msgstr ""
+
+#: panels.tsx
+msgid "No team notes yet."
+msgstr ""
+
+#: panels.tsx
+msgid "a copy your sync app made when two people changed a note at once: compare it, then delete one"
+msgstr ""
+
+#: panels.tsx
+msgid "Someone in the team changed this note since you opened it. Their version:"
+msgstr ""
+
+#: panels.tsx
+msgid "Keep theirs"
+msgstr ""
+
+#: panels.tsx
+msgid "Save mine over it"
+msgstr ""
+
+#: panels.tsx
+msgid "Move to my notes"
+msgstr ""
+
+#: panels.tsx
+msgid "Notes the assistant reads at the start of a conversation. They are plain Markdown files on this computer, and it asks you before saving one."
+msgstr ""
+
+#: panels.tsx
+msgid "My notes"
+msgstr ""
+
+#: panels.tsx
+msgid "No notes yet."
+msgstr ""
+
+#: panels.tsx
+msgid "This note needs a name that has letters or digits."
+msgstr ""
+
+#: panels.tsx
+msgid "The team already has a note with this name. Rename yours first."
+msgstr ""
+
+#: panels.tsx
+msgid "Move to the team"
+msgstr ""
+
+#: panels.tsx
+msgid "You already have a note with this name. Rename one first."
+msgstr ""

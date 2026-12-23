@@ -40,8 +40,8 @@ export function pagePrompt(question: string, row: Pick<LinkRow, 'url' | 'title' 
 	return [
 		'Answer the question from the page text below, and only from it.',
 		'Reply with exactly two lines:',
-		'ANSWER: a short answer, or NOT FOUND when the page does not say.',
-		'QUOTE: the exact words from the page that show it, copied without change.',
+		'ANSWER: a short answer in the language of the question. When the page does not say, write exactly NOT FOUND, in English, and nothing else: never guess, and never answer yes or no unless the page says so.',
+		'QUOTE: the exact words from the page that show it, copied without change and not translated.',
 		'',
 		`Question: ${question.trim()}`,
 		'',
@@ -69,9 +69,20 @@ export function readPageAnswer(
 		?.trim()
 		.replace(/^["'“]+|["'”]+$/g, '')
 	if (!quote || quote.length < 8) return { verdict: 'unsupported', answer }
-	return squash(pageText).includes(squash(quote))
+	// A quote that is on the page but says nothing the answer says (a model that echoes the question, or
+	// quotes the first lines) does not support it.
+	const supported = squash(pageText).includes(squash(quote)) && sharesWords(answer, quote)
+	return supported
 		? { verdict: 'supported', answer, quote }
 		: { verdict: 'unsupported', answer, quote }
+}
+
+const wordsOf = (text: string) => new Set(squash(text).match(/\p{N}{2,}|\p{L}{5,}/gu) ?? [])
+
+/** Whether the answer has a number or a longer word in common with the quote. */
+function sharesWords(answer: string, quote: string): boolean {
+	const inQuote = wordsOf(quote)
+	return [...wordsOf(answer)].some((word) => inQuote.has(word))
 }
 
 export type AnswerOptions = {

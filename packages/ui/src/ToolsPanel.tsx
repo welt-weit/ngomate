@@ -4,6 +4,7 @@ import type { DownloadProgress, NgomateHost, Settings, VoiceInfo } from './host.
 import { languages } from './languages.js'
 import { usePrimitives } from './primitives.js'
 import { voiceModel } from './useVoice.js'
+import { useUi } from './words/context.js'
 
 /** Plain words for each voice model, smallest first in what it asks of the computer. */
 const ABOUT: Record<string, string> = {
@@ -34,6 +35,7 @@ export function ToolsPanel({
 	onChange: (change: (current: Settings) => Partial<Settings>) => void
 }) {
 	const { Button, Chip, Select } = usePrimitives()
+	const ui = useUi()
 	const voice = host.voice
 	const all = useMemo(languages, [])
 	const [info, setInfo] = useState<VoiceInfo | null>(null)
@@ -68,18 +70,21 @@ export function ToolsPanel({
 	const add = voice?.add?.bind(voice)
 	return (
 		<section className="ngm-panel">
-			<h2>Built-in tools</h2>
+			<h2>{ui('Built-in tools')}</h2>
 			<p className="ngm-muted">
-				What NGOmate adds on this computer. Each works without the internet once it is set up.
+				{ui(
+					'What NGOmate adds on this computer. Each works without the internet once it is set up.',
+				)}
 			</p>
-			<section className="ngm-tool-card" aria-label="Your language">
-				<h3>Your language</h3>
+			<section className="ngm-tool-card" aria-label={ui('Your language')}>
+				<h3>{ui('Your language')}</h3>
 				<p>
-					What you speak is heard as this language, and answers are written in it. The app's own
-					labels stay in English for now.
+					{ui(
+						"What you speak is heard as this language, answers are written in it, and the app's own words follow it where they are translated.",
+					)}
 				</p>
 				<label>
-					Language
+					{ui('Language')}
 					<Select
 						value={settings.language ?? ''}
 						onChange={(event) => {
@@ -87,7 +92,7 @@ export function ToolsPanel({
 							onChange(() => ({ language }))
 						}}
 					>
-						<option value="">Whichever I use</option>
+						<option value="">{ui('Whichever I use')}</option>
 						{all.map((language) => (
 							<option key={language.code} value={language.code}>
 								{language.label}
@@ -96,20 +101,23 @@ export function ToolsPanel({
 					</Select>
 				</label>
 				<p className="ngm-muted">
-					How well it works depends on the models. Try it, and pick a speech model below or add one
-					made for your language.
+					{ui(
+						'How well it works depends on the models. Try it, and pick a speech model below or add one made for your language.',
+					)}
 				</p>
 			</section>
 			{voice && (
-				<section className="ngm-tool-card" aria-label="Voice">
-					<h3>Voice</h3>
+				<section className="ngm-tool-card" aria-label={ui('Voice')}>
+					<h3>{ui('Voice')}</h3>
 					<p>
-						Speak instead of typing: press the microphone in the message field, and what you say is
-						written into it for you to read before sending.
+						{ui(
+							'Speak instead of typing: press the microphone in the message field, and what you say is written into it for you to read before sending.',
+						)}
 					</p>
 					<p className="ngm-muted">
-						It is turned into text on this computer and then dropped. Nothing is recorded or sent
-						anywhere.
+						{ui(
+							'It is turned into text on this computer and then dropped. Nothing is recorded or sent anywhere.',
+						)}
 					</p>
 					{problem && (
 						<p className="ngm-error" role="alert">
@@ -117,7 +125,7 @@ export function ToolsPanel({
 						</p>
 					)}
 					{!info ? (
-						<p className="ngm-muted">Looking…</p>
+						<p className="ngm-muted">{ui('Looking…')}</p>
 					) : (
 						<ul className="ngm-tool-options">
 							{info.models.map((model) => {
@@ -128,22 +136,25 @@ export function ToolsPanel({
 										<div className="ngm-tool-option-head">
 											<strong>{model.name}</strong>
 											<span className="ngm-muted">{formatBytes(model.sizeBytes)}</span>
-											{used && <Chip>In use</Chip>}
+											{used && <Chip>{ui('In use')}</Chip>}
 											{!model.installed && model.id === info.recommended && (
-												<Chip>Suits this computer</Chip>
+												<Chip>{ui('Suits this computer')}</Chip>
 											)}
 										</div>
-										<p className="ngm-muted">{ABOUT[model.id] ?? 'Added by you.'}</p>
+										<p className="ngm-muted">{ui(ABOUT[model.id] ?? 'Added by you.')}</p>
 										<div className="ngm-row">
 											{running ? (
 												<>
 													<span className="ngm-muted">
 														{running.phase === 'verifying'
-															? 'Checking the download…'
-															: `${formatBytes(running.receivedBytes)} of ${formatBytes(running.totalBytes)}`}
+															? ui('Checking the download…')
+															: ui('{done} of {total}', {
+																	done: formatBytes(running.receivedBytes),
+																	total: formatBytes(running.totalBytes),
+																})}
 													</span>
 													<Button onClick={() => void act(() => voice?.cancelDownload(model.id))}>
-														Pause
+														{ui('Pause')}
 													</Button>
 												</>
 											) : model.installed ? (
@@ -153,7 +164,7 @@ export function ToolsPanel({
 															variant="primary"
 															onClick={() => onChange(() => ({ voiceModel: model.id }))}
 														>
-															Use this
+															{ui('Use this')}
 														</Button>
 													)}
 													<Button
@@ -167,7 +178,7 @@ export function ToolsPanel({
 															})
 														}
 													>
-														Remove
+														{ui('Remove')}
 													</Button>
 												</>
 											) : (
@@ -191,7 +202,7 @@ export function ToolsPanel({
 														})
 													}
 												>
-													{model.partialBytes ? 'Go on downloading' : 'Download'}
+													{model.partialBytes ? ui('Go on downloading') : ui('Download')}
 												</Button>
 											)}
 										</div>
@@ -203,9 +214,9 @@ export function ToolsPanel({
 					{add && (
 						<>
 							<p className="ngm-muted">
-								Is your language heard badly? Add a speech model made for it: a Whisper model in
-								whisper.cpp's format (a .bin file). It runs on this computer like the others. Only
-								add files from someone you trust.
+								{ui(
+									"Is your language heard badly? Add a speech model made for it: a Whisper model in whisper.cpp's format (a .bin file). It runs on this computer like the others. Only add files from someone you trust.",
+								)}
 							</p>
 							<div className="ngm-row">
 								<Button
@@ -222,7 +233,7 @@ export function ToolsPanel({
 										})
 									}}
 								>
-									{adding ? 'Adding the model…' : 'Add your own speech model'}
+									{adding ? ui('Adding the model…') : ui('Add your own speech model')}
 								</Button>
 							</div>
 						</>

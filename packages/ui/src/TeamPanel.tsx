@@ -18,6 +18,8 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 import type { Addon, NgomateHost, Settings, TeamHost, TeamLocation } from './host.js'
 import { usePrimitives } from './primitives.js'
 import type { Team } from './useTeam.js'
+import { useUi } from './words/context.js'
+import { type Translate, english } from './words/index.js'
 
 type Props = {
 	host: NgomateHost & { team: TeamHost }
@@ -87,6 +89,7 @@ function S3Form({
 	working: boolean
 }) {
 	const { Button, Input } = usePrimitives()
+	const ui = useUi()
 	const [endpoint, setEndpoint] = useState(initial?.endpoint ?? '')
 	const [region, setRegion] = useState(initial?.region ?? '')
 	const [bucket, setBucket] = useState(initial?.bucket ?? '')
@@ -112,7 +115,7 @@ function S3Form({
 			{!initial && (
 				<>
 					<label>
-						Endpoint
+						{ui('Endpoint')}
 						<Input
 							value={endpoint}
 							onChange={(event) => setEndpoint(event.target.value)}
@@ -120,17 +123,17 @@ function S3Form({
 						/>
 					</label>
 					<label>
-						Region, if the provider asks for one
+						{ui('Region, if the provider asks for one')}
 						<Input value={region} onChange={(event) => setRegion(event.target.value)} />
 					</label>
 					<label>
-						Bucket
+						{ui('Bucket')}
 						<Input value={bucket} onChange={(event) => setBucket(event.target.value)} />
 					</label>
 				</>
 			)}
 			<label>
-				Access key ID
+				{ui('Access key ID')}
 				<Input
 					value={accessKeyId}
 					onChange={(event) => setAccessKeyId(event.target.value)}
@@ -138,7 +141,7 @@ function S3Form({
 				/>
 			</label>
 			<label>
-				Secret access key
+				{ui('Secret access key')}
 				<Input
 					type="password"
 					value={secret}
@@ -147,12 +150,13 @@ function S3Form({
 				/>
 			</label>
 			<p className="ngm-muted">
-				Kept in this computer's keychain. If the team shares one key, everyone with it can read and
-				change every team note, and nothing records who wrote what.
+				{ui(
+					"Kept in this computer's keychain. If the team shares one key, everyone with it can read and change every team note, and nothing records who wrote what.",
+				)}
 			</p>
 			<div className="ngm-row">
 				<Button type="submit" variant="primary" disabled={working || !valid}>
-					Connect to the bucket
+					{ui('Connect to the bucket')}
 				</Button>
 			</div>
 		</form>
@@ -201,6 +205,7 @@ function WebdavForm({
 	working: boolean
 }) {
 	const { Button, Input } = usePrimitives()
+	const ui = useUi()
 	const fromInvite = nextcloudInvite ?? (inviteUrl ? nextcloudParts(inviteUrl) : null)
 	const login = host.team.nextcloudLogin
 	const [kind, setKind] = useState<'nextcloud' | 'other'>(
@@ -244,7 +249,7 @@ function WebdavForm({
 				{!signedIn ? (
 					<>
 						<label>
-							Your Nextcloud address
+							{ui('Your Nextcloud address')}
 							<Input
 								value={server}
 								onChange={(event) => setServer(event.target.value)}
@@ -255,9 +260,9 @@ function WebdavForm({
 						{signIn ? (
 							<p>
 								<a href={signIn.loginUrl} target="_blank" rel="noreferrer">
-									Open the Nextcloud sign-in page
+									{ui('Open the Nextcloud sign-in page')}
 								</a>{' '}
-								and allow NGOmate there. This page carries on by itself.{' '}
+								{ui('and allow NGOmate there. This page carries on by itself.')}{' '}
 								<Button
 									variant="quiet"
 									onClick={() => {
@@ -265,7 +270,7 @@ function WebdavForm({
 										setSignIn(null)
 									}}
 								>
-									Cancel
+									{ui('Cancel')}
 								</Button>
 							</p>
 						) : (
@@ -275,10 +280,10 @@ function WebdavForm({
 									disabled={!isAllowedAddress(server.trim())}
 									onClick={startSignIn}
 								>
-									Sign in with Nextcloud
+									{ui('Sign in with Nextcloud')}
 								</Button>
 								<Button variant="quiet" onClick={() => setKind('other')}>
-									Another WebDAV server
+									{ui('Another WebDAV server')}
 								</Button>
 							</div>
 						)}
@@ -298,16 +303,18 @@ function WebdavForm({
 						}}
 					>
 						<p className="ngm-muted">
-							Signed in as {signedIn.loginName}. Nextcloud made a password for this app, which you
-							can revoke there.
+							{ui(
+								'Signed in as {name}. Nextcloud made a password for this app, which you can revoke there.',
+								{ name: signedIn.loginName },
+							)}
 						</p>
 						<label>
-							The team folder in your Nextcloud files
+							{ui('The team folder in your Nextcloud files')}
 							<Input value={folder} onChange={(event) => setFolder(event.target.value)} />
 						</label>
 						<div className="ngm-row">
 							<Button type="submit" variant="primary" disabled={working || !folder.trim()}>
-								Use this folder
+								{ui('Use this folder')}
 							</Button>
 						</div>
 					</form>
@@ -326,7 +333,7 @@ function WebdavForm({
 			}}
 		>
 			<label>
-				The team folder's WebDAV address
+				{ui("The team folder's WebDAV address")}
 				<Input
 					value={url}
 					onChange={(event) => setUrl(event.target.value)}
@@ -335,11 +342,11 @@ function WebdavForm({
 				/>
 			</label>
 			<label>
-				User name
+				{ui('User name')}
 				<Input value={user} onChange={(event) => setUser(event.target.value)} autoComplete="off" />
 			</label>
 			<label>
-				Password, preferably one made for this app
+				{ui('Password, preferably one made for this app')}
 				<Input
 					type="password"
 					value={password}
@@ -353,11 +360,11 @@ function WebdavForm({
 					variant="primary"
 					disabled={working || !isAllowedAddress(url.trim()) || !user.trim() || !password}
 				>
-					Connect to the folder
+					{ui('Connect to the folder')}
 				</Button>
 				{login && (
 					<Button variant="quiet" onClick={() => setKind('nextcloud')}>
-						Sign in with Nextcloud instead
+						{ui('Sign in with Nextcloud instead')}
 					</Button>
 				)}
 			</div>
@@ -379,6 +386,7 @@ function ConnectorPicker({
 	working: boolean
 }) {
 	const { Button } = usePrimitives()
+	const ui = useUi()
 	const [found, setFound] = useState<Addon[] | null>(null)
 	useEffect(() => {
 		let current = true
@@ -387,12 +395,13 @@ function ConnectorPicker({
 			current = false
 		}
 	}, [host, addons])
-	if (!found) return <p className="ngm-muted">Looking for connectors that can hold a team…</p>
+	if (!found)
+		return <p className="ngm-muted">{ui('Looking for connectors that can hold a team…')}</p>
 	if (!found.length) {
 		return (
 			<div className="ngm-row">
-				<span className="ngm-muted">None of your connectors can hold a team's notes.</span>
-				<Button onClick={onOpenConnectors}>Open Connectors</Button>
+				<span className="ngm-muted">{ui("None of your connectors can hold a team's notes.")}</span>
+				<Button onClick={onOpenConnectors}>{ui('Open Connectors')}</Button>
 			</div>
 		)
 	}
@@ -419,6 +428,7 @@ function NoTeam({
 	onDone,
 }: Props) {
 	const { Button, Input, Select, TextArea } = usePrimitives()
+	const ui = useUi()
 	const [mode, setMode] = useState<'setup' | 'join' | null>(null)
 	const [kind, setKind] = useState<Kind>('folder')
 	const [name, setName] = useState('')
@@ -466,23 +476,36 @@ function NoTeam({
 				await undo()
 				throw new Error(
 					invite.storage.type === 'folder'
-						? `There is no team in that folder. Pick the folder called “${invite.storage.folderName}”. If it was just shared with you, wait until your sync app has brought it in.`
-						: 'There is no team there for your account.',
+						? ui(
+								'There is no team in that folder. Pick the folder called “{folder}”. If it was just shared with you, wait until your sync app has brought it in.',
+								{ folder: invite.storage.folderName },
+							)
+						: ui('There is no team there for your account.'),
 				)
 			}
 			if (found.name !== invite.team) {
 				await undo()
-				throw new Error(`That holds the team ${found.name}, not ${invite.team}.`)
+				throw new Error(
+					ui('That holds the team {found}, not {invited}.', {
+						found: found.name,
+						invited: invite.team,
+					}),
+				)
 			}
 		} else if (!found) {
 			if (!editable) {
 				await undo()
-				throw new Error('The connector has no team set up for your account.')
+				throw new Error(ui('The connector has no team set up for your account.'))
 			}
 			await host.team.writeTeamFile(newTeamFile(name, yourName), null)
 		} else {
 			setProblem(
-				`This already holds the team ${found.name}, so you have joined it instead of setting up a new one.`,
+				ui(
+					'This already holds the team {name}, so you have joined it instead of setting up a new one.',
+					{
+						name: found.name,
+					},
+				),
 			)
 		}
 		rememberName()
@@ -545,7 +568,7 @@ function NoTeam({
 							disabled={working || (mode === 'setup' && !name.trim())}
 							onClick={useFolder}
 						>
-							{mode === 'join' ? 'Choose the folder' : 'Choose the shared folder'}
+							{mode === 'join' ? ui('Choose the folder') : ui('Choose the shared folder')}
 						</Button>
 					</div>
 				)
@@ -593,23 +616,22 @@ function NoTeam({
 	return (
 		<>
 			<p className="ngm-muted">
-				A team shares memory notes and ready-made tasks through storage it already has: a folder
-				your sync app shares (Google Drive, OneDrive, Dropbox, Nextcloud, Syncthing), a folder on
-				Nextcloud or another WebDAV server, S3 storage, or a connector that can hold a team. Nothing
-				goes to us.
+				{ui(
+					'A team shares memory notes and ready-made tasks through storage it already has: a folder your sync app shares (Google Drive, OneDrive, Dropbox, Nextcloud, Syncthing), a folder on Nextcloud or another WebDAV server, S3 storage, or a connector that can hold a team. Nothing goes to us.',
+				)}
 			</p>
 			<div className="ngm-row">
 				<Button variant={mode === 'setup' ? 'primary' : 'default'} onClick={() => setMode('setup')}>
-					Set up a team
+					{ui('Set up a team')}
 				</Button>
 				<Button variant={mode === 'join' ? 'primary' : 'default'} onClick={() => setMode('join')}>
-					Join a team
+					{ui('Join a team')}
 				</Button>
 			</div>
 
 			{mode && (
 				<label>
-					Your name, as the team will see it
+					{ui('Your name, as the team will see it')}
 					<Input value={yourName} onChange={(event) => setYourName(event.target.value)} />
 				</label>
 			)}
@@ -617,20 +639,22 @@ function NoTeam({
 			{mode === 'setup' && (
 				<div className="ngm-form">
 					<label>
-						The team's name
+						{ui("The team's name")}
 						<Input value={name} onChange={(event) => setName(event.target.value)} required />
 					</label>
 					<label>
-						Where the team keeps its notes
+						{ui('Where the team keeps its notes')}
 						<Select value={kind} onChange={(event) => setKind(event.target.value as Kind)}>
-							<option value="folder">A folder my sync app shares</option>
-							<option value="webdav">Nextcloud or another WebDAV server</option>
-							<option value="s3">S3 storage</option>
-							<option value="connector">A connector</option>
+							<option value="folder">{ui('A folder my sync app shares')}</option>
+							<option value="webdav">{ui('Nextcloud or another WebDAV server')}</option>
+							<option value="s3">{ui('S3 storage')}</option>
+							<option value="connector">{ui('A connector')}</option>
 						</Select>
 					</label>
 					<p className="ngm-muted">
-						Everyone who can reach that storage can read and change the team's notes and tasks.
+						{ui(
+							"Everyone who can reach that storage can read and change the team's notes and tasks.",
+						)}
 					</p>
 					{storageStep(kind)}
 				</div>
@@ -650,12 +674,12 @@ function NoTeam({
 					}}
 				>
 					<label>
-						The invite you were sent, a link or a code
+						{ui('The invite you were sent, a link or a code')}
 						<TextArea rows={3} value={pasted} onChange={(event) => setPasted(event.target.value)} />
 					</label>
 					<div className="ngm-row">
 						<Button type="submit" variant="primary" disabled={!pasted.trim()}>
-							Read the invite
+							{ui('Read the invite')}
 						</Button>
 					</div>
 				</form>
@@ -663,11 +687,11 @@ function NoTeam({
 
 			{mode === 'join' && invite && (
 				<div className="ngm-card">
-					<strong>Join {invite.team}</strong>
-					<p>{inviteWords(invite)}</p>
+					<strong>{ui('Join {team}', { team: invite.team })}</strong>
+					<p>{inviteWords(invite, ui)}</p>
 					{storageStep(invite.storage.type)}
 					<div className="ngm-row">
-						<Button onClick={() => setInvite(null)}>Back</Button>
+						<Button onClick={() => setInvite(null)}>{ui('Back')}</Button>
 					</div>
 				</div>
 			)}
@@ -678,27 +702,47 @@ function NoTeam({
 }
 
 /** What joining needs, with the exact address shown: an invite can come from anyone. */
-function inviteWords(invite: TeamInvite): string {
+function inviteWords(invite: TeamInvite, ui: Translate = english): string {
 	const where = invite.storage
 	switch (where.type) {
 		case 'folder':
-			return `This team keeps its notes in a shared folder called “${where.folderName}”. Make sure it has been shared with you and that your sync app has it, then pick it.`
+			return ui(
+				'This team keeps its notes in a shared folder called “{folder}”. Make sure it has been shared with you and that your sync app has it, then pick it.',
+				{ folder: where.folderName },
+			)
 		case 'connector':
-			return `This team keeps its notes with the connector at ${where.url}. Connect it under Connectors with your own account first, then pick it here.`
+			return ui(
+				'This team keeps its notes with the connector at {url}. Connect it under Connectors with your own account first, then pick it here.',
+				{ url: where.url },
+			)
 		case 's3':
-			return `This team keeps its notes in the bucket “${where.bucket}” at ${where.endpoint}. Enter the key the person who set up the team gave you. Never send a key in a chat.`
+			return ui(
+				'This team keeps its notes in the bucket “{bucket}” at {endpoint}. Enter the key the person who set up the team gave you. Never send a key in a chat.',
+				{ bucket: where.bucket, endpoint: where.endpoint },
+			)
 		case 'webdav':
-			return `This team keeps its notes in a folder on the server at ${new URL(where.url).origin}. Make sure the folder has been shared with you, then sign in with your own account.`
+			return ui(
+				'This team keeps its notes in a folder on the server at {server}. Make sure the folder has been shared with you, then sign in with your own account.',
+				{ server: new URL(where.url).origin },
+			)
 		case 'nextcloud':
-			return `This team keeps its notes in the folder “${where.folder}” on the Nextcloud at ${where.server}. Make sure it has been shared with you, then sign in with your own account.`
+			return ui(
+				'This team keeps its notes in the folder “{folder}” on the Nextcloud at {server}. Make sure it has been shared with you, then sign in with your own account.',
+				{ folder: where.folder, server: where.server },
+			)
 	}
 }
 
 function UsageLine({ label, usage }: { label: string; usage: ReturnType<typeof teamUsage> }) {
+	const ui = useUi()
+	const values = { label, used: formatTeamBytes(usage.used), limit: formatTeamBytes(usage.limit) }
 	return (
 		<p className={usage.nearlyFull ? 'ngm-error' : 'ngm-muted'}>
-			{label}: {formatTeamBytes(usage.used)} of {formatTeamBytes(usage.limit)}
-			{usage.full ? ', full' : usage.nearlyFull ? ', nearly full' : ''}
+			{usage.full
+				? ui('{label}: {used} of {limit}, full', values)
+				: usage.nearlyFull
+					? ui('{label}: {used} of {limit}, nearly full', values)
+					: ui('{label}: {used} of {limit}', values)}
 		</p>
 	)
 }
@@ -708,6 +752,7 @@ function LimitsForm({
 	onSave,
 }: { file: TeamFile; onSave: (file: TeamFile) => Promise<void> }) {
 	const { Button, Input } = usePrimitives()
+	const ui = useUi()
 	const [notesMb, setNotesMb] = useState(String(file.limits.notesBytes / 1_000_000))
 	const [noteKb, setNoteKb] = useState(String(file.limits.noteBytes / 1_000))
 	const [tasksMb, setTasksMb] = useState(String(file.limits.tasksBytes / 1_000_000))
@@ -728,7 +773,7 @@ function LimitsForm({
 			}}
 		>
 			<label>
-				All team notes, in MB
+				{ui('All team notes, in MB')}
 				<Input
 					type="number"
 					min="0.001"
@@ -739,7 +784,7 @@ function LimitsForm({
 				/>
 			</label>
 			<label>
-				One team note, in KB
+				{ui('One team note, in KB')}
 				<Input
 					type="number"
 					min="0.001"
@@ -750,7 +795,7 @@ function LimitsForm({
 				/>
 			</label>
 			<label>
-				All team tasks and jobs, in MB
+				{ui('All team tasks and jobs, in MB')}
 				<Input
 					type="number"
 					min="0.001"
@@ -762,7 +807,7 @@ function LimitsForm({
 			</label>
 			<div className="ngm-row">
 				<Button type="submit" disabled={!valid}>
-					Save limits
+					{ui('Save limits')}
 				</Button>
 			</div>
 		</form>
@@ -771,6 +816,7 @@ function LimitsForm({
 
 function SuggestForm({ onAdd }: { onAdd: (name: string, url: string) => Promise<void> }) {
 	const { Button, Input } = usePrimitives()
+	const ui = useUi()
 	const [name, setName] = useState('')
 	const [url, setUrl] = useState('')
 	return (
@@ -784,11 +830,11 @@ function SuggestForm({ onAdd }: { onAdd: (name: string, url: string) => Promise<
 			}}
 		>
 			<label>
-				Name
+				{ui('Name')}
 				<Input value={name} onChange={(event) => setName(event.target.value)} />
 			</label>
 			<label>
-				Address
+				{ui('Address')}
 				<Input
 					value={url}
 					onChange={(event) => setUrl(event.target.value)}
@@ -797,27 +843,43 @@ function SuggestForm({ onAdd }: { onAdd: (name: string, url: string) => Promise<
 			</label>
 			<div className="ngm-row">
 				<Button type="submit" disabled={!name.trim() || !isAllowedAddress(url.trim())}>
-					Suggest to the team
+					{ui('Suggest to the team')}
 				</Button>
 			</div>
 		</form>
 	)
 }
 
-const ACCESS_WORDS: Record<TeamLocation['type'], string> = {
-	folder:
-		'Everyone who has this folder can read and change every team note and task. Who has it is set in your sync app, not here: to remove someone, stop sharing the folder with them. Changes reach the others while their sync app runs.',
-	s3: 'Everyone with a key to this bucket can read and change every team note and task. Keys are made and taken back with your storage provider, not here.',
-	webdav:
-		'Everyone the folder on the server is shared with can read and change every team note and task. Sharing is set on the server, not here.',
-	connector: "Who can read and change the team's notes is decided by the connector's service.",
+function accessWords(type: TeamLocation['type'], ui: Translate = english): string {
+	switch (type) {
+		case 'folder':
+			return ui(
+				'Everyone who has this folder can read and change every team note and task. Who has it is set in your sync app, not here: to remove someone, stop sharing the folder with them. Changes reach the others while their sync app runs.',
+			)
+		case 's3':
+			return ui(
+				'Everyone with a key to this bucket can read and change every team note and task. Keys are made and taken back with your storage provider, not here.',
+			)
+		case 'webdav':
+			return ui(
+				'Everyone the folder on the server is shared with can read and change every team note and task. Sharing is set on the server, not here.',
+			)
+		case 'connector':
+			return ui("Who can read and change the team's notes is decided by the connector's service.")
+	}
 }
 
-const INVITE_FIRST: Record<TeamLocation['type'], string> = {
-	folder: 'Share the folder with them first.',
-	s3: 'Give them a key for the bucket first, by a safer way than a chat.',
-	webdav: 'Share the folder on the server with them first.',
-	connector: 'They need their own account with the service.',
+function inviteFirst(type: TeamLocation['type'], ui: Translate = english): string {
+	switch (type) {
+		case 'folder':
+			return ui('Share the folder with them first.')
+		case 's3':
+			return ui('Give them a key for the bucket first, by a safer way than a chat.')
+		case 'webdav':
+			return ui('Share the folder on the server with them first.')
+		case 'connector':
+			return ui('They need their own account with the service.')
+	}
 }
 
 /** Where the team is, as an invite carries it: never the key or the password. */
@@ -861,22 +923,30 @@ export function teamInvite(
 	return file && storage ? { format: 1, team: file.name, storage } : null
 }
 
-function locationWords(location: TeamLocation, addons: Addon[]): string {
+function locationWords(location: TeamLocation, addons: Addon[], ui: Translate = english): string {
 	switch (location.type) {
 		case 'folder':
-			return `in the shared folder ${location.path}`
-		case 'connector':
-			return `by the connector ${addons.find((addon) => addon.id === location.addonId)?.name ?? 'that was removed'}`
+			return ui('in the shared folder {path}', { path: location.path })
+		case 'connector': {
+			const name = addons.find((addon) => addon.id === location.addonId)?.name
+			return name
+				? ui('by the connector {name}', { name })
+				: ui('by the connector that was removed')
+		}
 		case 's3':
-			return `in the bucket ${location.bucket} at ${location.endpoint}`
+			return ui('in the bucket {bucket} at {endpoint}', {
+				bucket: location.bucket,
+				endpoint: location.endpoint,
+			})
 		case 'webdav':
-			return `on ${location.url}`
+			return ui('on {url}', { url: location.url })
 	}
 }
 
 export function TeamPanel(props: Props) {
 	const { host, settings, team, onOpenConnectors } = props
 	const { Button, Input } = usePrimitives()
+	const ui = useUi()
 	const [entries, setEntries] = useState<Record<'notes' | 'tasks', TeamEntry[]>>({
 		notes: [],
 		tasks: [],
@@ -900,7 +970,9 @@ export function TeamPanel(props: Props) {
 		} catch (err) {
 			setProblem(
 				err instanceof TeamConflict
-					? 'Someone in the team changed the team settings meanwhile. Check them and save again.'
+					? ui(
+							'Someone in the team changed the team settings meanwhile. Check them and save again.',
+						)
 					: message(err),
 			)
 		}
@@ -910,7 +982,7 @@ export function TeamPanel(props: Props) {
 	const copy = (text: string, what: string) =>
 		navigator.clipboard.writeText(text).then(
 			() => setCopied(what),
-			() => setProblem('Could not copy. Select the text and copy it yourself.'),
+			() => setProblem(ui('Could not copy. Select the text and copy it yourself.')),
 		)
 
 	const invite = teamInvite(file, location, settings.addons)
@@ -938,7 +1010,7 @@ export function TeamPanel(props: Props) {
 	if (!location || adding || (props.incomingInvite && !knownTeam)) {
 		return (
 			<section className="ngm-panel">
-				<h2>{location ? 'Another team' : 'Teams'}</h2>
+				<h2>{location ? ui('Another team') : ui('Teams')}</h2>
 				<NoTeam {...props} onDone={() => setAdding(false)} />
 				{location && (
 					<div className="ngm-row">
@@ -948,7 +1020,7 @@ export function TeamPanel(props: Props) {
 								props.onInviteSeen?.()
 							}}
 						>
-							Back to {file?.name ?? 'your team'}
+							{file ? ui('Back to {name}', { name: file.name }) : ui('Back to your team')}
 						</Button>
 					</div>
 				)}
@@ -965,14 +1037,22 @@ export function TeamPanel(props: Props) {
 
 	return (
 		<section className="ngm-panel">
-			<h2>{file ? file.name : 'Teams'}</h2>
+			<h2>{file ? file.name : ui('Teams')}</h2>
 			<p className="ngm-muted">
-				Kept {locationWords(location, settings.addons)}
-				{file?.createdBy ? `, set up by ${file.createdBy}` : ''}.
+				{file?.createdBy
+					? ui('Kept {where}, set up by {name}.', {
+							where: locationWords(location, settings.addons, ui),
+							name: file.createdBy,
+						})
+					: ui('Kept {where}.', { where: locationWords(location, settings.addons, ui) })}
 			</p>
 			{props.incomingInvite && knownTeam && (
 				<div className="ngm-card">
-					<p>You opened an invite to {knownTeam.name}, and you are already in it.</p>
+					<p>
+						{ui('You opened an invite to {name}, and you are already in it.', {
+							name: knownTeam.name ?? '',
+						})}
+					</p>
 					<div className="ngm-row">
 						{knownTeam.id !== team.activeId && (
 							<Button
@@ -982,27 +1062,28 @@ export function TeamPanel(props: Props) {
 									await team.switchTo(knownTeam.id)
 								}}
 							>
-								Switch to it
+								{ui('Switch to it')}
 							</Button>
 						)}
-						<Button onClick={() => props.onInviteSeen?.()}>OK</Button>
+						<Button onClick={() => props.onInviteSeen?.()}>{ui('OK')}</Button>
 					</div>
 				</div>
 			)}
 			{!team.refusesOverwrites && (
 				<p className="ngm-error">
-					When the app tested this storage, it did not refuse to save over a note that had changed.
-					If two people save the same note at once, the last save wins without a warning.
+					{ui(
+						'When the app tested this storage, it did not refuse to save over a note that had changed. If two people save the same note at once, the last save wins without a warning.',
+					)}
 				</p>
 			)}
 			{team.problem && (
 				<div className="ngm-card">
 					<p className="ngm-error">{team.problem}</p>
 					<div className="ngm-row">
-						<Button onClick={() => team.refresh()}>Try again</Button>
+						<Button onClick={() => team.refresh()}>{ui('Try again')}</Button>
 						{location.type === 'folder' && (
 							<Button onClick={() => host.team.chooseFolder().then(() => team.refresh())}>
-								Choose the folder again
+								{ui('Choose the folder again')}
 							</Button>
 						)}
 					</div>
@@ -1011,41 +1092,49 @@ export function TeamPanel(props: Props) {
 
 			{file && invite && (
 				<>
-					<p className="ngm-muted">{ACCESS_WORDS[location.type]}</p>
+					<p className="ngm-muted">{accessWords(location.type, ui)}</p>
 
-					<h3>Invite someone</h3>
+					<h3>{ui('Invite someone')}</h3>
 					<p className="ngm-muted">
-						{INVITE_FIRST[location.type]} The invite only says where the team is, never a password
-						or key.
+						{inviteFirst(location.type, ui)}{' '}
+						{ui('The invite only says where the team is, never a password or key.')}
 					</p>
 					<Input readOnly value={inviteLink(invite)} onFocus={(event) => event.target.select()} />
 					<div className="ngm-row">
 						<Button onClick={() => copy(inviteLink(invite), 'link')}>
-							{copied === 'link' ? 'Link copied' : 'Copy link'}
+							{copied === 'link' ? ui('Link copied') : ui('Copy link')}
 						</Button>
 						<Button onClick={() => copy(inviteCode(invite), 'code')}>
-							{copied === 'code' ? 'Code copied' : 'Copy code'}
+							{copied === 'code' ? ui('Code copied') : ui('Copy code')}
 						</Button>
 					</div>
 
-					<h3>Space</h3>
-					<UsageLine label="Team notes" usage={teamUsage(file.limits, 'notes', entries.notes)} />
-					<UsageLine label="Team tasks" usage={teamUsage(file.limits, 'tasks', entries.tasks)} />
+					<h3>{ui('Space')}</h3>
+					<UsageLine
+						label={ui('Team notes')}
+						usage={teamUsage(file.limits, 'notes', entries.notes)}
+					/>
+					<UsageLine
+						label={ui('Team tasks')}
+						usage={teamUsage(file.limits, 'tasks', entries.tasks)}
+					/>
 					{team.brokenTasks.length > 0 && (
 						<p className="ngm-error">
-							These team tasks cannot be read and are left out: {team.brokenTasks.join(', ')}.
+							{ui('These team tasks cannot be read and are left out: {names}.', {
+								names: team.brokenTasks.join(', '),
+							})}
 						</p>
 					)}
 					{team.settingsEditable ? (
 						<LimitsForm key={team.version ?? ''} file={file} onSave={saveFile} />
 					) : (
 						<p className="ngm-muted">
-							The limits and the suggested connectors are set by the connector's service.
+							{ui("The limits and the suggested connectors are set by the connector's service.")}
 						</p>
 					)}
 
-					<h3>Connectors the team suggests</h3>
-					{file.connectors.length === 0 && <p className="ngm-muted">None yet.</p>}
+					<h3>{ui('Connectors the team suggests')}</h3>
+					{file.connectors.length === 0 && <p className="ngm-muted">{ui('None yet.')}</p>}
 					{file.connectors.map((item) => (
 						<div className="ngm-row" key={item.url}>
 							<span>
@@ -1062,7 +1151,7 @@ export function TeamPanel(props: Props) {
 										})
 									}
 								>
-									Remove
+									{ui('Remove')}
 								</Button>
 							)}
 						</div>
@@ -1070,10 +1159,12 @@ export function TeamPanel(props: Props) {
 					{notConnected.length > 0 && (
 						<div className="ngm-row">
 							<span className="ngm-muted">
-								You have not connected {notConnected.map((item) => item.name).join(', ')} yet. Each
-								person signs in with their own account.
+								{ui(
+									'You have not connected {names} yet. Each person signs in with their own account.',
+									{ names: notConnected.map((item) => item.name).join(', ') },
+								)}
 							</span>
-							<Button onClick={onOpenConnectors}>Open Connectors</Button>
+							<Button onClick={onOpenConnectors}>{ui('Open Connectors')}</Button>
 						</div>
 					)}
 					{team.settingsEditable && (
@@ -1094,33 +1185,37 @@ export function TeamPanel(props: Props) {
 
 			{problem && <p className="ngm-error">{problem}</p>}
 
-			<h3>Your teams</h3>
+			<h3>{ui('Your teams')}</h3>
 			<p className="ngm-muted">
-				The active team's notes and tasks are the ones the assistant uses. Switching changes nothing
-				in any team, and your own notes stay the same.
+				{ui(
+					"The active team's notes and tasks are the ones the assistant uses. Switching changes nothing in any team, and your own notes stay the same.",
+				)}
 			</p>
 			{team.memberships.map((membership) => (
 				<div className="ngm-row" key={membership.id}>
 					<span>
-						{membership.name ?? 'A team not read yet'}{' '}
-						<span className="ngm-muted">{locationWords(membership.location, settings.addons)}</span>
+						{membership.name ?? ui('A team not read yet')}{' '}
+						<span className="ngm-muted">
+							{locationWords(membership.location, settings.addons, ui)}
+						</span>
 					</span>
 					<span className="ngm-grow" />
 					{membership.id === team.activeId ? (
-						<span className="ngm-muted">Active</span>
+						<span className="ngm-muted">{ui('Active')}</span>
 					) : (
-						<Button onClick={() => team.switchTo(membership.id)}>Switch to it</Button>
+						<Button onClick={() => team.switchTo(membership.id)}>{ui('Switch to it')}</Button>
 					)}
 				</div>
 			))}
 			<div className="ngm-row">
-				<Button onClick={() => setAdding(true)}>Join or set up another team</Button>
+				<Button onClick={() => setAdding(true)}>{ui('Join or set up another team')}</Button>
 			</div>
 
-			<h3>Leave</h3>
+			<h3>{ui('Leave')}</h3>
 			<p className="ngm-muted">
-				Stops using this team on this computer. Its notes and tasks stay where they are, and your
-				own notes stay with you.
+				{ui(
+					'Stops using this team on this computer. Its notes and tasks stay where they are, and your own notes stay with you.',
+				)}
 			</p>
 			<div className="ngm-row">
 				<Button
@@ -1129,7 +1224,7 @@ export function TeamPanel(props: Props) {
 						await team.refresh()
 					}}
 				>
-					Leave this team
+					{ui('Leave this team')}
 				</Button>
 			</div>
 		</section>

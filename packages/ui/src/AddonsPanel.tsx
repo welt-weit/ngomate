@@ -9,6 +9,8 @@ import { BUILTIN_CONNECTORS, type BuiltinInfo, connectAddonSource } from './buil
 import { makeId } from './format.js'
 import type { Addon, AddonConnection, BuiltinConnectorId, NgomateHost, Settings } from './host.js'
 import { usePrimitives } from './primitives.js'
+import { useUi } from './words/context.js'
+import { type Translate, english } from './words/index.js'
 
 type PanelProps = { host: NgomateHost; settings: Settings; onChange: (settings: Settings) => void }
 
@@ -51,21 +53,23 @@ export function splitCommand(line: string): string[] {
 }
 
 /** What went wrong, in words a person can act on. The technical text stays out of the way. */
-export function connectionProblem(err: unknown): string {
+export function connectionProblem(err: unknown, ui: Translate = english): string {
 	const text = err instanceof Error ? err.message : String(err)
 	// The protocol library keeps the HTTP status in `code`. Its message can be empty of any detail.
 	const status = (err as { code?: unknown } | null)?.code
 	if (status === 401 || status === 403 || /\b40[13]\b|unauthori[sz]ed|forbidden/i.test(text)) {
-		return 'The token was not accepted. Check that you copied all of it and that it has not expired.'
+		return ui(
+			'The token was not accepted. Check that you copied all of it and that it has not expired.',
+		)
 	}
 	if (status === 404 || /\b404\b/.test(text))
-		return 'Nothing answered at that address. Check that it is right.'
+		return ui('Nothing answered at that address. Check that it is right.')
 	if (/not to run this program/i.test(text)) return text
-	if (/could not start/i.test(text)) return `The program could not start. ${text}`
+	if (/could not start/i.test(text)) return ui('The program could not start. {text}', { text })
 	if (/fetch|network|load failed|timed? ?out|dns|connect/i.test(text)) {
-		return 'Could not reach it. Check your internet connection and the address.'
+		return ui('Could not reach it. Check your internet connection and the address.')
 	}
-	return `It could not connect: ${text}`
+	return ui('It could not connect: {text}', { text })
 }
 
 const readable = (name: string) => {
@@ -73,13 +77,19 @@ const readable = (name: string) => {
 	return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
-const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
+const tools = (n: number, ui: Translate) =>
+	ui(n === 1 ? '{count} tool' : '{count} tools', { count: n })
 
-function describeTools(reading: number, changing: number): string {
-	const read = `${count(reading, 'tool')} to read`
+function describeTools(reading: number, changing: number, ui: Translate): string {
+	const read = ui(reading === 1 ? '{count} tool to read' : '{count} tools to read', {
+		count: reading,
+	})
 	return changing
-		? `${read}, ${count(changing, 'tool')} to change things after asking you.`
-		: `${read}.`
+		? ui('{read}, {changing} to change things after asking you.', {
+				read,
+				changing: tools(changing, ui),
+			})
+		: ui('{read}.', { read })
 }
 
 type Status =
@@ -102,11 +112,12 @@ function ToolGroup({
 	update: (change: Partial<Addon>) => void
 }) {
 	const { Checkbox } = usePrimitives()
+	const ui = useUi()
 	if (!tools.length) return null
 	return (
 		<div className="ngm-tool-group">
-			<h4>{title}</h4>
-			<p className="ngm-muted">{help}</p>
+			<h4>{ui(title)}</h4>
+			<p className="ngm-muted">{ui(help)}</p>
 			{tools.map((tool) => (
 				<label className="ngm-tool-switch" key={tool.name}>
 					<Checkbox
@@ -133,6 +144,7 @@ function ToolGroup({
 
 function ConnectedAddon({ addon, host, settings, onChange }: PanelProps & { addon: Addon }) {
 	const { Button, Checkbox, Chip, Dialog, Input } = usePrimitives()
+	const ui = useUi()
 	const isProgram = addon.connection.kind === 'command'
 	// A program is not started just because this screen opened.
 	const [status, setStatus] = useState<Status>(
@@ -171,9 +183,9 @@ function ConnectedAddon({ addon, host, settings, onChange }: PanelProps & { addo
 			}
 		} catch (err) {
 			if (thisCheck === latestCheck.current)
-				setStatus({ state: 'problem', message: connectionProblem(err) })
+				setStatus({ state: 'problem', message: connectionProblem(err, ui) })
 		}
-	}, [host, addon])
+	}, [host, addon, ui])
 
 	const url = addon.connection.kind === 'http' ? addon.connection.url : null
 	// biome-ignore lint/correctness/useExhaustiveDependencies: checks once, and again for a new address
@@ -198,42 +210,46 @@ function ConnectedAddon({ addon, host, settings, onChange }: PanelProps & { addo
 
 	const summary =
 		status.state === 'checking'
-			? 'Checking the connection…'
+			? ui('Checking the connection…')
 			: status.state === 'problem'
 				? status.message
 				: status.state === 'connected'
-					? describeTools(offered(reading), changing.length ? offered(changing) : 0)
+					? describeTools(offered(reading), changing.length ? offered(changing) : 0, ui)
 					: addon.enabled
-						? 'A program on this computer. It starts when a message needs it.'
-						: 'Turned off.'
+						? ui('A program on this computer. It starts when a message needs it.')
+						: ui('Turned off.')
 
-	const about = SUGGESTED.find((item) => item.url === url)?.about
+	const suggestedAbout = SUGGESTED.find((item) => item.url === url)?.about
+	const about = suggestedAbout ? ui(suggestedAbout) : undefined
 
 	return (
 		<div className="ngm-card ngm-addon-card">
 			<div className="ngm-row">
-				<strong>{addon.name}</strong>
-				{status.state === 'connected' && <Chip>Connected</Chip>}
-				{status.state === 'problem' && <Chip>Not connected</Chip>}
-				{!addon.enabled && <Chip>Off</Chip>}
+				<strong>{ui(addon.name)}</strong>
+				{status.state === 'connected' && <Chip>{ui('Connected')}</Chip>}
+				{status.state === 'problem' && <Chip>{ui('Not connected')}</Chip>}
+				{!addon.enabled && <Chip>{ui('Off')}</Chip>}
 			</div>
 			{status.state === 'problem' ? (
 				<p className="ngm-error" role="alert">
 					{summary}
 				</p>
 			) : (
-				<p className="ngm-muted">{about ?? addon.note ?? summary}</p>
+				<p className="ngm-muted">{about ?? (addon.note ? ui(addon.note) : summary)}</p>
 			)}
 			{about && status.state !== 'problem' && <p className="ngm-muted">{summary}</p>}
 			<div className="ngm-addon-card-action">
-				<Button aria-label={`Manage ${addon.name}`} onClick={() => setOpen(true)}>
-					Manage
+				<Button
+					aria-label={ui('Manage {name}', { name: addon.name })}
+					onClick={() => setOpen(true)}
+				>
+					{ui('Manage')}
 				</Button>
 			</div>
 
 			{open && (
 				<Dialog
-					title={addon.name}
+					title={ui(addon.name)}
 					onClose={() => setOpen(false)}
 					alternative={
 						<Button
@@ -246,10 +262,10 @@ function ConnectedAddon({ addon, host, settings, onChange }: PanelProps & { addo
 								})
 							}}
 						>
-							Remove {addon.name}
+							{ui('Remove {name}', { name: ui(addon.name) })}
 						</Button>
 					}
-					actions={<Button onClick={() => setOpen(false)}>Close</Button>}
+					actions={<Button onClick={() => setOpen(false)}>{ui('Close')}</Button>}
 				>
 					<div className="ngm-addon-details">
 						<label className="ngm-inline">
@@ -257,20 +273,20 @@ function ConnectedAddon({ addon, host, settings, onChange }: PanelProps & { addo
 								checked={addon.enabled}
 								onChange={(event) => update({ enabled: event.target.checked })}
 							/>{' '}
-							Let the assistant use this
+							{ui('Let the assistant use this')}
 						</label>
 						{status.state === 'problem' ? (
 							<div className="ngm-row">
 								<p className="ngm-error ngm-grow">{status.message}</p>
-								<Button onClick={check}>Try again</Button>
+								<Button onClick={check}>{ui('Try again')}</Button>
 							</div>
 						) : (
 							<p className="ngm-muted">{summary}</p>
 						)}
-						{addon.note && <p className="ngm-muted">{addon.note}</p>}
+						{addon.note && <p className="ngm-muted">{ui(addon.note)}</p>}
 						{isProgram && status.state !== 'connected' && (
 							<div>
-								<Button onClick={check}>See what it can do</Button>
+								<Button onClick={check}>{ui('See what it can do')}</Button>
 							</div>
 						)}
 						<ToolGroup
@@ -289,42 +305,46 @@ function ConnectedAddon({ addon, host, settings, onChange }: PanelProps & { addo
 						/>
 						{deleting.length > 0 && (
 							<div className="ngm-tool-group">
-								<h4>It could delete or archive</h4>
+								<h4>{ui('It could delete or archive')}</h4>
 								<p className="ngm-muted">
-									{deleting.length} {deleting.length === 1 ? 'tool' : 'tools'} kept off, because
-									they cannot be undone.
+									{ui(
+										deleting.length === 1
+											? '{count} tool kept off, because it cannot be undone.'
+											: '{count} tools kept off, because they cannot be undone.',
+										{ count: deleting.length },
+									)}
 								</p>
 								<label className="ngm-inline">
 									<Checkbox
 										checked={addon.allowDestructive}
 										onChange={(event) => update({ allowDestructive: event.target.checked })}
 									/>{' '}
-									Allow these too, still asking first
+									{ui('Allow these too, still asking first')}
 								</label>
 							</div>
 						)}
 						{addon.enabled && searchesKnowledge && (
 							<p className="ngm-muted">
-								When a question in chat needs it, the assistant sends your question to its knowledge
-								search, so the answer can draw on it. With some small models it sends every
-								question. Your documents are not sent. Turn off the knowledge search tool to stop
-								this.
+								{ui(
+									'When a question in chat needs it, the assistant sends your question to its knowledge search, so the answer can draw on it. With some small models it sends every question. Your documents are not sent. Turn off the knowledge search tool to stop this.',
+								)}
 							</p>
 						)}
 						{status.state === 'connected' && (
 							<p className="ngm-muted">
-								Turning off what you do not use leaves the assistant fewer tools to choose from,
-								which can make it faster.
+								{ui(
+									'Turning off what you do not use leaves the assistant fewer tools to choose from, which can make it faster.',
+								)}
 							</p>
 						)}
 						<dl className="ngm-addon-facts">
-							<dt>{isProgram ? 'Program' : 'Address'}</dt>
+							<dt>{isProgram ? ui('Program') : ui('Address')}</dt>
 							<dd>
 								{addon.connection.kind === 'http'
 									? addon.connection.url
 									: addon.connection.kind === 'command'
 										? [addon.connection.command, ...addon.connection.args].join(' ')
-										: 'Comes with the app'}
+										: ui('Comes with the app')}
 							</dd>
 						</dl>
 						{takesToken && (
@@ -339,21 +359,23 @@ function ConnectedAddon({ addon, host, settings, onChange }: PanelProps & { addo
 								}}
 							>
 								<Input
-									aria-label={`New token for ${addon.name}`}
+									aria-label={ui('New token for {name}', { name: addon.name })}
 									type="password"
-									placeholder="Replace the token"
+									placeholder={ui('Replace the token')}
 									autoComplete="off"
 									value={token}
 									onChange={(event) => setToken(event.target.value)}
 									style={{ flex: 1 }}
 								/>
 								<Button type="submit" disabled={!token}>
-									Save
+									{ui('Save')}
 								</Button>
 							</form>
 						)}
 						<p className="ngm-muted">
-							Removing it deletes its token from this computer. To use it again, connect it again.
+							{ui(
+								'Removing it deletes its token from this computer. To use it again, connect it again.',
+							)}
 						</p>
 					</div>
 				</Dialog>
@@ -394,6 +416,7 @@ function ConnectForm({
 	onBusy: (busy: boolean) => void
 }) {
 	const { Button, Input, Select, Dialog } = usePrimitives()
+	const ui = useUi()
 	const formId = useId()
 	const [ownKind, setOwnKind] = useState<'http' | 'command'>('http')
 	const [name, setName] = useState(draft.kind === 'own' ? (draft.name ?? '') : '')
@@ -442,7 +465,7 @@ function ConnectForm({
 			onDone()
 		} catch (err) {
 			await host.deleteSecret(`addon:${id}`).catch(() => {})
-			setProblem(connectionProblem(err))
+			setProblem(connectionProblem(err, ui))
 		} finally {
 			setConnecting(false)
 			onBusy(false)
@@ -457,10 +480,10 @@ function ConnectForm({
 			actions={
 				<>
 					<Button onClick={onDone} disabled={connecting}>
-						Cancel
+						{ui('Cancel')}
 					</Button>
 					<Button type="submit" form={formId} variant="primary" disabled={connecting}>
-						{connecting ? 'Connecting…' : 'Connect'}
+						{connecting ? ui('Connecting…') : ui('Connect')}
 					</Button>
 				</>
 			}
@@ -469,24 +492,24 @@ function ConnectForm({
 				{!suggested && (
 					<>
 						<label>
-							What should it be called?
+							{ui('What should it be called?')}
 							<Input value={name} onChange={(event) => setName(event.target.value)} required />
 						</label>
 						<label>
-							Where does it run?
+							{ui('Where does it run?')}
 							<Select
 								value={ownKind}
 								onChange={(event) => setOwnKind(event.target.value as 'http' | 'command')}
 							>
-								<option value="http">A service on the web</option>
-								<option value="command">A program on this computer</option>
+								<option value="http">{ui('A service on the web')}</option>
+								<option value="command">{ui('A program on this computer')}</option>
 							</Select>
 						</label>
 					</>
 				)}
 				{!suggested && !isProgram && (
 					<label>
-						Its MCP address
+						{ui('Its MCP address')}
 						<Input
 							type="url"
 							value={url}
@@ -497,20 +520,20 @@ function ConnectForm({
 				)}
 				{suggested?.server && (
 					<label>
-						Where is your KoboToolbox?
+						{ui('Where is your KoboToolbox?')}
 						<Input
 							type="url"
 							value={server}
 							onChange={(event) => setServer(event.target.value)}
 							required
 						/>
-						<span className="ngm-muted">{suggested.server.help}</span>
+						<span className="ngm-muted">{ui(suggested.server.help)}</span>
 					</label>
 				)}
 				{isProgram ? (
 					<>
 						<label>
-							The command that starts it
+							{ui('The command that starts it')}
 							<Input
 								value={command}
 								onChange={(event) => setCommand(event.target.value)}
@@ -518,13 +541,14 @@ function ConnectForm({
 							/>
 						</label>
 						<p className="ngm-notice">
-							This runs a program on your computer with your permissions, so only add one you trust.
-							You will be asked to confirm the exact command first.
+							{ui(
+								'This runs a program on your computer with your permissions, so only add one you trust. You will be asked to confirm the exact command first.',
+							)}
 						</p>
 					</>
 				) : (
 					<label>
-						{suggested ? 'Paste your token' : 'Token, if it needs one'}
+						{suggested ? ui('Paste your token') : ui('Token, if it needs one')}
 						<Input
 							data-autofocus
 							type="password"
@@ -534,8 +558,8 @@ function ConnectForm({
 							onChange={(event) => setToken(event.target.value)}
 						/>
 						<span className="ngm-muted">
-							{suggested?.tokenHelp ?? 'From the service you are connecting.'} It is kept in this
-							computer's keychain.
+							{ui(suggested?.tokenHelp ?? 'From the service you are connecting.')}{' '}
+							{ui("It is kept in this computer's keychain.")}
 						</span>
 					</label>
 				)}
@@ -554,6 +578,7 @@ export function AddonsPanel({
 	teamSuggests?: RecommendedConnector[]
 }) {
 	const { Button, Dialog } = usePrimitives()
+	const ui = useUi()
 	const [draft, setDraft] = useState<Draft | null>(null)
 	const [busy, setBusy] = useState(false)
 	const connected = (url: string) =>
@@ -598,11 +623,11 @@ export function AddonsPanel({
 
 	return (
 		<section className="ngm-panel">
-			<h2>Connectors</h2>
+			<h2>{ui('Connectors')}</h2>
 			<p className="ngm-muted">
-				Connect the tools you already use, so the assistant can look things up and do work in them.
-				What it sends to a tool goes to that tool's service, and anything that would change
-				something asks you first.
+				{ui(
+					"Connect the tools you already use, so the assistant can look things up and do work in them. What it sends to a tool goes to that tool's service, and anything that would change something asks you first.",
+				)}
 			</p>
 
 			<div className="ngm-addon-grid">
@@ -617,17 +642,17 @@ export function AddonsPanel({
 				))}
 				{readyToUse.map((item) => (
 					<div className="ngm-card ngm-addon-card" key={item.id}>
-						<strong>{item.name}</strong>
-						<p className="ngm-muted">{item.about}</p>
-						<p className="ngm-muted">Comes with the app.</p>
-						{item.note && <p className="ngm-muted">{item.note}</p>}
+						<strong>{ui(item.name)}</strong>
+						<p className="ngm-muted">{ui(item.about)}</p>
+						<p className="ngm-muted">{ui('Comes with the app.')}</p>
+						{item.note && <p className="ngm-muted">{ui(item.note)}</p>}
 						<div className="ngm-addon-card-action">
 							<Button
 								variant="primary"
-								aria-label={`Add ${item.name}`}
+								aria-label={ui('Add {name}', { name: ui(item.name) })}
 								onClick={() => addBuiltin(item)}
 							>
-								Add
+								{ui('Add')}
 							</Button>
 						</div>
 					</div>
@@ -635,16 +660,18 @@ export function AddonsPanel({
 				{available.map((item) => (
 					<div className="ngm-card ngm-addon-card" key={item.name}>
 						<strong>{item.name}</strong>
-						<p className="ngm-muted">{item.about}</p>
-						{teamUrls.has(item.url) && <p className="ngm-muted">Your team suggests this.</p>}
-						{item.note && <p className="ngm-muted">{item.note}</p>}
+						<p className="ngm-muted">{ui(item.about)}</p>
+						{teamUrls.has(item.url) && (
+							<p className="ngm-muted">{ui('Your team suggests this.')}</p>
+						)}
+						{item.note && <p className="ngm-muted">{ui(item.note)}</p>}
 						<div className="ngm-addon-card-action">
 							<Button
 								variant="primary"
-								aria-label={`Connect ${item.name}`}
+								aria-label={ui('Connect {name}', { name: item.name })}
 								onClick={() => setDraft({ kind: 'suggested', ...item })}
 							>
-								Connect
+								{ui('Connect')}
 							</Button>
 						</div>
 					</div>
@@ -652,26 +679,28 @@ export function AddonsPanel({
 				{fromTeam.map((item) => (
 					<div className="ngm-card ngm-addon-card" key={item.url}>
 						<strong>{item.name}</strong>
-						<p className="ngm-muted">Your team suggests this. {item.url}</p>
+						<p className="ngm-muted">
+							{ui('Your team suggests this.')} {item.url}
+						</p>
 						<div className="ngm-addon-card-action">
 							<Button
 								variant="primary"
-								aria-label={`Connect ${item.name}`}
+								aria-label={ui('Connect {name}', { name: item.name })}
 								onClick={() => setDraft({ kind: 'own', name: item.name, url: item.url })}
 							>
-								Connect
+								{ui('Connect')}
 							</Button>
 						</div>
 					</div>
 				))}
 				<div className="ngm-card ngm-addon-card">
-					<strong>Something else</strong>
+					<strong>{ui('Something else')}</strong>
 					<p className="ngm-muted">
-						Any tool that speaks the Model Context Protocol, on the web or on this computer.
+						{ui('Any tool that speaks the Model Context Protocol, on the web or on this computer.')}
 					</p>
 					<div className="ngm-addon-card-action">
-						<Button aria-label="Connect your own" onClick={() => setDraft({ kind: 'own' })}>
-							Connect
+						<Button aria-label={ui('Connect your own')} onClick={() => setDraft({ kind: 'own' })}>
+							{ui('Connect')}
 						</Button>
 					</div>
 				</div>
@@ -679,7 +708,11 @@ export function AddonsPanel({
 
 			{draft && (
 				<ConnectForm
-					title={draft.kind === 'suggested' ? `Connect ${draft.name}` : 'Connect your own'}
+					title={
+						draft.kind === 'suggested'
+							? ui('Connect {name}', { name: ui(draft.name) })
+							: ui('Connect your own')
+					}
 					onClose={() => !busy && setDraft(null)}
 					draft={draft}
 					host={host}

@@ -1,5 +1,6 @@
 import type { Conversation, NgomateHost } from './host.js'
 import { noticeLines } from './notices.js'
+import { type Translate, english } from './words/index.js'
 
 export type ExportFormat = 'word' | 'markdown'
 
@@ -16,9 +17,12 @@ export type ExportPart = {
 export type ExportDocument = { title?: string; documents: string[]; parts: ExportPart[] }
 
 /** The notes under an answer as plain lines, the figures listed one by one. */
-export function noteLines(notice: Conversation['notices'][number] | undefined): string[] {
+export function noteLines(
+	notice: Conversation['notices'][number] | undefined,
+	ui: Translate = english,
+): string[] {
 	if (!notice) return []
-	return noticeLines(notice).flatMap((line) => [
+	return noticeLines(notice, ui).flatMap((line) => [
 		line.text,
 		...(line.items ?? []).map((item) => `- ${item.name}${item.text}`),
 	])
@@ -27,18 +31,23 @@ export function noteLines(notice: Conversation['notices'][number] | undefined): 
 export function answerDocument(
 	text: string,
 	notice?: Conversation['notices'][number],
+	ui: Translate = english,
 ): ExportDocument {
-	return { documents: [], parts: [{ text, markdown: true, notes: noteLines(notice) }] }
+	return { documents: [], parts: [{ text, markdown: true, notes: noteLines(notice, ui) }] }
 }
 
 /** The whole chat: what the person and the assistant said. Tool results are working material. */
-export function chatDocument(conversation: Conversation, assistant: string): ExportDocument {
+export function chatDocument(
+	conversation: Conversation,
+	assistant: string,
+	ui: Translate = english,
+): ExportDocument {
 	const parts = conversation.messages.flatMap((message, index): ExportPart[] => {
 		if (message.role === 'user') {
 			return [{ who: 'You', text: message.content, markdown: false, notes: [] }]
 		}
 		if (message.role !== 'assistant' || message.toolCalls?.length || !message.content) return []
-		const notes = noteLines(conversation.notices[index])
+		const notes = noteLines(conversation.notices[index], ui)
 		return [{ who: assistant, text: message.content, markdown: true, notes }]
 	})
 	return {

@@ -424,6 +424,23 @@ describe('chat', () => {
 		expect(notes.size).toBe(0)
 	})
 
+	it('asks before saving a note in the chosen language', async () => {
+		const { host } = makeHost(
+			[call('save_memory', { name: 'funders', text: 'Fund A.' }), say('Fertig.')],
+			{ language: 'de' },
+		)
+		render(<NgomateApp host={host} />)
+		const t = wordsFor('de')
+		await userEvent.type(
+			await screen.findByRole('textbox', { name: t('Message') }),
+			'Remember this',
+		)
+		await userEvent.click(screen.getByRole('button', { name: t('Send') }))
+		const card = await screen.findByRole('alertdialog', { name: t('Confirm this action') })
+		expect(within(card).getByText(t('Save this note?'))).toBeTruthy()
+		await userEvent.click(within(card).getByRole('button', { name: t("Don't allow") }))
+	})
+
 	it('saves a note after the person allows it', async () => {
 		const { host, notes } = makeHost([
 			call('save_memory', { name: 'funders', text: 'Fund A.' }),
