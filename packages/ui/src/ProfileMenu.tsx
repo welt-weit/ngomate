@@ -6,6 +6,7 @@ import type { NgomateHost, Settings } from './host.js'
 import { ICONS, Icon } from './icons.js'
 import { usePrimitives } from './primitives.js'
 import type { Team } from './useTeam.js'
+import { useUi } from './words/context.js'
 
 /** "Amina Okafor" → "AO", "amina" → "A". */
 export function initials(name: string): string {
@@ -35,6 +36,7 @@ export function ProfileMenu({
 	onCheckUpdates: () => void
 }) {
 	const { Button, Popover } = usePrimitives()
+	const ui = useUi()
 	const [open, setOpen] = useState(false)
 	const [localName, setLocalName] = useState<string | null>(null)
 	const [problem, setProblem] = useState<string | null>(null)
@@ -62,10 +64,10 @@ export function ProfileMenu({
 	}, [open, localId, host])
 
 	const model = !choice
-		? 'No model chosen yet'
+		? ui('No model chosen yet')
 		: choice.kind === 'server'
-			? `${choice.model} · your model server`
-			: `${localName ?? choice.id} · on this computer`
+			? ui('{model} · your model server', { model: choice.model })
+			: ui('{model} · on this computer', { model: localName ?? choice.id })
 
 	const name = settings.yourName?.trim() ?? ''
 	const avatar = (
@@ -81,7 +83,7 @@ export function ProfileMenu({
 
 	return (
 		<Popover
-			label="You and your team"
+			label={ui('You and your team')}
 			trigger={avatar}
 			triggerClassName="ngm-icon-button ngm-avatar-button"
 			open={open}
@@ -90,18 +92,18 @@ export function ProfileMenu({
 			<div className="ngm-profile-head">
 				{avatar}
 				<div className="ngm-profile-who">
-					{name ? <strong>{name}</strong> : <span className="ngm-muted">No name yet</span>}
+					{name ? <strong>{name}</strong> : <span className="ngm-muted">{ui('No name yet')}</span>}
 					<span className="ngm-muted">{model}</span>
 				</div>
 			</div>
 			<Button variant="quiet" onClick={close(() => onSettings('you'))}>
-				{name ? 'Change your name' : 'Add your name'}
+				{name ? ui('Change your name') : ui('Add your name')}
 			</Button>
 
 			{host.team && (
 				<>
-					<p className="ngm-popover-title">Team</p>
-					{!team.activeId && <p className="ngm-popover-note">No team, just me</p>}
+					<p className="ngm-popover-title">{ui('Team')}</p>
+					{!team.activeId && <p className="ngm-popover-note">{ui('No team, just me')}</p>}
 					{team.memberships.map((membership) => {
 						const active = membership.id === team.activeId
 						return (
@@ -114,7 +116,7 @@ export function ProfileMenu({
 									if (!active) void team.switchTo(membership.id)
 								})}
 							>
-								{membership.name ?? 'A team not read yet'}
+								{membership.name ?? ui('A team not read yet')}
 								<span className="ngm-profile-check">
 									{active && <Icon path={ICONS.check} size={14} />}
 								</span>
@@ -122,7 +124,9 @@ export function ProfileMenu({
 						)
 					})}
 					<Button variant="quiet" onClick={close(onAddTeam)}>
-						{team.memberships.length ? 'Join or set up another team…' : 'Set up or join a team…'}
+						{team.memberships.length
+							? ui('Join or set up another team…')
+							: ui('Set up or join a team…')}
 					</Button>
 					{invite && (
 						<Button
@@ -130,11 +134,11 @@ export function ProfileMenu({
 							onClick={() =>
 								navigator.clipboard.writeText(inviteLink(invite)).then(
 									() => setCopied(true),
-									() => setProblem('Could not copy. Copy it under Settings, Teams.'),
+									() => setProblem(ui('Could not copy. Copy it under Settings, Teams.')),
 								)
 							}
 						>
-							{copied ? 'Invite link copied' : 'Copy invite link'}
+							{copied ? ui('Invite link copied') : ui('Copy invite link')}
 						</Button>
 					)}
 					{problem && <p className="ngm-popover-note ngm-error">{problem}</p>}
@@ -145,7 +149,7 @@ export function ProfileMenu({
 				<>
 					<hr className="ngm-popover-line" />
 					<Button variant="quiet" onClick={close(onCheckUpdates)}>
-						Check for updates
+						{ui('Check for updates')}
 					</Button>
 				</>
 			)}

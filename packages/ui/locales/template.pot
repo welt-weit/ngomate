@@ -51,6 +51,7 @@ msgstr ""
 msgid "More actions"
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 #: Chat.tsx
 msgid "No answer"
 msgstr ""
@@ -141,7 +142,11 @@ msgstr ""
 
 #: AddonsPanel.tsx
 #: Chat.tsx
+#: DraftCard.tsx
+#: JobDialog.tsx
+#: NgomateApp.tsx
 #: TableView.tsx
+#: TaskDialog.tsx
 #: TeamPanel.tsx
 msgid "Cancel"
 msgstr ""
@@ -212,8 +217,11 @@ msgid "No room for another pane"
 msgstr ""
 
 #: AddonsPanel.tsx
+#: JobDialog.tsx
+#: NgomateApp.tsx
 #: TabBar.tsx
 #: panels.tsx
+#: primitives.tsx
 msgid "Close"
 msgstr ""
 
@@ -277,18 +285,23 @@ msgstr ""
 msgid "Tasks"
 msgstr ""
 
+#: WorkPanel.tsx
 msgid "Jobs"
 msgstr ""
 
+#: WorkPanel.tsx
 msgid "Today"
 msgstr ""
 
+#: WorkPanel.tsx
 msgid "Yesterday"
 msgstr ""
 
+#: WorkPanel.tsx
 msgid "Last 7 days"
 msgstr ""
 
+#: WorkPanel.tsx
 msgid "Earlier"
 msgstr ""
 
@@ -315,6 +328,7 @@ msgid "Delete"
 msgstr ""
 
 #: NgomateApp.tsx
+#: WorkPanel.tsx
 msgid "Edit"
 msgstr ""
 
@@ -409,7 +423,9 @@ msgstr ""
 msgid "You"
 msgstr ""
 
+#: DraftCard.tsx
 #: NgomateApp.tsx
+#: WorkPanel.tsx
 msgid "Change in chat"
 msgstr ""
 
@@ -615,108 +631,144 @@ msgstr ""
 msgid "Add a column: {question}"
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "Link"
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "Answer"
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "Source quote"
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "Result"
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "Found, with its source"
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "Found, but the quote is not on the page. Check it"
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "The page does not say"
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "No answer from the model"
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "Not read yet"
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "Read"
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "Not opened"
 msgstr ""
 
+#: ../../core/src/tableWords.ts
+#: WorkPanel.tsx
 msgid "Failed"
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "Not a page"
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "No words"
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "{n} more links were not followed."
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "Page not read"
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "Not found"
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "{answer} (check: not in the source)"
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "The page is not there any more."
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "The site would not let this app read the page."
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "The site said too many requests. Try again later."
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "The site answered with an error ({code})."
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "The site took too long to answer."
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "The page could not be reached."
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "The PDF is too big to read here."
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "The PDF could not be read. It may be a scan with no text."
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "This is a PDF, which this app cannot read here."
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "This is not a web page that can be read."
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "The PDF has no text. It may be a scan."
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "The page has no words, even after its scripts ran."
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "The page has no words. It may need JavaScript to show them."
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "That is not a web address."
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "Only web addresses that start with http or https can be opened."
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "An address with a name and password in it is not opened."
 msgstr ""
 
+#: ../../core/src/tableWords.ts
 msgid "An address on this computer or its network is not opened."
 msgstr ""
 
@@ -802,10 +854,12 @@ msgid "Name: {name}"
 msgstr ""
 
 #: Chat.tsx
+#: WorkPanel.tsx
 msgid "Allow"
 msgstr ""
 
 #: Chat.tsx
+#: WorkPanel.tsx
 msgid "Don't allow"
 msgstr ""
 
@@ -870,12 +924,15 @@ msgstr ""
 msgid "{count} details that say who someone is went out as stand-ins, and are shown here again."
 msgstr ""
 
+#: useChat.ts
 msgid "Stopped because its tool calls kept failing."
 msgstr ""
 
+#: useChat.ts
 msgid "Stopped at the limit on tool calls for one request."
 msgstr ""
 
+#: useChat.ts
 msgid "Stopped because the request took too many steps."
 msgstr ""
 
@@ -955,21 +1012,27 @@ msgstr ""
 msgid "it holds {class}"
 msgstr ""
 
+#: policyCheck.ts
 msgid "public"
 msgstr ""
 
+#: policyCheck.ts
 msgid "internal"
 msgstr ""
 
+#: policyCheck.ts
 msgid "confidential"
 msgstr ""
 
+#: policyCheck.ts
 msgid "personal data"
 msgstr ""
 
+#: policyCheck.ts
 msgid "sensitive personal data"
 msgstr ""
 
+#: policyCheck.ts
 msgid "secrets"
 msgstr ""
 
@@ -1062,6 +1125,7 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
+#: DraftCard.tsx
 #: Settings.tsx
 msgid "Saved"
 msgstr ""
@@ -1074,6 +1138,7 @@ msgstr ""
 msgid "An assistant that runs on your own computer, with your documents, your notes and the tools you connect."
 msgstr ""
 
+#: ProfileMenu.tsx
 #: Settings.tsx
 msgid "Check for updates"
 msgstr ""
@@ -1131,6 +1196,7 @@ msgid "{done} of {total}"
 msgstr ""
 
 #: ToolsPanel.tsx
+#: WorkPanel.tsx
 #: panels.tsx
 msgid "Pause"
 msgstr ""
@@ -1705,6 +1771,7 @@ msgstr ""
 msgid "{count} characters, the rest cut"
 msgstr ""
 
+#: WorkPanel.tsx
 msgid "Done"
 msgstr ""
 
@@ -1726,18 +1793,22 @@ msgstr ""
 msgid "There was no text on this page. Paste it instead."
 msgstr ""
 
+#: material.ts
 msgid "This link is a PDF. Download it and attach it here."
 msgstr ""
 
 msgid "{names}: your AI-use policy treats this as more sensitive than a note, so it is not kept. Attach it to a chat when you need it."
 msgstr ""
 
+#: Chat.tsx
 msgid "Choose a model under Model, and I can pick facts out of what you show me."
 msgstr ""
 
+#: Chat.tsx
 msgid "This one stays on this computer, so the model server was not asked."
 msgstr ""
 
+#: Chat.tsx
 msgid "Your AI-use policy does not let this go to the chosen model."
 msgstr ""
 
@@ -1935,6 +2006,7 @@ msgstr ""
 msgid "Writing it…"
 msgstr ""
 
+#: DraftCard.tsx
 msgid "Make it"
 msgstr ""
 
@@ -1944,6 +2016,7 @@ msgstr ""
 msgid "Continue"
 msgstr ""
 
+#: DraftCard.tsx
 msgid "Discard"
 msgstr ""
 
@@ -2145,6 +2218,7 @@ msgstr ""
 msgid "no"
 msgstr ""
 
+#: WorkPanel.tsx
 msgid "not known"
 msgstr ""
 
@@ -2280,6 +2354,7 @@ msgstr ""
 msgid "How"
 msgstr ""
 
+#: JobDialog.tsx
 msgid "How often"
 msgstr ""
 
@@ -3026,6 +3101,9 @@ msgstr ""
 msgid "Save limits"
 msgstr ""
 
+#: DraftCard.tsx
+#: JobDialog.tsx
+#: TaskDialog.tsx
 #: TeamPanel.tsx
 msgid "Name"
 msgstr ""
@@ -3123,6 +3201,7 @@ msgid "Switch to it"
 msgstr ""
 
 #: TeamPanel.tsx
+#: UpdateNotice.tsx
 msgid "OK"
 msgstr ""
 
@@ -3199,6 +3278,7 @@ msgstr ""
 msgid "The active team's notes and tasks are the ones the assistant uses. Switching changes nothing in any team, and your own notes stay the same."
 msgstr ""
 
+#: ProfileMenu.tsx
 #: TeamPanel.tsx
 msgid "A team not read yet"
 msgstr ""
@@ -3311,6 +3391,7 @@ msgstr ""
 msgid "Key, if it needs one"
 msgstr ""
 
+#: UpdateNotice.tsx
 #: panels.tsx
 msgid "Update"
 msgstr ""
@@ -3351,6 +3432,7 @@ msgstr ""
 msgid "Notes the assistant reads at the start of a conversation. They are plain Markdown files on this computer, and it asks you before saving one."
 msgstr ""
 
+#: JobDialog.tsx
 #: panels.tsx
 msgid "My notes"
 msgstr ""
@@ -3373,4 +3455,1258 @@ msgstr ""
 
 #: panels.tsx
 msgid "You already have a note with this name. Rename one first."
+msgstr ""
+
+#: DraftCard.tsx
+#: JobDialog.tsx
+#: NgomateApp.tsx
+msgid "Task"
+msgstr ""
+
+#: DraftCard.tsx
+msgid "Job"
+msgstr ""
+
+#: DraftCard.tsx
+msgid "{kind} made in this chat"
+msgstr ""
+
+#: DraftCard.tsx
+msgid "Saved as {title}"
+msgstr ""
+
+#: DraftCard.tsx
+msgid "Open in Jobs"
+msgstr ""
+
+#: DraftCard.tsx
+msgid "Open in Tasks"
+msgstr ""
+
+#: DraftCard.tsx
+#: JobDialog.tsx
+msgid "For"
+msgstr ""
+
+#: DraftCard.tsx
+msgid "Asks for"
+msgstr ""
+
+#: DraftCard.tsx
+msgid "Uses"
+msgstr ""
+
+#: DraftCard.tsx
+#: TaskDialog.tsx
+msgid "Your connected tools too"
+msgstr ""
+
+#: DraftCard.tsx
+#: TaskDialog.tsx
+msgid "Only these tools: {tools}"
+msgstr ""
+
+#: DraftCard.tsx
+msgid "Gives the task"
+msgstr ""
+
+#: DraftCard.tsx
+msgid "Runs for"
+msgstr ""
+
+#: DraftCard.tsx
+msgid "The whole team"
+msgstr ""
+
+#: DraftCard.tsx
+#: NgomateApp.tsx
+msgid "New task"
+msgstr ""
+
+#: DraftCard.tsx
+msgid "{kind} being made in this chat"
+msgstr ""
+
+#: DraftCard.tsx
+msgid "Changes not saved yet"
+msgstr ""
+
+#: DraftCard.tsx
+msgid "Draft, not saved yet"
+msgstr ""
+
+#: DraftCard.tsx
+msgid "What the assistant will do"
+msgstr ""
+
+#: DraftCard.tsx
+msgid "Still to say: {items}."
+msgstr ""
+
+#: DraftCard.tsx
+#: JobDialog.tsx
+#: TaskDialog.tsx
+msgid "Save the changes"
+msgstr ""
+
+#: DraftCard.tsx
+msgid "Open in the form"
+msgstr ""
+
+#: DraftCard.tsx
+msgid "For example: every Monday morning, look for new funding for our water projects and put it in a note."
+msgstr ""
+
+#: DraftCard.tsx
+msgid "For example: check a funder's web page and tell me what changed since last time."
+msgstr ""
+
+#: DraftCard.tsx
+#: JobDialog.tsx
+msgid "New job"
+msgstr ""
+
+#: DraftCard.tsx
+msgid "Fill it in myself"
+msgstr ""
+
+#: DraftCard.tsx
+msgid "Start"
+msgstr ""
+
+#: DraftCard.tsx
+msgid "Tell me what you want"
+msgstr ""
+
+#: DraftCard.tsx
+msgid "A chat opens where we make it together. You see it above the chat as it takes shape, and nothing is saved until you say so."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "A note name cannot start with a dot or hold two in a row."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "That note name is too long. Shorten it."
+msgstr ""
+
+#: ../../core/src/tableWords.ts
+#: JobDialog.tsx
+msgid "Monday"
+msgstr ""
+
+#: ../../core/src/tableWords.ts
+#: JobDialog.tsx
+msgid "Tuesday"
+msgstr ""
+
+#: ../../core/src/tableWords.ts
+#: JobDialog.tsx
+msgid "Wednesday"
+msgstr ""
+
+#: ../../core/src/tableWords.ts
+#: JobDialog.tsx
+msgid "Thursday"
+msgstr ""
+
+#: ../../core/src/tableWords.ts
+#: JobDialog.tsx
+msgid "Friday"
+msgstr ""
+
+#: ../../core/src/tableWords.ts
+#: JobDialog.tsx
+msgid "Saturday"
+msgstr ""
+
+#: ../../core/src/tableWords.ts
+#: JobDialog.tsx
+msgid "Sunday"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "There are no ready-made tasks to run on a schedule."
+msgstr ""
+
+#: JobDialog.tsx
+#: NgomateApp.tsx
+msgid "Change {title}"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Change the job"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Make the job"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Pick the task this job runs."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "A job for the team cannot run one of your own tasks: the others' computers do not have it."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Write what the task needs: {ask}."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Give the day of the month as a number from 1 to 28."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Give the time as hours and minutes, such as 09:00."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Choose the folder the results go to."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Pick the connector tool and the field the result goes into."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Fill in {fields}."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Pick the tool it sends with, and who it sends to."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "{task} (not here now: pick a task)"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "(your team)"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "(yours)"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Jobs for the whole team need its storage on S3 or WebDAV: a synced folder or a connector cannot make sure only one computer runs each date."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Just me, on this computer"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "The team, on whichever member's computer is on"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "What the task needs"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Every day"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Every week"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Every month"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "On"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "On day"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "At"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "{schedule} ({zone} time), on the first team member's computer that has this app open. Everyone in the team sees the job and its results."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "{schedule}, while this app is open. A time missed while the computer was off runs once when it is back."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Write the result to"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "The team's notes"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "The team's notes (that team is not open)"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "A new file in a folder"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "A connector tool"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "No folder chosen yet"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Choose another folder"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Choose a folder…"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Connector tool"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "File name"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Team note"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Note"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Each run writes a new file, never over one that is there."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Each run calls this tool once, with what you fill in here and the result."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Each run replaces that note."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Put {token} in the name to keep one per run."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "If the assistant asks to change anything else, such as something in a connected service, nothing happens until you allow it."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "When it wants to send something to people"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Ask me before sending"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Send on its own, only to people I set here"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "No connector offers a tool that sends to people, with a field that says who."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "It sends with"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "It sends on its own only with this tool, only to these, and only when the checks found nothing in that run. Anything else waits for you."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "This tool has no field that says who it sends to. Pick another, or let it ask."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Start NGOmate for this job when the app is closed"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "On this computer only. At the job's time NGOmate opens without a window, runs it, and closes again. The computer has to be on."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "The connectors' tools could not be read: {problem}"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Reading the connectors' tools…"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "No connector offers a tool. Add one under Connectors first."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Pick a tool"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "The result goes into"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "Pick a field"
+msgstr ""
+
+#: JobDialog.tsx
+msgid "(if you like)"
+msgstr ""
+
+#: ProfileMenu.tsx
+msgid "No model chosen yet"
+msgstr ""
+
+#: ProfileMenu.tsx
+msgid "{model} · your model server"
+msgstr ""
+
+#: ProfileMenu.tsx
+msgid "{model} · on this computer"
+msgstr ""
+
+#: ProfileMenu.tsx
+msgid "You and your team"
+msgstr ""
+
+#: ProfileMenu.tsx
+msgid "No name yet"
+msgstr ""
+
+#: ProfileMenu.tsx
+msgid "Change your name"
+msgstr ""
+
+#: ProfileMenu.tsx
+msgid "Add your name"
+msgstr ""
+
+#: ProfileMenu.tsx
+msgid "Team"
+msgstr ""
+
+#: ProfileMenu.tsx
+msgid "No team, just me"
+msgstr ""
+
+#: ProfileMenu.tsx
+msgid "Join or set up another team…"
+msgstr ""
+
+#: ProfileMenu.tsx
+msgid "Set up or join a team…"
+msgstr ""
+
+#: ProfileMenu.tsx
+msgid "Could not copy. Copy it under Settings, Teams."
+msgstr ""
+
+#: ProfileMenu.tsx
+msgid "Invite link copied"
+msgstr ""
+
+#: ProfileMenu.tsx
+msgid "Copy invite link"
+msgstr ""
+
+#: TaskDialog.tsx
+msgid "Make the task"
+msgstr ""
+
+#: TaskDialog.tsx
+msgid "Give the task a name."
+msgstr ""
+
+#: TaskDialog.tsx
+msgid "Say in a line what the task is for."
+msgstr ""
+
+#: TaskDialog.tsx
+msgid "Say what the task asks for before it starts."
+msgstr ""
+
+#: TaskDialog.tsx
+msgid "Write what the assistant should do."
+msgstr ""
+
+#: TaskDialog.tsx
+msgid "What it is for"
+msgstr ""
+
+#: TaskDialog.tsx
+msgid "Checks funder pages for anything new"
+msgstr ""
+
+#: TaskDialog.tsx
+msgid "What it asks you for before it starts"
+msgstr ""
+
+#: TaskDialog.tsx
+msgid "The funders and their web pages"
+msgstr ""
+
+#: TaskDialog.tsx
+msgid "What the assistant should do"
+msgstr ""
+
+#: TaskDialog.tsx
+msgid "It may use"
+msgstr ""
+
+#: TaskDialog.tsx
+msgid "Only what you give it"
+msgstr ""
+
+#: TaskDialog.tsx
+msgid "Keep it for"
+msgstr ""
+
+#: TaskDialog.tsx
+msgid "Just me"
+msgstr ""
+
+#: TaskDialog.tsx
+msgid "The team"
+msgstr ""
+
+#: TaskDialog.tsx
+msgid "Everyone in the team sees it and can change it. After a change, each member reads it before it runs."
+msgstr ""
+
+#: UpdateNotice.tsx
+msgid "You have the newest version."
+msgstr ""
+
+#: UpdateNotice.tsx
+msgid "Could not check for a newer version. Are you online?"
+msgstr ""
+
+#: UpdateNotice.tsx
+msgid "{app} {version} is ready"
+msgstr ""
+
+#: UpdateNotice.tsx
+msgid "What's new"
+msgstr ""
+
+#: UpdateNotice.tsx
+msgid "The update could not be installed. Try again later."
+msgstr ""
+
+#: UpdateNotice.tsx
+msgid "Installing…"
+msgstr ""
+
+#: UpdateNotice.tsx
+msgid "Installing… {percent}%"
+msgstr ""
+
+#: UpdateNotice.tsx
+msgid "Install and restart"
+msgstr ""
+
+#: UpdateNotice.tsx
+msgid "Later"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Waiting for {name}"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "another member"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Check it"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Needs you"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "On hold"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "({zone} time)"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Written to the file {name}"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Sent to {name}"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Written to the team note {name}"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Written to the note {name}"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Writes a new file each run to {folder}."
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Writes its result with {name}."
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Sends on its own with {tool} to {to}."
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "{title} (team)"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "This job's file cannot be used: {problem} Delete it to remove it."
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Running now…"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Running on {name}'s computer…"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Paused. {schedule}."
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Could not run: {problem} Tries again {time}."
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "{schedule}. Next: {time}."
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Open its latest result"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Open the notes it writes"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "No result yet"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Run now (another job is running)"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Running now"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Running on {name}'s computer"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Run now"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Resume"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Delete for the whole team…"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Read the changed task"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Wanted to send: {change}"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Asked to change: {change}"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Allow {tool}"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Don't allow {tool}"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Asked to change: {change}. Waiting for {name}."
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "the member who ran it"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "new"
+msgstr ""
+
+#: WorkPanel.tsx
+msgid "Written to {name}"
+msgstr ""
+
+#: useChat.ts
+msgid "{title} needs a connected tool. Add one under Connectors, such as a search service or Action Network Worldwide."
+msgstr ""
+
+#: JobDialog.tsx
+msgid "The note name (the job's name, if no note is given) cannot hold any of / \\ : * ? \" < > |."
+msgstr ""
+
+#: Chat.tsx
+msgid "No words shown, done after {total}"
+msgstr ""
+
+#: Chat.tsx
+msgid "First words after {first}, done after {total}"
+msgstr ""
+
+#: Chat.tsx
+msgid "Model ready after {time}"
+msgstr ""
+
+#: Chat.tsx
+msgid "Knowledge search: {time}"
+msgstr ""
+
+#: Chat.tsx
+msgid "The app was out of sight for {time}"
+msgstr ""
+
+#: Chat.tsx
+msgid "Tools: {time}"
+msgstr ""
+
+#: Chat.tsx
+msgid "{tool}: {time}"
+msgstr ""
+
+#: Chat.tsx
+msgid "{tool}: {time}, {network} of it on the network"
+msgstr ""
+
+#: Chat.tsx
+msgid "read {tokens} tokens ({reused} reused)"
+msgstr ""
+
+#: Chat.tsx
+msgid "read {tokens} tokens ({reused} reused) in {time}"
+msgstr ""
+
+#: Chat.tsx
+msgid "read {tokens} tokens"
+msgstr ""
+
+#: Chat.tsx
+msgid "read {tokens} tokens in {time}"
+msgstr ""
+
+#: Chat.tsx
+msgid "wrote {rate} tokens/s"
+msgstr ""
+
+#: Chat.tsx
+msgid "Model call {n}: {parts}"
+msgstr ""
+
+msgid "Make a job from this conversation."
+msgstr ""
+
+msgid "Make a task from this conversation."
+msgstr ""
+
+#: Chat.tsx
+msgid "{name}: a folder cannot be attached, only files."
+msgstr ""
+
+#: Chat.tsx
+msgid "This file is too large to read."
+msgstr ""
+
+#: Chat.tsx
+msgid "This message holds an email address and a phone number, which may say who someone is."
+msgstr ""
+
+#: Chat.tsx
+msgid "This message holds an email address, which may say who someone is."
+msgstr ""
+
+#: Chat.tsx
+msgid "This message holds a phone number, which may say who someone is."
+msgstr ""
+
+#: Chat.tsx
+msgid "Your AI-use policy treats personal data differently, but this conversation does not count as personal."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Use"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Choose a model first, under Model."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "This app cannot run a local model. Choose a model server under Model."
+msgstr ""
+
+msgid "Someone"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "This chat could not be read."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "No team is open now, so the task cannot be saved for it."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "This task is not in the open team any more. Open that team, or make it again as a new task."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Someone in the team changed this task meanwhile. Open it again and redo the change."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Someone in the team has just made a task of that name. Give this one another name."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "This task is not there any more."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "This job is not there any more."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Say what the task needs."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "The task this job runs is not there. Pick another."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "A job for the team cannot run one of your own tasks: the others' computers do not have it. Save the task for the team first."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "the task"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "The task for this job"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Changing {title}"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Copy of {title}"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "{title} (copy)"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Someone in the team changed the team settings meanwhile. Try again."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Run it"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Someone in your team changed this task since you last ran it."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "This task comes from your team. Anyone in the team can change it."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Read what it tells the assistant to do before running it."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Not saved"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Delete it"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Delete {title}?"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "this task"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "{jobs} runs this task. Delete or change that job first."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "{jobs} run this task. Delete or change those jobs first."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "It is deleted from this computer and cannot be brought back. Chats that used it stay."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Run the job with it"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Someone in your team changed the task the job \"{job}\" runs. Read what it tells the assistant to do before the job runs it."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Someone in your team changed the task this job runs. Read what it tells the assistant to do before the job runs it."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "The task is not in this team any more."
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "this job"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "Delete it for the team"
+msgstr ""
+
+#: NgomateApp.tsx
+msgid "It is deleted for everyone in the team, with the list of its runs and the chats of the runs this computer made, and cannot be brought back. The notes it wrote stay."
+msgstr ""
+
+#: TableView.tsx
+msgid "It could not be read."
+msgstr ""
+
+#: TableView.tsx
+msgid "That did not work."
+msgstr ""
+
+#: drafts.ts
+msgid "the new task: a name"
+msgstr ""
+
+#: drafts.ts
+msgid "the new task: what it is for"
+msgstr ""
+
+#: drafts.ts
+msgid "the new task: what it asks for"
+msgstr ""
+
+#: drafts.ts
+msgid "the new task: what it should do"
+msgstr ""
+
+#: drafts.ts
+msgid "a name"
+msgstr ""
+
+#: drafts.ts
+msgid "what it is for"
+msgstr ""
+
+#: drafts.ts
+msgid "what it asks for"
+msgstr ""
+
+#: drafts.ts
+msgid "what it should do"
+msgstr ""
+
+#: drafts.ts
+msgid "which task it runs"
+msgstr ""
+
+#: drafts.ts
+msgid "what the task needs"
+msgstr ""
+
+#: drafts.ts
+msgid "when it runs"
+msgstr ""
+
+#: drafts.ts
+msgid "Filling in as we talk."
+msgstr ""
+
+#: drafts.ts
+msgid "runs {task}"
+msgstr ""
+
+#: drafts.ts
+msgid "writes to the team note {note}"
+msgstr ""
+
+#: drafts.ts
+msgid "writes to the note {note}"
+msgstr ""
+
+#: policyCheck.ts
+msgid "Not sent: your AI-use policy never uses {words}, and this conversation holds it."
+msgstr ""
+
+#: policyCheck.ts
+msgid "Not sent: your AI-use policy never lets {words} leave this computer, and this conversation holds it."
+msgstr ""
+
+#: policyCheck.ts
+msgid "Not called: this conversation holds data your AI-use policy keeps on this computer. Answer from what you have."
+msgstr ""
+
+#: policyCheck.ts
+msgid "Kept on this computer, as you chose: no connector is called."
+msgstr ""
+
+#: policyCheck.ts
+msgid "Kept on this computer, as you chose: the model on this computer answers and no connector is called."
+msgstr ""
+
+#: policyCheck.ts
+msgid "Watch only: your policy would not send this, as it holds {words}."
+msgstr ""
+
+#: policyCheck.ts
+msgid "Will not be sent: this conversation holds {words}."
+msgstr ""
+
+#: policyCheck.ts
+msgid "Watch only: you would be asked to take out who it is about before it goes to the model server, as it holds {words}."
+msgstr ""
+
+#: policyCheck.ts
+msgid "Watch only: you would be asked to take out who it is about before it goes to a connector, as it holds {words}."
+msgstr ""
+
+#: policyCheck.ts
+msgid "Watch only: you would be asked before it goes to the model server, as it holds {words}."
+msgstr ""
+
+#: policyCheck.ts
+msgid "Watch only: you would be asked before it goes to a connector, as it holds {words}."
+msgstr ""
+
+#: policyCheck.ts
+msgid "You will be asked to take out who it is about before it goes to the model server: it holds {words}."
+msgstr ""
+
+#: policyCheck.ts
+msgid "You will be asked to take out who it is about before it goes to a connector: it holds {words}."
+msgstr ""
+
+#: policyCheck.ts
+msgid "You will be asked before it goes to the model server: it holds {words}."
+msgstr ""
+
+#: policyCheck.ts
+msgid "You will be asked before it goes to a connector: it holds {words}."
+msgstr ""
+
+#: policyCheck.ts
+msgid "Watch only: this would stay on this computer, as it holds {words}."
+msgstr ""
+
+#: policyCheck.ts
+msgid "Stays on this computer: it holds {words}, so the local model answers and no connector is called."
+msgstr ""
+
+#: policyCheck.ts
+msgid "Watch only: this would call no connector, as it holds {words}."
+msgstr ""
+
+#: policyCheck.ts
+msgid "Calls no connector: it holds {words}."
+msgstr ""
+
+#: runJob.ts
+msgid "This job uses a team that is not open now. Open that team for it to run."
+msgstr ""
+
+#: runJob.ts
+msgid "A reminder to do a skill goes to a note or a file of your own. Make the job again with one of those."
+msgstr ""
+
+#: runJob.ts
+msgid "This app cannot write files to a folder. Make the job again with a note."
+msgstr ""
+
+#: runJob.ts
+msgid "Someone in your team changed the task this job runs. Read it, then run the job again."
+msgstr ""
+
+#: runJob.ts
+msgid "A team job writes to the team's notes or a team connector. Make it again with one of those."
+msgstr ""
+
+#: runJob.ts
+msgid "This job writes to the team's notes, and no team is open."
+msgstr ""
+
+#: runJob.ts
+msgid "Your AI-use policy kept this run from going ahead."
+msgstr ""
+
+#: runJob.ts
+msgid "The model gave no answer."
+msgstr ""
+
+#: runJob.ts
+msgid "Your AI-use policy keeps what this run read on this computer, and the team's notes are kept by a connector, so its result was not written there."
+msgstr ""
+
+#: runJob.ts
+msgid "Your AI-use policy keeps what this run read on this computer, so it waits for you instead of going on its own."
+msgstr ""
+
+#: runJob.ts
+msgid "The checks found something in this run, so it waits for you instead of going on its own."
+msgstr ""
+
+#: runJob.ts
+msgid "It took longer than 30 minutes and was stopped."
+msgstr ""
+
+#: useChat.ts
+msgid "No connector offers {tool} now."
+msgstr ""
+
+#: useChat.ts
+msgid "{tool} did not work."
+msgstr ""
+
+#: useChat.ts
+msgid "Not sent: your AI-use policy asks you first, and this was not confirmed. Send it again to be asked."
+msgstr ""
+
+#: useChat.ts
+msgid "Not sent: you chose to keep this conversation on this computer, and no model is downloaded here. Download one under Model."
+msgstr ""
+
+#: useChat.ts
+msgid "Not sent: your AI-use policy keeps this conversation on this computer, and no model is downloaded here. Download one under Model."
+msgstr ""
+
+#: useChat.ts
+msgid "Not sent: your AI-use policy keeps this conversation on this computer, and this app cannot run a model here."
+msgstr ""
+
+#: useChat.ts
+msgid "The model did not answer."
+msgstr ""
+
+#: useVoice.ts
+msgid "This window cannot use a microphone."
+msgstr ""
+
+#: useVoice.ts
+msgid "NGOmate may not use the microphone. Allow it under System Settings, Privacy & Security, Microphone."
+msgstr ""
+
+#: useVoice.ts
+msgid "No microphone was found."
+msgstr ""
+
+#: useVoice.ts
+msgid "The voice model is not downloaded yet."
+msgstr ""
+
+#: useVoice.ts
+msgid "Nothing was heard. Speak a little closer to the microphone."
+msgstr ""
+
+#: useVoice.ts
+msgid "No voice model is offered for this computer."
+msgstr ""
+
+#: ../../core/src/tableWords.ts
+msgid "Every day at {time}"
+msgstr ""
+
+#: ../../core/src/tableWords.ts
+msgid "Every {day} at {time}"
+msgstr ""
+
+#: ../../core/src/tableWords.ts
+msgid "On day {day} of every month at {time}"
+msgstr ""
+
+#: runJob.ts
+msgid "The skill \"{name}\" is not there any more. If it is gone for good, delete this job and make it again."
+msgstr ""
+
+#: runJob.ts
+msgid "The task \"{name}\" is not there. If it is gone for good, delete this job and make it again."
+msgstr ""
+
+#: runJob.ts
+msgid "The reminder could not be written to \"{name}\": {problem}"
+msgstr ""
+
+#: runJob.ts
+msgid "Your AI-use policy keeps what this run read on this computer, so its result was not written to {name}. Make the job write to a note or a file."
+msgstr ""
+
+#: runJob.ts
+msgid "The result could not be written to the {where} \"{name}\": {problem}"
+msgstr ""
+
+#: runJob.ts
+msgid "file"
+msgstr ""
+
+#: runJob.ts
+msgid "tool"
+msgstr ""
+
+#: runJob.ts
+msgid "note"
 msgstr ""

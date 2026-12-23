@@ -290,12 +290,12 @@ export function TableTab({
 			})
 			.catch(
 				(err) =>
-					current && setProblem(err instanceof Error ? err.message : 'It could not be read.'),
+					current && setProblem(err instanceof Error ? err.message : ui('It could not be read.')),
 			)
 		return () => {
 			current = false
 		}
-	}, [host, conversationId, index, version])
+	}, [host, conversationId, index, version, ui])
 
 	if (problem) return <p className="ngm-error">{problem}</p>
 	if (state === 'loading') return <p className="ngm-muted">{ui('Loading…')}</p>
@@ -307,7 +307,7 @@ export function TableTab({
 			host={host}
 			onRequest={onRequest}
 			failed={state.failed}
-			onProblem={(err) => setProblem(err instanceof Error ? err.message : 'That did not work.')}
+			onProblem={(err) => setProblem(err instanceof Error ? err.message : ui('That did not work.'))}
 		/>
 	)
 }

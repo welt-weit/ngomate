@@ -1,8 +1,16 @@
 import { readFileSync, readdirSync } from 'node:fs'
-import { TABLE_WORDS, listOf, parseSkillFile } from '@ngomate/core'
+import { TABLE_WORDS, describeSchedule, listOf, parseSkillFile } from '@ngomate/core'
 import { describe, expect, it } from 'vitest'
 import { QUESTIONS, aboutText, fileText, readAbout, toldOn } from '../src/about.js'
-import { TABLES, WELCOME_LANGUAGES, english, inContext, wordsFor } from '../src/words/index.js'
+import { sayReason } from '../src/runJob.js'
+import {
+	TABLES,
+	WELCOME_LANGUAGES,
+	english,
+	inContext,
+	welcomeLanguage,
+	wordsFor,
+} from '../src/words/index.js'
 
 const source = (name: string) => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8')
 
@@ -115,11 +123,24 @@ describe('the everyday screens in other languages', () => {
 			'panels.tsx',
 			'TeamPanel.tsx',
 			'PolicyPanel.tsx',
+			'JobDialog.tsx',
+			'TaskDialog.tsx',
+			'DraftCard.tsx',
+			'UpdateNotice.tsx',
+			'ProfileMenu.tsx',
+			'primitives.tsx',
+			'policyCheck.ts',
+			'runJob.ts',
+			'useJobs.ts',
+			'useVoice.ts',
+			'readAloud.ts',
+			'drafts.ts',
+			'material.ts',
 			'NgomateApp.tsx',
 			'useChat.ts',
 		]) {
 			for (const call of source(name).matchAll(/\bui\(\s*'((?:[^'\\]|\\.)*)'/g)) {
-				found.add(call[1] as string)
+				found.add((call[1] as string).replace(/\\([\\'])/g, '$1'))
 			}
 		}
 		const titles = /const PAGE_TITLES[^{]*\{([^}]*)\}/.exec(source('NgomateApp.tsx'))?.[1] ?? ''
@@ -145,5 +166,44 @@ describe('a word in its context', () => {
 		expect(wordsFor('de')(inContext('policy', 'Open'))).toBe('Offen')
 		expect(english(inContext('policy', 'Open'))).toBe('Open')
 		expect(wordsFor('de')(inContext('nowhere', 'Open'))).toBe('Open')
+	})
+})
+
+describe('a regional language tag', () => {
+	it('reads the words of its language, and its own where there are some', () => {
+		expect(welcomeLanguage('pt-BR')).toBe('pt')
+		expect(welcomeLanguage('de-AT')).toBe('de')
+		expect(welcomeLanguage('xx-YY')).toBe('en')
+		TABLES['pt-BR'] = { Yes: 'Sim' }
+		try {
+			expect(welcomeLanguage('pt-br')).toBe('pt-BR')
+		} finally {
+			Reflect.deleteProperty(TABLES, 'pt-BR')
+		}
+		expect(welcomeLanguage('constructor')).toBe('en')
+	})
+})
+
+describe('a schedule and a recorded reason in another language', () => {
+	it('says the schedule in the language, and in English where there is none', () => {
+		const weekly = { every: 'week', day: 'mon', time: '09:00' } as const
+		expect(describeSchedule(weekly)).toBe('Every Monday at 09:00')
+		expect(describeSchedule(weekly, wordsFor('de'))).toBe('Jeden Montag um 09:00')
+		expect(describeSchedule({ every: 'month', day: 3, time: '08:00' }, wordsFor('fr'))).toBe(
+			'Le 3 de chaque mois à 08:00',
+		)
+	})
+
+	it('says a recorded reason with a name in it, and leaves one it does not know as it is', () => {
+		const reason =
+			'The task "Funding" is not there. If it is gone for good, delete this job and make it again.'
+		expect(sayReason(reason)).toBe(reason)
+		expect(sayReason(reason, wordsFor('de'))).toContain('„Funding“')
+		expect(sayReason('Something nobody wrote a key for.', wordsFor('de'))).toBe(
+			'Something nobody wrote a key for.',
+		)
+		expect(
+			sayReason('The result could not be written to the file "A": disk full', wordsFor('es')),
+		).toContain('archivo «A»')
 	})
 })

@@ -62,7 +62,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		Model: 'Modell',
 		Connectors: 'Verbindungen',
 		'Built-in tools': 'Eingebaute Werkzeuge',
-		'AI-use policy': 'KI-Regeln',
+		'AI-use policy': 'KI-Richtlinie',
 		Notes: 'Notizen',
 		Teams: 'Teams',
 		About: 'Über',
@@ -162,12 +162,12 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Stopped before every page was read. The rows without an answer were not asked.':
 			'Angehalten, bevor alle Seiten gelesen waren. Zeilen ohne Antwort wurden nicht gefragt.',
 		'The AI-use policy kept some pages from the model, so those have no answer.':
-			'Die KI-Regeln haben einige Seiten vom Modell ferngehalten, deshalb haben diese keine Antwort.',
+			'Die KI-Richtlinie hat einige Seiten vom Modell ferngehalten, deshalb haben diese keine Antwort.',
 		'None of the pages could be reached. Check your internet connection, then open this as a table and press Retry.':
 			'Keine der Seiten war erreichbar. Prüfe deine Internetverbindung, öffne dies als Tabelle und drücke „Erneut versuchen“.',
 		'Stopped before every row was asked.': 'Angehalten, bevor alle Zeilen gefragt waren.',
 		'The AI-use policy kept some rows from the model.':
-			'Die KI-Regeln haben einige Zeilen vom Modell ferngehalten.',
+			'Die KI-Richtlinie hat einige Zeilen vom Modell ferngehalten.',
 		'Add a column: {question}': 'Spalte hinzufügen: {question}',
 		Link: 'Link',
 		Answer: 'Antwort',
@@ -222,9 +222,9 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Send this conversation to a connector?': 'Dieses Gespräch an eine Verbindung senden?',
 		'Data class: {class}.': 'Datenklasse: {class}.',
 		'Your AI-use policy lets it leave only without names or anything else that says who someone is.':
-			'Deine KI-Regeln lassen es nur ohne Namen oder anderes gehen, das verrät, wer jemand ist.',
+			'Deine KI-Richtlinie lässt es nur ohne Namen oder anderes gehen, das verrät, wer jemand ist.',
 		'Your AI-use policy lets it leave this computer only once you confirm.':
-			'Deine KI-Regeln lassen es diesen Computer erst verlassen, wenn du bestätigst.',
+			'Deine KI-Richtlinie lässt es diesen Computer erst verlassen, wenn du bestätigst.',
 		'What you tick goes out as a stand-in such as [PERSON_1], in the message, its documents and what was said before; the real ones stay here and are shown again in the answer. You are asked once in this conversation.':
 			'Was du ankreuzt, geht als Platzhalter wie [PERSON_1] hinaus, in der Nachricht, ihren Dokumenten und dem bisher Gesagten; die echten bleiben hier und erscheinen in der Antwort wieder. Du wirst einmal pro Gespräch gefragt.',
 		name: 'Name',
@@ -1122,7 +1122,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'{label}: {used} of {limit}': '{label}: {used} von {limit}',
 		'All team notes, in MB': 'Alle Team-Notizen, in MB',
 		'One team note, in KB': 'Eine Team-Notiz, in KB',
-		'All team tasks and jobs, in MB': 'Alle Team-Aufgaben und -Jobs, in MB',
+		'All team tasks and jobs, in MB': 'Alle Team-Aufgaben und -Aufträge, in MB',
 		'Save limits': 'Grenzen speichern',
 		Name: 'Name',
 		'Suggest to the team': 'Dem Team vorschlagen',
@@ -1227,8 +1227,8 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'a copy your sync app made when two people changed a note at once: compare it, then delete one':
 			'eine Kopie, die deine Sync-App angelegt hat, als zwei Personen gleichzeitig eine Notiz geändert haben: vergleiche sie und lösche dann eine',
 		'Someone in the team changed this note since you opened it. Their version:':
-			'Jemand im Team hat diese Notiz geändert, seit du sie geöffnet hast. Ihre Version:',
-		'Keep theirs': 'Ihre behalten',
+			'Jemand im Team hat diese Notiz geändert, seit du sie geöffnet hast. Deren Version:',
+		'Keep theirs': 'Deren behalten',
 		'Save mine over it': 'Meine darüber speichern',
 		'Move to my notes': 'In meine Notizen verschieben',
 		'Notes the assistant reads at the start of a conversation. They are plain Markdown files on this computer, and it asks you before saving one.':
@@ -1242,6 +1242,418 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Move to the team': 'Ins Team verschieben',
 		'You already have a note with this name. Rename one first.':
 			'Du hast schon eine Notiz mit diesem Namen. Benenne zuerst eine um.',
+		Task: 'Aufgabe',
+		Job: 'Auftrag',
+		'{kind} made in this chat': '{kind} in diesem Chat erstellt',
+		'Saved as {title}': 'Gespeichert als {title}',
+		'Open in Jobs': 'In Aufträgen öffnen',
+		'Open in Tasks': 'In Aufgaben öffnen',
+		For: 'Für',
+		'Asks for': 'Braucht',
+		Uses: 'Nutzt',
+		'Your connected tools too': 'Auch deine verbundenen Werkzeuge',
+		'Only these tools: {tools}': 'Nur diese Werkzeuge: {tools}',
+		'Gives the task': 'Gibt der Aufgabe',
+		'Runs for': 'Läuft für',
+		'The whole team': 'Das ganze Team',
+		'New task': 'Neue Aufgabe',
+		'{kind} being made in this chat': '{kind} wird in diesem Chat erstellt',
+		'Changes not saved yet': 'Änderungen noch nicht gespeichert',
+		'Draft, not saved yet': 'Entwurf, noch nicht gespeichert',
+		'What the assistant will do': 'Was der Assistent tun wird',
+		'Still to say: {items}.': 'Noch zu sagen: {items}.',
+		'Save the changes': 'Änderungen speichern',
+		'Open in the form': 'Im Formular öffnen',
+		'For example: every Monday morning, look for new funding for our water projects and put it in a note.':
+			'Zum Beispiel: Schau jeden Montagmorgen nach neuen Fördermitteln für unsere Wasserprojekte und leg sie in einer Notiz ab.',
+		"For example: check a funder's web page and tell me what changed since last time.":
+			'Zum Beispiel: Prüf die Webseite eines Förderers und sag mir, was sich seit dem letzten Mal geändert hat.',
+		'New job': 'Neuer Auftrag',
+		'Fill it in myself': 'Selbst ausfüllen',
+		Start: 'Starten',
+		'Tell me what you want': 'Sag mir, was du willst',
+		'A chat opens where we make it together. You see it above the chat as it takes shape, and nothing is saved until you say so.':
+			'Es öffnet sich ein Chat, in dem wir es gemeinsam erstellen. Du siehst es über dem Chat, während es Gestalt annimmt, und nichts wird gespeichert, bevor du es sagst.',
+		'A note name cannot start with a dot or hold two in a row.':
+			'Ein Notizname darf nicht mit einem Punkt beginnen und keine zwei Punkte hintereinander enthalten.',
+		'That note name is too long. Shorten it.': 'Dieser Notizname ist zu lang. Kürze ihn.',
+		Monday: 'Montag',
+		Tuesday: 'Dienstag',
+		Wednesday: 'Mittwoch',
+		Thursday: 'Donnerstag',
+		Friday: 'Freitag',
+		Saturday: 'Samstag',
+		Sunday: 'Sonntag',
+		'There are no ready-made tasks to run on a schedule.':
+			'Es gibt keine vorgefertigten Aufgaben, die nach Zeitplan laufen können.',
+		'Change {title}': '{title} ändern',
+		'Change the job': 'Auftrag ändern',
+		'Make the job': 'Auftrag anlegen',
+		'Pick the task this job runs.': 'Wähle die Aufgabe, die dieser Auftrag ausführt.',
+		"A job for the team cannot run one of your own tasks: the others' computers do not have it.":
+			'Ein Auftrag für das Team kann keine deiner eigenen Aufgaben ausführen: Auf den Computern der anderen gibt es sie nicht.',
+		'Write what the task needs: {ask}.': 'Schreibe, was die Aufgabe braucht: {ask}.',
+		'Give the day of the month as a number from 1 to 28.':
+			'Gib den Tag des Monats als Zahl von 1 bis 28 an.',
+		'Give the time as hours and minutes, such as 09:00.':
+			'Gib die Uhrzeit in Stunden und Minuten an, zum Beispiel 09:00.',
+		'Choose the folder the results go to.': 'Wähle den Ordner, in den die Ergebnisse kommen.',
+		'Pick the connector tool and the field the result goes into.':
+			'Wähle das Werkzeug der Verbindung und das Feld, in das das Ergebnis kommt.',
+		'Fill in {fields}.': 'Fülle {fields} aus.',
+		'Pick the tool it sends with, and who it sends to.':
+			'Wähle das Werkzeug, mit dem gesendet wird, und an wen.',
+		'{task} (not here now: pick a task)': '{task} (nicht mehr vorhanden: wähle eine Aufgabe)',
+		'(your team)': '(dein Team)',
+		'(yours)': '(deine)',
+		'Jobs for the whole team need its storage on S3 or WebDAV: a synced folder or a connector cannot make sure only one computer runs each date.':
+			'Aufträge für das ganze Team brauchen dessen Speicher auf S3 oder WebDAV: Ein synchronisierter Ordner oder eine Verbindung kann nicht sicherstellen, dass an jedem Termin nur ein Computer läuft.',
+		'Just me, on this computer': 'Nur ich, auf diesem Computer',
+		"The team, on whichever member's computer is on":
+			'Das Team, auf dem Computer des Mitglieds, der gerade läuft',
+		'What the task needs': 'Was die Aufgabe braucht',
+		'Every day': 'Jeden Tag',
+		'Every week': 'Jede Woche',
+		'Every month': 'Jeden Monat',
+		On: 'Am',
+		'On day': 'Am Tag',
+		At: 'Um',
+		"{schedule} ({zone} time), on the first team member's computer that has this app open. Everyone in the team sees the job and its results.":
+			'{schedule} ({zone}-Zeit), auf dem Computer des ersten Teammitglieds, bei dem diese App geöffnet ist. Alle im Team sehen den Auftrag und seine Ergebnisse.',
+		'{schedule}, while this app is open. A time missed while the computer was off runs once when it is back.':
+			'{schedule}, solange diese App geöffnet ist. Ein Termin, der verpasst wurde, weil der Computer aus war, läuft einmal nach, sobald er wieder an ist.',
+		'Write the result to': 'Ergebnis schreiben nach',
+		"The team's notes": 'Die Notizen des Teams',
+		"The team's notes (that team is not open)":
+			'Die Notizen des Teams (dieses Team ist nicht geöffnet)',
+		'A new file in a folder': 'Eine neue Datei in einem Ordner',
+		'A connector tool': 'Ein Werkzeug einer Verbindung',
+		'No folder chosen yet': 'Noch kein Ordner gewählt',
+		'Choose another folder': 'Anderen Ordner wählen',
+		'Choose a folder…': 'Ordner wählen …',
+		'Connector tool': 'Werkzeug der Verbindung',
+		'File name': 'Dateiname',
+		'Team note': 'Teamnotiz',
+		Note: 'Notiz',
+		'Each run writes a new file, never over one that is there.':
+			'Jeder Lauf schreibt eine neue Datei und überschreibt nie eine vorhandene.',
+		'Each run calls this tool once, with what you fill in here and the result.':
+			'Jeder Lauf ruft dieses Werkzeug einmal auf, mit dem, was du hier einträgst, und dem Ergebnis.',
+		'Each run replaces that note.': 'Jeder Lauf ersetzt diese Notiz.',
+		'Put {token} in the name to keep one per run.':
+			'Setze {token} in den Namen, um pro Lauf eine zu behalten.',
+		'If the assistant asks to change anything else, such as something in a connected service, nothing happens until you allow it.':
+			'Wenn der Assistent etwas anderes ändern will, etwa etwas in einem verbundenen Dienst, passiert nichts, bis du es erlaubst.',
+		'When it wants to send something to people': 'Wenn etwas an Personen gesendet werden soll',
+		'Ask me before sending': 'Vor dem Senden mich fragen',
+		'Send on its own, only to people I set here':
+			'Selbstständig senden, nur an Personen, die ich hier festlege',
+		'No connector offers a tool that sends to people, with a field that says who.':
+			'Keine Verbindung bietet ein Werkzeug, das an Personen sendet und ein Feld hat, das angibt, an wen.',
+		'It sends with': 'Gesendet wird mit',
+		'It sends on its own only with this tool, only to these, and only when the checks found nothing in that run. Anything else waits for you.':
+			'Selbstständig gesendet wird nur mit diesem Werkzeug, nur an diese Personen und nur, wenn die Prüfungen in diesem Lauf nichts gefunden haben. Alles andere wartet auf dich.',
+		'This tool has no field that says who it sends to. Pick another, or let it ask.':
+			'Dieses Werkzeug hat kein Feld, das angibt, an wen gesendet wird. Wähle ein anderes oder lass es nachfragen.',
+		'Start NGOmate for this job when the app is closed':
+			'NGOmate für diesen Auftrag starten, wenn die App geschlossen ist',
+		"On this computer only. At the job's time NGOmate opens without a window, runs it, and closes again. The computer has to be on.":
+			'Nur auf diesem Computer. Zur Zeit des Auftrags öffnet sich NGOmate ohne Fenster, führt ihn aus und schließt sich wieder. Der Computer muss eingeschaltet sein.',
+		"The connectors' tools could not be read: {problem}":
+			'Die Werkzeuge der Verbindungen konnten nicht gelesen werden: {problem}',
+		"Reading the connectors' tools…": 'Werkzeuge der Verbindungen werden gelesen …',
+		'No connector offers a tool. Add one under Connectors first.':
+			'Keine Verbindung bietet ein Werkzeug. Füge zuerst unter Verbindungen eine hinzu.',
+		'Pick a tool': 'Werkzeug wählen',
+		'The result goes into': 'Das Ergebnis kommt in',
+		'Pick a field': 'Feld wählen',
+		'(if you like)': '(wenn du magst)',
+		'No model chosen yet': 'Noch kein Modell gewählt',
+		'{model} · your model server': '{model} · dein Modellserver',
+		'{model} · on this computer': '{model} · auf diesem Computer',
+		'You and your team': 'Du und dein Team',
+		'No name yet': 'Noch kein Name',
+		'Change your name': 'Namen ändern',
+		'Add your name': 'Namen hinzufügen',
+		Team: 'Team',
+		'No team, just me': 'Kein Team, nur ich',
+		'Join or set up another team…': 'Einem weiteren Team beitreten oder eins einrichten …',
+		'Set up or join a team…': 'Ein Team einrichten oder beitreten …',
+		'Could not copy. Copy it under Settings, Teams.':
+			'Kopieren fehlgeschlagen. Kopiere ihn unter Einstellungen, Teams.',
+		'Invite link copied': 'Einladungslink kopiert',
+		'Copy invite link': 'Einladungslink kopieren',
+		'Make the task': 'Aufgabe erstellen',
+		'Give the task a name.': 'Gib der Aufgabe einen Namen.',
+		'Say in a line what the task is for.': 'Sag in einer Zeile, wofür die Aufgabe da ist.',
+		'Say what the task asks for before it starts.':
+			'Sag, was die Aufgabe vor dem Start von dir braucht.',
+		'Write what the assistant should do.': 'Schreib, was der Assistent tun soll.',
+		'What it is for': 'Wofür sie da ist',
+		'Checks funder pages for anything new': 'Prüft Webseiten von Förderern auf Neues',
+		'What it asks you for before it starts': 'Was sie vor dem Start von dir braucht',
+		'The funders and their web pages': 'Die Förderer und ihre Webseiten',
+		'What the assistant should do': 'Was der Assistent tun soll',
+		'It may use': 'Sie darf nutzen',
+		'Only what you give it': 'Nur, was du ihr gibst',
+		'Keep it for': 'Speichern für',
+		'Just me': 'Nur mich',
+		'The team': 'Das Team',
+		'Everyone in the team sees it and can change it. After a change, each member reads it before it runs.':
+			'Alle im Team sehen sie und können sie ändern. Nach einer Änderung liest sie jedes Mitglied, bevor sie läuft.',
+		'You have the newest version.': 'Du hast die neueste Version.',
+		'Could not check for a newer version. Are you online?':
+			'Die Suche nach einer neueren Version ist fehlgeschlagen. Bist du online?',
+		'{app} {version} is ready': '{app} {version} ist bereit',
+		"What's new": 'Was ist neu',
+		'The update could not be installed. Try again later.':
+			'Das Update konnte nicht installiert werden. Versuch es später noch einmal.',
+		'Installing…': 'Wird installiert …',
+		'Installing… {percent}%': 'Wird installiert … {percent} %',
+		'Install and restart': 'Installieren und neu starten',
+		Later: 'Später',
+		'Waiting for {name}': 'Wartet auf {name}',
+		'another member': 'ein anderes Mitglied',
+		'Check it': 'Prüfen',
+		'Needs you': 'Braucht dich',
+		'On hold': 'Angehalten',
+		'({zone} time)': '(Zeit: {zone})',
+		'Written to the file {name}': 'In die Datei {name} geschrieben',
+		'Sent to {name}': 'An {name} gesendet',
+		'Written to the team note {name}': 'In die Teamnotiz {name} geschrieben',
+		'Written to the note {name}': 'In die Notiz {name} geschrieben',
+		'Writes a new file each run to {folder}.':
+			'Schreibt bei jedem Lauf eine neue Datei nach {folder}.',
+		'Writes its result with {name}.': 'Schreibt das Ergebnis mit {name}.',
+		'Sends on its own with {tool} to {to}.': 'Sendet von selbst mit {tool} an {to}.',
+		'{title} (team)': '{title} (Team)',
+		"This job's file cannot be used: {problem} Delete it to remove it.":
+			'Die Datei dieses Auftrags kann nicht verwendet werden: {problem} Lösche sie, um sie zu entfernen.',
+		'Running now…': 'Läuft gerade …',
+		"Running on {name}'s computer…": 'Läuft auf dem Computer von {name} …',
+		'Paused. {schedule}.': 'Pausiert. {schedule}.',
+		'Could not run: {problem} Tries again {time}.':
+			'Konnte nicht laufen: {problem} Neuer Versuch {time}.',
+		'{schedule}. Next: {time}.': '{schedule}. Als Nächstes: {time}.',
+		'Open its latest result': 'Letztes Ergebnis öffnen',
+		'Open the notes it writes': 'Die Notizen öffnen, die sie schreibt',
+		'No result yet': 'Noch kein Ergebnis',
+		'Run now (another job is running)': 'Jetzt ausführen (ein anderer Auftrag läuft)',
+		'Running now': 'Läuft gerade',
+		"Running on {name}'s computer": 'Läuft auf dem Computer von {name}',
+		'Run now': 'Jetzt ausführen',
+		Resume: 'Fortsetzen',
+		'Delete for the whole team…': 'Für das ganze Team löschen …',
+		'Read the changed task': 'Die geänderte Aufgabe lesen',
+		'Wanted to send: {change}': 'Wollte senden: {change}',
+		'Asked to change: {change}': 'Wollte ändern: {change}',
+		'Allow {tool}': '{tool} erlauben',
+		"Don't allow {tool}": '{tool} nicht erlauben',
+		'Asked to change: {change}. Waiting for {name}.': 'Wollte ändern: {change}. Wartet auf {name}.',
+		'the member who ran it': 'das Mitglied, das es ausgeführt hat',
+		new: 'neu',
+		'Written to {name}': 'In {name} geschrieben',
+		'{title} needs a connected tool. Add one under Connectors, such as a search service or Action Network Worldwide.':
+			'{title} braucht ein verbundenes Werkzeug. Füge unter Verbindungen eines hinzu, etwa einen Suchdienst oder Action Network Worldwide.',
+		'The note name (the job\'s name, if no note is given) cannot hold any of / \\ : * ? " < > |.':
+			'Der Notizname (der Name des Auftrags, wenn keine Notiz angegeben ist) darf keines der Zeichen / \\ : * ? " < > | enthalten.',
+		'No words shown, done after {total}': 'Keine Wörter angezeigt, fertig nach {total}',
+		'First words after {first}, done after {total}':
+			'Erste Wörter nach {first}, fertig nach {total}',
+		'Model ready after {time}': 'Modell bereit nach {time}',
+		'Knowledge search: {time}': 'Wissenssuche: {time}',
+		'The app was out of sight for {time}': 'Die App war {time} lang nicht im Blick',
+		'Tools: {time}': 'Werkzeuge: {time}',
+		'{tool}: {time}': '{tool}: {time}',
+		'{tool}: {time}, {network} of it on the network': '{tool}: {time}, davon {network} im Netzwerk',
+		'read {tokens} tokens ({reused} reused)': '{tokens} Tokens gelesen ({reused} wiederverwendet)',
+		'read {tokens} tokens ({reused} reused) in {time}':
+			'{tokens} Tokens gelesen ({reused} wiederverwendet) in {time}',
+		'read {tokens} tokens': '{tokens} Tokens gelesen',
+		'read {tokens} tokens in {time}': '{tokens} Tokens gelesen in {time}',
+		'wrote {rate} tokens/s': '{rate} Tokens/s geschrieben',
+		'Model call {n}: {parts}': 'Modellaufruf {n}: {parts}',
+		'Make a job from this conversation.': 'Erstelle aus diesem Gespräch einen Auftrag.',
+		'Make a task from this conversation.': 'Erstelle aus diesem Gespräch eine Aufgabe.',
+		'{name}: a folder cannot be attached, only files.':
+			'{name}: Ein Ordner kann nicht angehängt werden, nur Dateien.',
+		'This file is too large to read.': 'Diese Datei ist zu groß zum Lesen.',
+		'This message holds an email address and a phone number, which may say who someone is.':
+			'Diese Nachricht enthält eine E-Mail-Adresse und eine Telefonnummer, die verraten können, wer jemand ist.',
+		'This message holds an email address, which may say who someone is.':
+			'Diese Nachricht enthält eine E-Mail-Adresse, die verraten kann, wer jemand ist.',
+		'This message holds a phone number, which may say who someone is.':
+			'Diese Nachricht enthält eine Telefonnummer, die verraten kann, wer jemand ist.',
+		'Your AI-use policy treats personal data differently, but this conversation does not count as personal.':
+			'Deine KI-Richtlinie behandelt personenbezogene Daten anders, aber dieses Gespräch gilt nicht als personenbezogen.',
+		Use: 'Verwenden',
+		'Choose a model first, under Model.': 'Wähle zuerst unter Modell ein Modell aus.',
+		'This app cannot run a local model. Choose a model server under Model.':
+			'Diese App kann kein lokales Modell ausführen. Wähle unter Modell einen Modellserver aus.',
+		Someone: 'Jemand',
+		'This chat could not be read.': 'Dieser Chat konnte nicht gelesen werden.',
+		'No team is open now, so the task cannot be saved for it.':
+			'Gerade ist kein Team geöffnet, deshalb kann die Aufgabe nicht für das Team gespeichert werden.',
+		'This task is not in the open team any more. Open that team, or make it again as a new task.':
+			'Diese Aufgabe ist nicht mehr im geöffneten Team. Öffne dieses Team oder erstelle sie neu als neue Aufgabe.',
+		'Someone in the team changed this task meanwhile. Open it again and redo the change.':
+			'Jemand im Team hat diese Aufgabe inzwischen geändert. Öffne sie erneut und mache die Änderung noch einmal.',
+		'Someone in the team has just made a task of that name. Give this one another name.':
+			'Jemand im Team hat gerade eine Aufgabe mit diesem Namen erstellt. Gib dieser einen anderen Namen.',
+		'This task is not there any more.': 'Diese Aufgabe gibt es nicht mehr.',
+		'This job is not there any more.': 'Diesen Auftrag gibt es nicht mehr.',
+		'Say what the task needs.': 'Sage, was die Aufgabe braucht.',
+		'The task this job runs is not there. Pick another.':
+			'Die Aufgabe, die dieser Auftrag ausführt, gibt es nicht. Wähle eine andere.',
+		"A job for the team cannot run one of your own tasks: the others' computers do not have it. Save the task for the team first.":
+			'Ein Auftrag für das Team kann keine deiner eigenen Aufgaben ausführen: Die Computer der anderen haben sie nicht. Speichere die Aufgabe zuerst für das Team.',
+		'the task': 'die Aufgabe',
+		'The task for this job': 'Die Aufgabe für diesen Auftrag',
+		'Changing {title}': '{title} ändern',
+		'Copy of {title}': 'Kopie von {title}',
+		'{title} (copy)': '{title} (Kopie)',
+		'Someone in the team changed the team settings meanwhile. Try again.':
+			'Jemand im Team hat die Teameinstellungen inzwischen geändert. Versuche es noch einmal.',
+		'Run it': 'Ausführen',
+		'Someone in your team changed this task since you last ran it.':
+			'Jemand in deinem Team hat diese Aufgabe geändert, seit du sie zuletzt ausgeführt hast.',
+		'This task comes from your team. Anyone in the team can change it.':
+			'Diese Aufgabe kommt aus deinem Team. Jede Person im Team kann sie ändern.',
+		'Read what it tells the assistant to do before running it.':
+			'Lies, was sie dem Assistenten aufträgt, bevor du sie ausführst.',
+		'Not saved': 'Nicht gespeichert',
+		'Delete it': 'Löschen',
+		'Delete {title}?': '{title} löschen?',
+		'this task': 'diese Aufgabe',
+		'{jobs} runs this task. Delete or change that job first.':
+			'{jobs} führt diese Aufgabe aus. Lösche oder ändere zuerst diesen Auftrag.',
+		'{jobs} run this task. Delete or change those jobs first.':
+			'{jobs} führen diese Aufgabe aus. Lösche oder ändere zuerst diese Aufträge.',
+		'It is deleted from this computer and cannot be brought back. Chats that used it stay.':
+			'Sie wird von diesem Computer gelöscht und kann nicht wiederhergestellt werden. Chats, die sie verwendet haben, bleiben erhalten.',
+		'Run the job with it': 'Auftrag damit ausführen',
+		'Someone in your team changed the task the job "{job}" runs. Read what it tells the assistant to do before the job runs it.':
+			'Jemand in deinem Team hat die Aufgabe geändert, die der Auftrag „{job}“ ausführt. Lies, was sie dem Assistenten aufträgt, bevor der Auftrag sie ausführt.',
+		'Someone in your team changed the task this job runs. Read what it tells the assistant to do before the job runs it.':
+			'Jemand in deinem Team hat die Aufgabe geändert, die dieser Auftrag ausführt. Lies, was sie dem Assistenten aufträgt, bevor der Auftrag sie ausführt.',
+		'The task is not in this team any more.': 'Die Aufgabe ist nicht mehr in diesem Team.',
+		'this job': 'diesen Auftrag',
+		'Delete it for the team': 'Für das Team löschen',
+		'It is deleted for everyone in the team, with the list of its runs and the chats of the runs this computer made, and cannot be brought back. The notes it wrote stay.':
+			'Er wird für alle im Team gelöscht, samt der Liste seiner Ausführungen und der Chats der Ausführungen, die dieser Computer gemacht hat, und kann nicht wiederhergestellt werden. Die Notizen, die er geschrieben hat, bleiben erhalten.',
+		'It could not be read.': 'Es konnte nicht gelesen werden.',
+		'That did not work.': 'Das hat nicht geklappt.',
+		'the new task: a name': 'die neue Aufgabe: ein Name',
+		'the new task: what it is for': 'die neue Aufgabe: wofür sie gedacht ist',
+		'the new task: what it asks for': 'die neue Aufgabe: was sie abfragt',
+		'the new task: what it should do': 'die neue Aufgabe: was sie tun soll',
+		'a name': 'einen Namen',
+		'what it is for': 'wofür sie gedacht ist',
+		'what it asks for': 'was sie abfragt',
+		'what it should do': 'was sie tun soll',
+		'which task it runs': 'welche Aufgabe er ausführt',
+		'what the task needs': 'was die Aufgabe braucht',
+		'when it runs': 'wann er läuft',
+		'Filling in as we talk.': 'Wird beim Reden ausgefüllt.',
+		'runs {task}': 'führt {task} aus',
+		'writes to the team note {note}': 'schreibt in die Team-Notiz {note}',
+		'writes to the note {note}': 'schreibt in die Notiz {note}',
+		'Not sent: your AI-use policy never uses {words}, and this conversation holds it.':
+			'Nicht gesendet: Deine KI-Richtlinie verwendet {words} nie, und dieses Gespräch enthält sie.',
+		'Not sent: your AI-use policy never lets {words} leave this computer, and this conversation holds it.':
+			'Nicht gesendet: Deine KI-Richtlinie lässt {words} nie diesen Computer verlassen, und dieses Gespräch enthält sie.',
+		'Not called: this conversation holds data your AI-use policy keeps on this computer. Answer from what you have.':
+			'Nicht aufgerufen: Dieses Gespräch enthält Daten, die deine KI-Richtlinie auf diesem Computer hält. Antworte mit dem, was du hast.',
+		'Kept on this computer, as you chose: no connector is called.':
+			'Auf diesem Computer behalten, wie du es gewählt hast: Es wird keine Verbindung aufgerufen.',
+		'Kept on this computer, as you chose: the model on this computer answers and no connector is called.':
+			'Auf diesem Computer behalten, wie du es gewählt hast: Das Modell auf diesem Computer antwortet, und es wird keine Verbindung aufgerufen.',
+		'Watch only: your policy would not send this, as it holds {words}.':
+			'Nur beobachten: Deine Richtlinie würde das nicht senden, da es {words} enthält.',
+		'Will not be sent: this conversation holds {words}.':
+			'Wird nicht gesendet: Dieses Gespräch enthält {words}.',
+		'Watch only: you would be asked to take out who it is about before it goes to the model server, as it holds {words}.':
+			'Nur beobachten: Du würdest gebeten, die betroffenen Personen zu entfernen, bevor es an den Modellserver geht, da es {words} enthält.',
+		'Watch only: you would be asked to take out who it is about before it goes to a connector, as it holds {words}.':
+			'Nur beobachten: Du würdest gebeten, die betroffenen Personen zu entfernen, bevor es an eine Verbindung geht, da es {words} enthält.',
+		'Watch only: you would be asked before it goes to the model server, as it holds {words}.':
+			'Nur beobachten: Du würdest gefragt, bevor es an den Modellserver geht, da es {words} enthält.',
+		'Watch only: you would be asked before it goes to a connector, as it holds {words}.':
+			'Nur beobachten: Du würdest gefragt, bevor es an eine Verbindung geht, da es {words} enthält.',
+		'You will be asked to take out who it is about before it goes to the model server: it holds {words}.':
+			'Du wirst gebeten, die betroffenen Personen zu entfernen, bevor es an den Modellserver geht: Es enthält {words}.',
+		'You will be asked to take out who it is about before it goes to a connector: it holds {words}.':
+			'Du wirst gebeten, die betroffenen Personen zu entfernen, bevor es an eine Verbindung geht: Es enthält {words}.',
+		'You will be asked before it goes to the model server: it holds {words}.':
+			'Du wirst gefragt, bevor es an den Modellserver geht: Es enthält {words}.',
+		'You will be asked before it goes to a connector: it holds {words}.':
+			'Du wirst gefragt, bevor es an eine Verbindung geht: Es enthält {words}.',
+		'Watch only: this would stay on this computer, as it holds {words}.':
+			'Nur beobachten: Das bliebe auf diesem Computer, da es {words} enthält.',
+		'Stays on this computer: it holds {words}, so the local model answers and no connector is called.':
+			'Bleibt auf diesem Computer: Es enthält {words}, deshalb antwortet das lokale Modell und es wird keine Verbindung aufgerufen.',
+		'Watch only: this would call no connector, as it holds {words}.':
+			'Nur beobachten: Das würde keine Verbindung aufrufen, da es {words} enthält.',
+		'Calls no connector: it holds {words}.': 'Ruft keine Verbindung auf: Es enthält {words}.',
+		'This job uses a team that is not open now. Open that team for it to run.':
+			'Dieser Auftrag nutzt ein Team, das gerade nicht geöffnet ist. Öffne das Team, damit er laufen kann.',
+		'A reminder to do a skill goes to a note or a file of your own. Make the job again with one of those.':
+			'Eine Erinnerung an eine Fähigkeit geht an eine eigene Notiz oder Datei. Lege den Auftrag mit einem von beiden neu an.',
+		'This app cannot write files to a folder. Make the job again with a note.':
+			'Diese App kann keine Dateien in einen Ordner schreiben. Lege den Auftrag mit einer Notiz neu an.',
+		'Someone in your team changed the task this job runs. Read it, then run the job again.':
+			'Jemand in deinem Team hat die Aufgabe geändert, die dieser Auftrag ausführt. Lies sie und führe den Auftrag dann erneut aus.',
+		"A team job writes to the team's notes or a team connector. Make it again with one of those.":
+			'Ein Team-Auftrag schreibt in die Notizen des Teams oder in eine Team-Verbindung. Lege ihn mit einem von beiden neu an.',
+		"This job writes to the team's notes, and no team is open.":
+			'Dieser Auftrag schreibt in die Notizen des Teams, und es ist kein Team geöffnet.',
+		'Your AI-use policy kept this run from going ahead.':
+			'Deine KI-Richtlinie hat diesen Lauf nicht fortfahren lassen.',
+		'The model gave no answer.': 'Das Modell hat keine Antwort gegeben.',
+		"Your AI-use policy keeps what this run read on this computer, and the team's notes are kept by a connector, so its result was not written there.":
+			'Deine KI-Richtlinie hält fest, was dieser Lauf gelesen hat, auf diesem Computer, und die Notizen des Teams liegen bei einer Verbindung. Das Ergebnis wurde deshalb dort nicht geschrieben.',
+		'Your AI-use policy keeps what this run read on this computer, so it waits for you instead of going on its own.':
+			'Deine KI-Richtlinie hält fest, was dieser Lauf gelesen hat, auf diesem Computer. Es wartet deshalb auf dich, statt von selbst loszugehen.',
+		'The checks found something in this run, so it waits for you instead of going on its own.':
+			'Die Prüfungen haben in diesem Lauf etwas gefunden. Es wartet deshalb auf dich, statt von selbst loszugehen.',
+		'It took longer than 30 minutes and was stopped.':
+			'Es hat länger als 30 Minuten gedauert und wurde gestoppt.',
+		'No connector offers {tool} now.': 'Keine Verbindung bietet {tool} gerade an.',
+		'{tool} did not work.': '{tool} hat nicht funktioniert.',
+		'Not sent: your AI-use policy asks you first, and this was not confirmed. Send it again to be asked.':
+			'Nicht gesendet: Deine KI-Richtlinie verlangt vorher deine Bestätigung, und die gab es nicht. Sende es erneut, um gefragt zu werden.',
+		'Not sent: you chose to keep this conversation on this computer, and no model is downloaded here. Download one under Model.':
+			'Nicht gesendet: Du hast festgelegt, dass dieses Gespräch auf diesem Computer bleibt, und hier ist kein Modell heruntergeladen. Lade unter Modell eines herunter.',
+		'Not sent: your AI-use policy keeps this conversation on this computer, and no model is downloaded here. Download one under Model.':
+			'Nicht gesendet: Deine KI-Richtlinie hält dieses Gespräch auf diesem Computer, und hier ist kein Modell heruntergeladen. Lade unter Modell eines herunter.',
+		'Not sent: your AI-use policy keeps this conversation on this computer, and this app cannot run a model here.':
+			'Nicht gesendet: Deine KI-Richtlinie hält dieses Gespräch auf diesem Computer, und diese App kann hier kein Modell ausführen.',
+		'The model did not answer.': 'Das Modell hat nicht geantwortet.',
+		'This window cannot use a microphone.': 'Dieses Fenster kann kein Mikrofon verwenden.',
+		'NGOmate may not use the microphone. Allow it under System Settings, Privacy & Security, Microphone.':
+			'NGOmate darf das Mikrofon nicht verwenden. Erlaube es unter Systemeinstellungen, Datenschutz & Sicherheit, Mikrofon.',
+		'No microphone was found.': 'Es wurde kein Mikrofon gefunden.',
+		'The voice model is not downloaded yet.': 'Das Sprachmodell ist noch nicht heruntergeladen.',
+		'Nothing was heard. Speak a little closer to the microphone.':
+			'Es wurde nichts gehört. Sprich etwas näher am Mikrofon.',
+		'No voice model is offered for this computer.':
+			'Für diesen Computer wird kein Sprachmodell angeboten.',
+		'Every day at {time}': 'Jeden Tag um {time}',
+		'Every {day} at {time}': 'Jeden {day} um {time}',
+		'On day {day} of every month at {time}': 'Am {day}. jedes Monats um {time}',
+		'The skill "{name}" is not there any more. If it is gone for good, delete this job and make it again.':
+			'Der Skill „{name}“ ist nicht mehr da. Wenn er endgültig weg ist, lösche diesen Auftrag und lege ihn neu an.',
+		'The task "{name}" is not there. If it is gone for good, delete this job and make it again.':
+			'Die Aufgabe „{name}“ ist nicht da. Wenn sie endgültig weg ist, lösche diesen Auftrag und lege ihn neu an.',
+		'The reminder could not be written to "{name}": {problem}':
+			'Die Erinnerung konnte nicht in „{name}“ geschrieben werden: {problem}',
+		'Your AI-use policy keeps what this run read on this computer, so its result was not written to {name}. Make the job write to a note or a file.':
+			'Deine KI-Richtlinie behält, was dieser Lauf gelesen hat, auf diesem Computer; deshalb wurde das Ergebnis nicht in {name} geschrieben. Lass den Auftrag in eine Notiz oder eine Datei schreiben.',
+		'The result could not be written to the {where} "{name}": {problem}':
+			'Das Ergebnis konnte nicht geschrieben werden ({where} „{name}“): {problem}',
+		file: 'Datei',
+		tool: 'Werkzeug',
+		note: 'Notiz',
 	},
 	es: {
 		Copy: 'Copiar',
@@ -1310,7 +1722,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		About: 'Acerca de',
 		Chats: 'Chats',
 		Tasks: 'Tareas',
-		Jobs: 'Trabajos',
+		Jobs: 'Programados',
 		Today: 'Hoy',
 		Yesterday: 'Ayer',
 		'Last 7 days': 'Últimos 7 días',
@@ -1324,7 +1736,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Looking…': 'Buscando…',
 		'Your conversations will be listed here.': 'Tus conversaciones aparecerán aquí.',
 		'New task…': 'Nueva tarea…',
-		'New job…': 'Nuevo trabajo…',
+		'New job…': 'Nuevo trabajo programado…',
 		'Reading the links: {done} of {total}': 'Leyendo los enlaces: {done} de {total}',
 		'Reading each page for your question: {done} of {total}':
 			'Leyendo cada página para tu pregunta: {done} de {total}',
@@ -1368,13 +1780,13 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Using {tool}…': 'Usando {tool}…',
 		'As a task you run again': 'Como tarea para repetir',
 		'As a job on a schedule': 'Como trabajo programado',
-		'Make a task or job from this': 'Convertir en tarea o trabajo',
+		'Make a task or job from this': 'Convertir en tarea o trabajo programado',
 		'Try again': 'Intentar otra vez',
 		'Try again?': '¿Volver a intentar?',
 		'No model yet, so nothing can be answered.':
 			'Aún no hay modelo, así que no se puede responder.',
 		'Choose a model': 'Elegir un modelo',
-		'Keep this one on this computer': 'Dejar esta en este ordenador',
+		'Keep this one on this computer': 'Dejar esta en esta computadora',
 		'Count it as personal': 'Tratarla como personal',
 		Undo: 'Deshacer',
 		'Read from a scan: check names and figures.': 'Leído de un escaneo: revisa nombres y cifras.',
@@ -1452,9 +1864,9 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'An address with a name and password in it is not opened.':
 			'No se abre una dirección que lleve nombre y contraseña.',
 		'An address on this computer or its network is not opened.':
-			'No se abre una dirección de este ordenador o de su red.',
+			'No se abre una dirección de esta computadora o de su red.',
 		'Only the first {n} rows were asked.': 'Solo se preguntó a las primeras {n} filas.',
-		'Confirm before it leaves this computer': 'Confirma antes de que salga de este ordenador',
+		'Confirm before it leaves this computer': 'Confirma antes de que salga de esta computadora',
 		'Send this conversation to the model server?':
 			'¿Enviar esta conversación al servidor del modelo?',
 		'Send this conversation to a connector?': '¿Enviar esta conversación a una conexión?',
@@ -1462,7 +1874,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Your AI-use policy lets it leave only without names or anything else that says who someone is.':
 			'Tu política de uso de IA solo permite que salga sin nombres ni nada que diga quién es alguien.',
 		'Your AI-use policy lets it leave this computer only once you confirm.':
-			'Tu política de uso de IA solo permite que salga de este ordenador cuando confirmes.',
+			'Tu política de uso de IA solo permite que salga de esta computadora cuando confirmes.',
 		'What you tick goes out as a stand-in such as [PERSON_1], in the message, its documents and what was said before; the real ones stay here and are shown again in the answer. You are asked once in this conversation.':
 			'Lo que marques sale como un sustituto, por ejemplo [PERSON_1], en el mensaje, sus documentos y lo dicho antes; los reales se quedan aquí y se muestran de nuevo en la respuesta. Se pregunta una vez por conversación.',
 		name: 'nombre',
@@ -1576,22 +1988,22 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'{under} this conversation would have called no connector: {held}.':
 			'{under}, esta conversación no habría llamado a ninguna conexión: {held}.',
 		'It was answered by {model} on this computer, which may answer less well than your model server.':
-			'La respondió {model} en este ordenador, que quizá responda peor que tu servidor del modelo.',
+			'La respondió {model} en esta computadora, que quizá responda peor que tu servidor del modelo.',
 		'Kept on this computer, as you chose: answered by {model} instead of your model server, which may answer less well, and no connector was called.':
-			'Se quedó en este ordenador, como elegiste: respondió {model} en lugar de tu servidor del modelo, que quizá responda peor, y no se llamó a ninguna conexión.',
+			'Se quedó en esta computadora, como elegiste: respondió {model} en lugar de tu servidor del modelo, que quizá responda peor, y no se llamó a ninguna conexión.',
 		'Kept on this computer, as you chose: no connector was called.':
-			'Se quedó en este ordenador, como elegiste: no se llamó a ninguna conexión.',
+			'Se quedó en esta computadora, como elegiste: no se llamó a ninguna conexión.',
 		'Your name, as your teams see it': 'Tu nombre, como lo ven tus equipos',
 		'Shown to a team as who set it up. It stays on this computer otherwise. NGOmate has no account: there is nothing else about you to set.':
-			'Se muestra a un equipo como quien lo configuró. Por lo demás, se queda en este ordenador. NGOmate no tiene cuenta: no hay nada más sobre ti que configurar.',
+			'Se muestra a un equipo como quien lo configuró. Por lo demás, se queda en esta computadora. NGOmate no tiene cuenta: no hay nada más sobre ti que configurar.',
 		Save: 'Guardar',
 		Saved: 'Guardado',
 		'About {name}': 'Acerca de {name}',
 		'An assistant that runs on your own computer, with your documents, your notes and the tools you connect.':
-			'Un asistente que funciona en tu propio ordenador, con tus documentos, tus notas y las herramientas que conectes.',
+			'Un asistente que funciona en tu propia computadora, con tus documentos, tus notas y las herramientas que conectes.',
 		'Check for updates': 'Buscar actualizaciones',
 		'What NGOmate adds on this computer. Each works without the internet once it is set up.':
-			'Lo que NGOmate añade en este ordenador. Cada herramienta funciona sin internet una vez configurada.',
+			'Lo que NGOmate añade en esta computadora. Cada herramienta funciona sin internet una vez configurada.',
 		"What you speak is heard as this language, answers are written in it, and the app's own words follow it where they are translated.":
 			'Lo que hablas se entiende en este idioma, las respuestas se escriben en él, y las palabras de la app lo siguen donde están traducidas.',
 		Language: 'Idioma',
@@ -1602,9 +2014,9 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Speak instead of typing: press the microphone in the message field, and what you say is written into it for you to read before sending.':
 			'Habla en lugar de escribir: pulsa el micrófono en el campo del mensaje, y lo que digas se escribe ahí para que lo leas antes de enviar.',
 		'It is turned into text on this computer and then dropped. Nothing is recorded or sent anywhere.':
-			'Se convierte en texto en este ordenador y luego se descarta. No se graba ni se envía nada a ningún sitio.',
+			'Se convierte en texto en esta computadora y luego se descarta. No se graba ni se envía nada a ningún sitio.',
 		'In use': 'En uso',
-		'Suits this computer': 'Adecuado para este ordenador',
+		'Suits this computer': 'Adecuado para esta computadora',
 		'Added by you.': 'Añadido por ti.',
 		'Checking the download…': 'Comprobando la descarga…',
 		'{done} of {total}': '{done} de {total}',
@@ -1614,17 +2026,17 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Go on downloading': 'Seguir descargando',
 		Download: 'Descargar',
 		"Is your language heard badly? Add a speech model made for it: a Whisper model in whisper.cpp's format (a .bin file). It runs on this computer like the others. Only add files from someone you trust.":
-			'¿Se oye mal tu idioma? Añade un modelo de voz hecho para él: un modelo Whisper en el formato de whisper.cpp (un archivo .bin). Funciona en este ordenador como los demás. Añade solo archivos de alguien de confianza.',
+			'¿Se oye mal tu idioma? Añade un modelo de voz hecho para él: un modelo Whisper en el formato de whisper.cpp (un archivo .bin). Funciona en esta computadora como los demás. Añade solo archivos de alguien de confianza.',
 		'Adding the model…': 'Añadiendo el modelo…',
 		'Add your own speech model': 'Añadir tu propio modelo de voz',
 		'Quickest, and fine for short, clear messages. For a computer with little memory.':
-			'El más rápido, y suficiente para mensajes cortos y claros. Para un ordenador con poca memoria.',
+			'El más rápido, y suficiente para mensajes cortos y claros. Para una computadora con poca memoria.',
 		'Good for most computers and most voices.':
-			'Bueno para la mayoría de los ordenadores y las voces.',
+			'Bueno para la mayoría de las computadoras y las voces.',
 		'Hears accents and noisy rooms better. Slower, for a newer computer.':
-			'Entiende mejor los acentos y los lugares ruidosos. Más lento, para un ordenador más nuevo.',
+			'Entiende mejor los acentos y los lugares ruidosos. Más lento, para una computadora más nueva.',
 		'The best of these for languages other than English. Slowest, for a newer computer.':
-			'El mejor de estos para idiomas distintos del inglés. El más lento, para un ordenador más nuevo.',
+			'El mejor de estos para idiomas distintos del inglés. El más lento, para una computadora más nueva.',
 		'The token was not accepted. Check that you copied all of it and that it has not expired.':
 			'El token no fue aceptado. Comprueba que lo copiaste entero y que no ha caducado.',
 		'Nothing answered at that address. Check that it is right.':
@@ -1642,7 +2054,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'{read}.': '{read}.',
 		'Checking the connection…': 'Comprobando la conexión…',
 		'A program on this computer. It starts when a message needs it.':
-			'Un programa en este ordenador. Se inicia cuando un mensaje lo necesita.',
+			'Un programa en esta computadora. Se inicia cuando un mensaje lo necesita.',
 		'Turned off.': 'Desactivado.',
 		Connected: 'Conectado',
 		'Not connected': 'No conectado',
@@ -1673,22 +2085,22 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'New token for {name}': 'Nuevo token para {name}',
 		'Replace the token': 'Reemplazar el token',
 		'Removing it deletes its token from this computer. To use it again, connect it again.':
-			'Quitarlo borra su token de este ordenador. Para volver a usarlo, conéctalo otra vez.',
+			'Quitarlo borra su token de esta computadora. Para volver a usarlo, conéctalo otra vez.',
 		'Connecting…': 'Conectando…',
 		Connect: 'Conectar',
 		'What should it be called?': '¿Cómo se debe llamar?',
 		'Where does it run?': '¿Dónde se ejecuta?',
 		'A service on the web': 'Un servicio en la web',
-		'A program on this computer': 'Un programa en este ordenador',
+		'A program on this computer': 'Un programa en esta computadora',
 		'Its MCP address': 'Su dirección MCP',
 		'Where is your KoboToolbox?': '¿Dónde está tu KoboToolbox?',
 		'The command that starts it': 'El comando que lo inicia',
 		'This runs a program on your computer with your permissions, so only add one you trust. You will be asked to confirm the exact command first.':
-			'Esto ejecuta un programa en tu ordenador con tus permisos, así que añade solo uno de confianza. Primero se te pedirá confirmar el comando exacto.',
+			'Esto ejecuta un programa en tu computadora con tus permisos, así que añade solo uno de confianza. Primero se te pedirá confirmar el comando exacto.',
 		'Paste your token': 'Pega tu token',
 		'Token, if it needs one': 'Token, si lo necesita',
 		'From the service you are connecting.': 'Del servicio al que te conectas.',
-		"It is kept in this computer's keychain.": 'Se guarda en el llavero de este ordenador.',
+		"It is kept in this computer's keychain.": 'Se guarda en el llavero de esta computadora.',
 		"Connect the tools you already use, so the assistant can look things up and do work in them. What it sends to a tool goes to that tool's service, and anything that would change something asks you first.":
 			'Conecta las herramientas que ya usas, para que el asistente pueda consultar cosas y trabajar en ellas. Lo que envía a una herramienta va al servicio de esa herramienta, y todo lo que cambiaría algo te pregunta antes.',
 		'Comes with the app.': 'Viene con la app.',
@@ -1698,7 +2110,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Connect {name}': 'Conectar {name}',
 		'Something else': 'Otra cosa',
 		'Any tool that speaks the Model Context Protocol, on the web or on this computer.':
-			'Cualquier herramienta que hable el Model Context Protocol, en la web o en este ordenador.',
+			'Cualquier herramienta que hable el Model Context Protocol, en la web o en esta computadora.',
 		'Connect your own': 'Conectar la tuya',
 		'Find funding opportunities, and work with your workspaces and wiki.':
 			'Encuentra oportunidades de financiación, y trabaja con tus espacios de trabajo y el wiki.',
@@ -1751,14 +2163,14 @@ export const GENERATED: Record<string, Record<string, string>> = {
 			'Solo lee. Nunca cambia ni borra un formulario o un envío.',
 		'What are we working on?': '¿En qué trabajamos?',
 		'Everything stays on this computer unless you add a connector. Attach a document or pick a ready-made task to start.':
-			'Todo se queda en este ordenador mientras no añadas una conexión. Adjunta un documento o elige una tarea ya preparada.',
+			'Todo se queda en esta computadora mientras no añadas una conexión. Adjunta un documento o elige una tarea ya preparada.',
 		'Get to know us': 'Conócenos',
 		'Your language': 'Tu idioma',
 		'Tell me about your work': 'Cuéntame tu trabajo',
 		'Your community, your projects, what you need and what is hard. Paste anything that helps me understand: notes, web links, files. Then I can help you get around.':
 			'Tu comunidad, tus proyectos, lo que necesitas y lo que cuesta. Pega todo lo que me ayude a entender: notas, enlaces, archivos. Así podré ayudarte.',
 		'A few minutes. Type or speak, in your own language, and skip anything. It stays on this computer.':
-			'Unos minutos. Escribe o habla en tu idioma y salta lo que quieras. Se queda en este ordenador.',
+			'Unos minutos. Escribe o habla en tu idioma y salta lo que quieras. Se queda en esta computadora.',
 		'Talk with me': 'Habla conmigo',
 		'Type instead': 'Prefiero escribir',
 		'Get started': 'Empezar',
@@ -1767,7 +2179,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Read this aloud': 'Leer en voz alta',
 		'Stop reading aloud': 'Dejar de leer',
 		'This computer has no voice installed that can read this aloud.':
-			'Este ordenador no tiene ninguna voz instalada que pueda leer esto.',
+			'Esta computadora no tiene ninguna voz instalada que pueda leer esto.',
 		'You can press: {buttons}.': 'Puedes pulsar: {buttons}.',
 		', or ': ', o ',
 		'Change what I know about your work': 'Cambiar lo que sé de tu trabajo',
@@ -1792,12 +2204,12 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'About how many people are they?': '¿Cuántas personas son, más o menos?',
 		'Our projects': 'Nuestros proyectos',
 		'What are you working on, and what have you already done?':
-			'¿En qué están trabajando y qué han hecho ya?',
+			'¿En qué estás trabajando y qué has hecho ya?',
 		'What you have done is your best evidence.': 'Lo que ya han hecho es su mejor prueba.',
 		'What has come of it so far?': '¿Qué se ha logrado hasta ahora?',
 		'What is hard': 'Lo que cuesta',
 		'What gets in your way? What takes too long, or what are you stuck on?':
-			'¿Qué se los impide? ¿Qué tarda demasiado o en qué están atascados?',
+			'¿Qué se interpone en tu camino? ¿Qué tarda demasiado o en qué estás atascado?',
 		'So I can help where it hurts.': 'Para que pueda ayudar donde más duele.',
 		'Can you give me one example?': '¿Me das un ejemplo?',
 		'Who does what': 'Quién hace qué',
@@ -1808,7 +2220,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'How many of you are there?': '¿Cuántos son?',
 		'Funders and partners': 'Financiadores y socios',
 		'Who supports you or works with you, and who have you asked?':
-			'¿Quién los apoya o trabaja con ustedes, y a quién han pedido?',
+			'¿Quién te apoya o trabaja contigo, y a quién se lo has pedido?',
 		'So you are not sent to ask the same people twice.':
 			'Para no mandarte a pedir dos veces a los mismos.',
 		'Did they say yes, no, or not yet?': '¿Dijeron sí, no o todavía no?',
@@ -1831,7 +2243,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Paste anything that helps me understand your work: notes, a web link, or a past proposal or report. Press Enter after each, or attach and drop files.':
 			'Pega todo lo que me ayude a entender tu trabajo: notas, un enlace, una propuesta o un informe anterior. Pulsa Enter después de cada uno, o adjunta archivos.',
 		'I keep it as notes and read it when it helps. A link is opened from this computer, so that site sees the visit.':
-			'Lo guardo como notas y lo leo cuando sirve. Un enlace se abre desde este ordenador, así que ese sitio ve la visita.',
+			'Lo guardo como notas y lo leo cuando sirve. Un enlace se abre desde esta computadora, así que ese sitio ve la visita.',
 		'What you showed me': 'Lo que me mostraste',
 		'{count} characters': '{count} caracteres',
 		'{count} characters, the rest cut': '{count} caracteres, el resto recortado',
@@ -1839,7 +2251,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Nothing to add': 'Nada que añadir',
 		'Reading what you showed me': 'Leyendo lo que me mostraste',
 		'{n} of {total}. This can take a few minutes on this computer.':
-			'{n} de {total}. Puede tardar unos minutos en este ordenador.',
+			'{n} de {total}. Puede tardar unos minutos en esta computadora.',
 		'That is enough': 'Es suficiente',
 		'Links cannot be opened here. Paste the text instead.':
 			'Aquí no se pueden abrir enlaces. Pega el texto.',
@@ -1851,7 +2263,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Choose a model under Model, and I can pick facts out of what you show me.':
 			'Elige un modelo en Modelo y podré sacar datos de lo que me muestres.',
 		'This one stays on this computer, so the model server was not asked.':
-			'Esto se queda en este ordenador, así que no se consultó al servidor del modelo.',
+			'Esto se queda en esta computadora, así que no se consultó al servidor del modelo.',
 		'Your AI-use policy does not let this go to the chosen model.':
 			'Vuestra política de uso de la IA no permite enviar esto al modelo elegido.',
 		'I could not pick out facts. What you showed me is still kept as notes.':
@@ -1914,7 +2326,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Speak instead of typing': 'Hablar en vez de escribir',
 		'Download {size}': 'Descargar {size}',
 		'To turn what you say into text on this computer, NGOmate needs a voice model: a one-time download of {size}. After that it works without the internet.':
-			'Para convertir en texto lo que dices en este ordenador, NGOmate necesita un modelo de voz: una sola descarga de {size}. Después funciona sin Internet.',
+			'Para convertir en texto lo que dices en esta computadora, NGOmate necesita un modelo de voz: una sola descarga de {size}. Después funciona sin Internet.',
 		'What you say is turned into text here and then dropped. Nothing is recorded or sent anywhere. You can change or remove it under Built-in tools.':
 			'Lo que dices se convierte en texto aquí y se descarta. No se graba ni se envía nada. Puedes cambiar o quitar el modelo en Herramientas incluidas.',
 		'Listening… {time}. Press the microphone again to write it down.':
@@ -1924,7 +2336,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Getting voice ready…': 'Preparando la voz…',
 		'Press the arrow to get what I need to hear you: {size}, once. Then it works without the internet.':
 			'Pulsa la flecha para traer lo que necesito para oírte: {size}, una sola vez. Después funciona sin Internet.',
-		'What you say stays on this computer.': 'Lo que dices se queda en este ordenador.',
+		'What you say stays on this computer.': 'Lo que dices se queda en esta computadora.',
 		'I could not read it.': 'No pude leerlo.',
 		'The model wrote nothing.': 'El modelo no escribió nada.',
 		'I could not write it.': 'No pude escribirlo.',
@@ -2047,7 +2459,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 			'Trae la convocatoria del financiador: pega su dirección web o adjunta el documento.',
 		'Every condition is checked against these words, so nothing is guessed.':
 			'Cada condición se comprueba con estas palabras, así que nada se adivina.',
-		'Is this true for you?': '¿Es cierto esto para ustedes?',
+		'Is this true for you?': '¿Es esto cierto para ti?',
 		'A no that the call really says is the thing to know before you spend days writing.':
 			'Un no que la convocatoria dice de verdad es lo que conviene saber antes de pasar días escribiendo.',
 		'Do we qualify': 'Cumplimos los requisitos',
@@ -2171,10 +2583,10 @@ export const GENERATED: Record<string, Record<string, string>> = {
 			'Para un equipo pequeño que guarda poco sobre otras personas. Los datos personales solo salen una vez que has quitado de quién son y has confirmado.',
 		'policy\u0004Standard': 'Estándar',
 		'For most organisations. Personal data, and that of the people you serve, stays on this computer.':
-			'Para la mayoría de las organizaciones. Los datos personales, también los de las personas a las que atiendes, se quedan en este ordenador.',
+			'Para la mayoría de las organizaciones. Los datos personales, también los de las personas a las que atiendes, se quedan en esta computadora.',
 		'policy\u0004Strict': 'Estricta',
 		'For work with people at risk. Everything above ordinary working material stays on this computer.':
-			'Para el trabajo con personas en riesgo. Todo lo que va más allá del material de trabajo corriente se queda en este ordenador.',
+			'Para el trabajo con personas en riesgo. Todo lo que va más allá del material de trabajo corriente se queda en esta computadora.',
 		'read here after you confirm': 'se lee aquí después de que confirmes',
 		'never used': 'nunca se usa',
 		'read here': 'se lee aquí',
@@ -2188,13 +2600,13 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'The written policy could not be fetched: {reason}':
 			'No se pudo obtener la política escrita: {reason}',
 		'Rules for what may leave this computer, by how sensitive it is. What the policy keeps here is only read by the model on this computer, and connectors are held to the same rules. It keeps to what you label and does not read your text for you; whoever uses this app can change these settings.':
-			'Reglas sobre lo que puede salir de este ordenador, según lo sensible que sea. Lo que la política retiene aquí solo lo lee el modelo de este ordenador, y las conexiones se rigen por las mismas reglas. Se guía por lo que tú etiquetas y no lee tu texto por ti; quien use esta aplicación puede cambiar estos ajustes.',
-		'Set for this computer': 'Definido para este ordenador',
+			'Reglas sobre lo que puede salir de esta computadora, según lo sensible que sea. Lo que la política retiene aquí solo lo lee el modelo de esta computadora, y las conexiones se rigen por las mismas reglas. Se guía por lo que tú etiquetas y no lee tu texto por ti; quien use esta aplicación puede cambiar estos ajustes.',
+		'Set for this computer': 'Definido para esta computadora',
 		'Set by your organisation': 'Definido por tu organización',
 		'This computer keeps to a policy of its own set by your organisation. It is the least that applies here, whatever you choose below, and nothing in this app can change it.':
-			'Este ordenador sigue una política propia, definida por tu organización. Es lo mínimo que se aplica aquí, elijas lo que elijas abajo, y nada en esta aplicación puede cambiarla.',
+			'Esta computadora sigue una política propia, definida por tu organización. Es lo mínimo que se aplica aquí, elijas lo que elijas abajo, y nada en esta aplicación puede cambiarla.',
 		'This computer keeps to a {template} policy set by your organisation. It is the least that applies here, whatever you choose below, and nothing in this app can change it.':
-			'Este ordenador sigue una política «{template}» definida por tu organización. Es lo mínimo que se aplica aquí, elijas lo que elijas abajo, y nada en esta aplicación puede cambiarla.',
+			'Esta computadora sigue una política «{template}» definida por tu organización. Es lo mínimo que se aplica aquí, elijas lo que elijas abajo, y nada en esta aplicación puede cambiarla.',
 		Policy: 'Política',
 		'{name} (recommended)': '{name} (recomendado)',
 		'Your own': 'La tuya',
@@ -2225,9 +2637,9 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Keep to it: hold back what it says': 'Cumplirla: retener lo que dice',
 		'Watch only: say what it would hold back': 'Solo observar: decir qué retendría',
 		'What it keeps here is answered by the model on this computer, with no connector; what it asks about waits for your yes; what it never uses is not sent. Each time, the answer says so underneath.':
-			'Lo que retiene aquí lo responde el modelo de este ordenador, sin conexión; lo que pregunta espera tu sí; lo que nunca usa no se envía. Cada vez, la respuesta lo indica debajo.',
+			'Lo que retiene aquí lo responde el modelo de esta computadora, sin conexión; lo que pregunta espera tu sí; lo que nunca usa no se envía. Cada vez, la respuesta lo indica debajo.',
 		'Nothing is held back yet. An answer it would have kept on this computer says so underneath, and is listed below.':
-			'Todavía no se retiene nada. Una respuesta que habría guardado en este ordenador lo indica debajo y aparece en la lista de abajo.',
+			'Todavía no se retiene nada. Una respuesta que habría guardado en esta computadora lo indica debajo y aparece en la lista de abajo.',
 		"The team's policy": 'La política del equipo',
 		'The team {name}': 'El equipo {name}',
 		"The team keeps to a {template} policy. For each kind of data, the stricter of the team's and yours applies.":
@@ -2240,14 +2652,14 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Share yours with the team': 'Compartir la tuya con el equipo',
 		"Remove the team's policy": 'Quitar la política del equipo',
 		'This month across one computer: {kept} kept on the computer, {asked} asked first, {stopped} not sent, {watched} noted under a policy that only watches. Counts only, never what a conversation said; in a small team, when a count was last added can still hint at who.':
-			'Este mes en un ordenador: {kept} guardados en el ordenador, {asked} consultados antes, {stopped} sin enviar, {watched} anotados bajo una política que solo observa. Solo cifras, nunca lo que dijo una conversación; en un equipo pequeño, el momento en que se sumó una cifra aún puede dar una pista de quién fue.',
+			'Este mes en una computadora: {kept} guardados en la computadora, {asked} consultados antes, {stopped} sin enviar, {watched} anotados bajo una política que solo observa. Solo cifras, nunca lo que dijo una conversación; en un equipo pequeño, el momento en que se sumó una cifra aún puede dar una pista de quién fue.',
 		'This month across {computers} computers: {kept} kept on the computer, {asked} asked first, {stopped} not sent, {watched} noted under a policy that only watches. Counts only, never what a conversation said; in a small team, when a count was last added can still hint at who.':
-			'Este mes en {computers} ordenadores: {kept} guardados en el ordenador, {asked} consultados antes, {stopped} sin enviar, {watched} anotados bajo una política que solo observa. Solo cifras, nunca lo que dijo una conversación; en un equipo pequeño, el momento en que se sumó una cifra aún puede dar una pista de quién fue.',
+			'Este mes en {computers} computadoras: {kept} guardados en la computadora, {asked} consultados antes, {stopped} sin enviar, {watched} anotados bajo una política que solo observa. Solo cifras, nunca lo que dijo una conversación; en un equipo pequeño, el momento en que se sumó una cifra aún puede dar una pista de quién fue.',
 		'What applies': 'Qué se aplica',
 		Data: 'Datos',
 		'To a model server or connector': 'A un servidor del modelo o una conexión',
 		'To an approved model server': 'A un servidor del modelo aprobado',
-		'To the model on this computer': 'Al modelo de este ordenador',
+		'To the model on this computer': 'Al modelo de esta computadora',
 		'What counts as what': 'Qué cuenta como qué',
 		'Set once for each place data comes from. What is not labelled counts as internal.':
 			'Se define una vez para cada lugar del que vienen datos. Lo que no está etiquetado cuenta como interno.',
@@ -2271,7 +2683,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'What it held back': 'Qué ha retenido',
 		'Nothing yet.': 'Todavía nada.',
 		'Kept on this computer only, without anything a conversation said. The newest first.':
-			'Se guarda solo en este ordenador, sin nada de lo que dijo una conversación. Lo más reciente primero.',
+			'Se guarda solo en esta computadora, sin nada de lo que dijo una conversación. Lo más reciente primero.',
 		'{feature} holding {data}, {where}: {result}': '{feature} con {data}, {where}: {result}',
 		'A job': 'Un trabajo programado',
 		'A task': 'Una tarea',
@@ -2281,15 +2693,15 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'was stopped': 'se detuvo',
 		'would have asked first': 'habría preguntado antes',
 		'asked first': 'preguntó antes',
-		'would have stayed on this computer': 'se habría quedado en este ordenador',
-		'stayed on this computer': 'se quedó en este ordenador',
+		'would have stayed on this computer': 'se habría quedado en esta computadora',
+		'stayed on this computer': 'se quedó en esta computadora',
 		Endpoint: 'Endpoint',
 		'Region, if the provider asks for one': 'Región, si el proveedor la pide',
 		Bucket: 'Bucket',
 		'Access key ID': 'ID de la clave de acceso',
 		'Secret access key': 'Clave de acceso secreta',
 		"Kept in this computer's keychain. If the team shares one key, everyone with it can read and change every team note, and nothing records who wrote what.":
-			'Se guarda en el llavero de este ordenador. Si el equipo comparte una sola clave, cualquiera que la tenga puede leer y cambiar todas las notas del equipo, y nada registra quién escribió qué.',
+			'Se guarda en el llavero de esta computadora. Si el equipo comparte una sola clave, cualquiera que la tenga puede leer y cambiar todas las notas del equipo, y nada registra quién escribió qué.',
 		'Connect to the bucket': 'Conectar con el bucket',
 		'Your Nextcloud address': 'Tu dirección de Nextcloud',
 		'Open the Nextcloud sign-in page': 'Abre la página de inicio de sesión de Nextcloud',
@@ -2420,10 +2832,10 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Join or set up another team': 'Unirse a otro equipo o crear uno',
 		Leave: 'Salir',
 		'Stops using this team on this computer. Its notes and tasks stay where they are, and your own notes stay with you.':
-			'Deja de usar este equipo en este ordenador. Sus notas y tareas se quedan donde están, y tus propias notas se quedan contigo.',
+			'Deja de usar este equipo en esta computadora. Sus notas y tareas se quedan donde están, y tus propias notas se quedan contigo.',
 		'Leave this team': 'Salir de este equipo',
 		'This computer has {ram} GB of memory and {disk} of free disk. Models run here and nothing you type leaves this computer.':
-			'Este ordenador tiene {ram} GB de memoria y {disk} de espacio libre en disco. Los modelos funcionan aquí y nada de lo que escribes sale de este ordenador.',
+			'Esta computadora tiene {ram} GB de memoria y {disk} de espacio libre en disco. Los modelos funcionan aquí y nada de lo que escribes sale de esta computadora.',
 		'The model folder is not available, so its models cannot be used. Connect its drive, or choose another folder.':
 			'La carpeta de modelos no está disponible, así que no se pueden usar sus modelos. Conecta su unidad o elige otra carpeta.',
 		'Kept in {folder}': 'Guardados en {folder}',
@@ -2431,11 +2843,11 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Use the usual folder': 'Usar la carpeta habitual',
 		'Only {ram} GB of memory is free right now. Close other programs if the model is slow to start.':
 			'Ahora mismo solo hay {ram} GB de memoria libres. Cierra otros programas si el modelo tarda en arrancar.',
-		'Recommended for this computer': 'Recomendado para este ordenador',
+		'Recommended for this computer': 'Recomendado para esta computadora',
 		'{vendor} · {license} · {size} · needs {ram} GB of memory':
 			'{vendor} · {license} · {size} · necesita {ram} GB de memoria',
 		'This computer has less memory than this model needs. It may be very slow.':
-			'Este ordenador tiene menos memoria de la que necesita este modelo. Puede ir muy lento.',
+			'Esta computadora tiene menos memoria de la que necesita este modelo. Puede ir muy lento.',
 		'Checking the file…': 'Comprobando el archivo…',
 		'{received} of {total}': '{received} de {total}',
 		'Use this model': 'Usar este modelo',
@@ -2444,7 +2856,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Discard download': 'Descartar la descarga',
 		'Or use a model server you run': 'O usa un servidor del modelo que gestionas tú',
 		'Anything that speaks the chat completions format, such as Ollama on this computer. If the address is not on this computer, what you type goes there.':
-			'Cualquier cosa que entienda el formato de chat completions, como Ollama en este ordenador. Si la dirección no está en este ordenador, lo que escribes se envía allí.',
+			'Cualquier cosa que entienda el formato de chat completions, como Ollama en esta computadora. Si la dirección no está en esta computadora, lo que escribes se envía allí.',
 		Answers: 'Respuestas',
 		'Show each answer when it is complete': 'Mostrar cada respuesta cuando esté completa',
 		'Instead of watching it being written. It takes no longer either way.':
@@ -2464,7 +2876,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Save mine over it': 'Guardar la mía encima',
 		'Move to my notes': 'Mover a mis notas',
 		'Notes the assistant reads at the start of a conversation. They are plain Markdown files on this computer, and it asks you before saving one.':
-			'Notas que el asistente lee al comenzar una conversación. Son archivos Markdown sencillos en este ordenador, y te pregunta antes de guardar una.',
+			'Notas que el asistente lee al comenzar una conversación. Son archivos Markdown sencillos en esta computadora, y te pregunta antes de guardar una.',
 		'My notes': 'Mis notas',
 		'No notes yet.': 'Aún no hay notas.',
 		'This note needs a name that has letters or digits.':
@@ -2474,6 +2886,419 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Move to the team': 'Mover al equipo',
 		'You already have a note with this name. Rename one first.':
 			'Ya tienes una nota con este nombre. Primero cambia el nombre de una.',
+		Task: 'Tarea',
+		Job: 'Trabajo programado',
+		'{kind} made in this chat': '{kind} creado en este chat',
+		'Saved as {title}': 'Guardado como {title}',
+		'Open in Jobs': 'Abrir en trabajos programados',
+		'Open in Tasks': 'Abrir en Tareas',
+		For: 'Para',
+		'Asks for': 'Pide',
+		Uses: 'Usa',
+		'Your connected tools too': 'También tus herramientas conectadas',
+		'Only these tools: {tools}': 'Solo estas herramientas: {tools}',
+		'Gives the task': 'Le da a la tarea',
+		'Runs for': 'Se ejecuta para',
+		'The whole team': 'Todo el equipo',
+		'New task': 'Nueva tarea',
+		'{kind} being made in this chat': '{kind} en creación en este chat',
+		'Changes not saved yet': 'Cambios aún sin guardar',
+		'Draft, not saved yet': 'Borrador, aún sin guardar',
+		'What the assistant will do': 'Lo que hará el asistente',
+		'Still to say: {items}.': 'Falta decir: {items}.',
+		'Save the changes': 'Guardar los cambios',
+		'Open in the form': 'Abrir en el formulario',
+		'For example: every Monday morning, look for new funding for our water projects and put it in a note.':
+			'Por ejemplo: cada lunes por la mañana, busca nueva financiación para nuestros proyectos de agua y ponla en una nota.',
+		"For example: check a funder's web page and tell me what changed since last time.":
+			'Por ejemplo: revisa la página web de un financiador y dime qué ha cambiado desde la última vez.',
+		'New job': 'Nuevo trabajo programado',
+		'Fill it in myself': 'Rellenarlo yo mismo',
+		Start: 'Empezar',
+		'Tell me what you want': 'Dime lo que quieres',
+		'A chat opens where we make it together. You see it above the chat as it takes shape, and nothing is saved until you say so.':
+			'Se abre un chat donde lo hacemos juntos. Lo ves sobre el chat mientras toma forma, y no se guarda nada hasta que tú lo digas.',
+		'A note name cannot start with a dot or hold two in a row.':
+			'El nombre de una nota no puede empezar con un punto ni contener dos seguidos.',
+		'That note name is too long. Shorten it.': 'Ese nombre de nota es demasiado largo. Acórtalo.',
+		Monday: 'lunes',
+		Tuesday: 'martes',
+		Wednesday: 'miércoles',
+		Thursday: 'jueves',
+		Friday: 'viernes',
+		Saturday: 'sábado',
+		Sunday: 'domingo',
+		'There are no ready-made tasks to run on a schedule.':
+			'No hay tareas predefinidas que se puedan ejecutar con una programación.',
+		'Change {title}': 'Cambiar {title}',
+		'Change the job': 'Cambiar el trabajo programado',
+		'Make the job': 'Crear el trabajo programado',
+		'Pick the task this job runs.': 'Elige la tarea que ejecuta este trabajo programado.',
+		"A job for the team cannot run one of your own tasks: the others' computers do not have it.":
+			'Un trabajo para el equipo no puede ejecutar una de tus propias tareas: las computadoras de los demás no la tienen.',
+		'Write what the task needs: {ask}.': 'Escribe lo que necesita la tarea: {ask}.',
+		'Give the day of the month as a number from 1 to 28.':
+			'Indica el día del mes como un número del 1 al 28.',
+		'Give the time as hours and minutes, such as 09:00.':
+			'Indica la hora en horas y minutos, por ejemplo 09:00.',
+		'Choose the folder the results go to.': 'Elige la carpeta a la que van los resultados.',
+		'Pick the connector tool and the field the result goes into.':
+			'Elige la herramienta de la conexión y el campo en el que va el resultado.',
+		'Fill in {fields}.': 'Rellena {fields}.',
+		'Pick the tool it sends with, and who it sends to.':
+			'Elige la herramienta con la que envía y a quién se lo envía.',
+		'{task} (not here now: pick a task)': '{task} (ya no está: elige una tarea)',
+		'(your team)': '(tu equipo)',
+		'(yours)': '(tuya)',
+		'Jobs for the whole team need its storage on S3 or WebDAV: a synced folder or a connector cannot make sure only one computer runs each date.':
+			'Los trabajos para todo el equipo necesitan que su almacenamiento esté en S3 o WebDAV: una carpeta sincronizada o una conexión no puede garantizar que solo una computadora ejecute cada fecha.',
+		'Just me, on this computer': 'Solo yo, en esta computadora',
+		"The team, on whichever member's computer is on":
+			'El equipo, en la computadora del miembro que esté encendido',
+		'What the task needs': 'Lo que necesita la tarea',
+		'Every day': 'Cada día',
+		'Every week': 'Cada semana',
+		'Every month': 'Cada mes',
+		On: 'El',
+		'On day': 'El día',
+		At: 'A las',
+		"{schedule} ({zone} time), on the first team member's computer that has this app open. Everyone in the team sees the job and its results.":
+			'{schedule} (hora de {zone}), en la computadora del primer miembro del equipo que tenga esta aplicación abierta. Todo el equipo ve el trabajo y sus resultados.',
+		'{schedule}, while this app is open. A time missed while the computer was off runs once when it is back.':
+			'{schedule}, mientras esta aplicación esté abierta. Una hora que se pierda mientras la computadora estaba apagado se ejecuta una vez cuando vuelva a encenderse.',
+		'Write the result to': 'Escribir el resultado en',
+		"The team's notes": 'Las notas del equipo',
+		"The team's notes (that team is not open)": 'Las notas del equipo (ese equipo no está abierto)',
+		'A new file in a folder': 'Un archivo nuevo en una carpeta',
+		'A connector tool': 'Una herramienta de una conexión',
+		'No folder chosen yet': 'Aún no se ha elegido ninguna carpeta',
+		'Choose another folder': 'Elegir otra carpeta',
+		'Choose a folder…': 'Elegir una carpeta…',
+		'Connector tool': 'Herramienta de la conexión',
+		'File name': 'Nombre del archivo',
+		'Team note': 'Nota del equipo',
+		Note: 'Nota',
+		'Each run writes a new file, never over one that is there.':
+			'Cada ejecución escribe un archivo nuevo y nunca sobrescribe uno existente.',
+		'Each run calls this tool once, with what you fill in here and the result.':
+			'Cada ejecución llama a esta herramienta una vez, con lo que rellenes aquí y el resultado.',
+		'Each run replaces that note.': 'Cada ejecución reemplaza esa nota.',
+		'Put {token} in the name to keep one per run.':
+			'Pon {token} en el nombre para conservar una por ejecución.',
+		'If the assistant asks to change anything else, such as something in a connected service, nothing happens until you allow it.':
+			'Si el asistente pide cambiar algo más, por ejemplo algo en un servicio conectado, no ocurre nada hasta que lo permitas.',
+		'When it wants to send something to people': 'Cuando quiere enviar algo a personas',
+		'Ask me before sending': 'Preguntarme antes de enviar',
+		'Send on its own, only to people I set here':
+			'Enviar por su cuenta, solo a las personas que indico aquí',
+		'No connector offers a tool that sends to people, with a field that says who.':
+			'Ninguna conexión ofrece una herramienta que envíe a personas con un campo que indique a quién.',
+		'It sends with': 'Envía con',
+		'It sends on its own only with this tool, only to these, and only when the checks found nothing in that run. Anything else waits for you.':
+			'Solo envía por su cuenta con esta herramienta, solo a estas personas y solo cuando las comprobaciones no encontraron nada en esa ejecución. Todo lo demás espera a que tú decidas.',
+		'This tool has no field that says who it sends to. Pick another, or let it ask.':
+			'Esta herramienta no tiene ningún campo que indique a quién envía. Elige otra o deja que pregunte.',
+		'Start NGOmate for this job when the app is closed':
+			'Iniciar NGOmate para este trabajo cuando la aplicación esté cerrada',
+		"On this computer only. At the job's time NGOmate opens without a window, runs it, and closes again. The computer has to be on.":
+			'Solo en esta computadora. A la hora del trabajo, NGOmate se abre sin ventana, lo ejecuta y vuelve a cerrarse. La computadora tiene que estar encendido.',
+		"The connectors' tools could not be read: {problem}":
+			'No se pudieron leer las herramientas de las conexiones: {problem}',
+		"Reading the connectors' tools…": 'Leyendo las herramientas de las conexiones…',
+		'No connector offers a tool. Add one under Connectors first.':
+			'Ninguna conexión ofrece una herramienta. Primero añade una en Conexiones.',
+		'Pick a tool': 'Elige una herramienta',
+		'The result goes into': 'El resultado va en',
+		'Pick a field': 'Elige un campo',
+		'(if you like)': '(si quieres)',
+		'No model chosen yet': 'Aún no has elegido un modelo',
+		'{model} · your model server': '{model} · tu servidor del modelo',
+		'{model} · on this computer': '{model} · en esta computadora',
+		'You and your team': 'Tú y tu equipo',
+		'No name yet': 'Aún sin nombre',
+		'Change your name': 'Cambiar tu nombre',
+		'Add your name': 'Añadir tu nombre',
+		Team: 'Equipo',
+		'No team, just me': 'Sin equipo, solo yo',
+		'Join or set up another team…': 'Unirte a otro equipo o crear uno…',
+		'Set up or join a team…': 'Crear un equipo o unirte a uno…',
+		'Could not copy. Copy it under Settings, Teams.':
+			'No se pudo copiar. Cópialo en Ajustes, Equipos.',
+		'Invite link copied': 'Enlace de invitación copiado',
+		'Copy invite link': 'Copiar enlace de invitación',
+		'Make the task': 'Crear la tarea',
+		'Give the task a name.': 'Ponle un nombre a la tarea.',
+		'Say in a line what the task is for.': 'Di en una línea para qué sirve la tarea.',
+		'Say what the task asks for before it starts.': 'Di qué pide la tarea antes de empezar.',
+		'Write what the assistant should do.': 'Escribe lo que debe hacer el asistente.',
+		'What it is for': 'Para qué sirve',
+		'Checks funder pages for anything new':
+			'Revisa las páginas de financiadores en busca de novedades',
+		'What it asks you for before it starts': 'Lo que te pide antes de empezar',
+		'The funders and their web pages': 'Los financiadores y sus páginas web',
+		'What the assistant should do': 'Lo que debe hacer el asistente',
+		'It may use': 'Puede usar',
+		'Only what you give it': 'Solo lo que tú le des',
+		'Keep it for': 'Guardarla para',
+		'Just me': 'Solo yo',
+		'The team': 'El equipo',
+		'Everyone in the team sees it and can change it. After a change, each member reads it before it runs.':
+			'Todo el equipo la ve y puede cambiarla. Tras un cambio, cada miembro la lee antes de que se ejecute.',
+		'You have the newest version.': 'Tienes la versión más reciente.',
+		'Could not check for a newer version. Are you online?':
+			'No se pudo buscar una versión más reciente. ¿Estás en línea?',
+		'{app} {version} is ready': '{app} {version} está lista',
+		"What's new": 'Novedades',
+		'The update could not be installed. Try again later.':
+			'No se pudo instalar la actualización. Inténtalo de nuevo más tarde.',
+		'Installing…': 'Instalando…',
+		'Installing… {percent}%': 'Instalando… {percent} %',
+		'Install and restart': 'Instalar y reiniciar',
+		Later: 'Más tarde',
+		'Waiting for {name}': 'Esperando a {name}',
+		'another member': 'otro miembro',
+		'Check it': 'Revísalo',
+		'Needs you': 'Te necesita',
+		'On hold': 'En espera',
+		'({zone} time)': '(hora de {zone})',
+		'Written to the file {name}': 'Escrito en el archivo {name}',
+		'Sent to {name}': 'Enviado a {name}',
+		'Written to the team note {name}': 'Escrito en la nota del equipo {name}',
+		'Written to the note {name}': 'Escrito en la nota {name}',
+		'Writes a new file each run to {folder}.':
+			'Escribe un archivo nuevo en cada ejecución en {folder}.',
+		'Writes its result with {name}.': 'Escribe su resultado con {name}.',
+		'Sends on its own with {tool} to {to}.': 'Envía por sí solo con {tool} a {to}.',
+		'{title} (team)': '{title} (equipo)',
+		"This job's file cannot be used: {problem} Delete it to remove it.":
+			'El archivo de este trabajo programado no se puede usar: {problem} Elimínalo para quitarlo.',
+		'Running now…': 'Ejecutándose ahora…',
+		"Running on {name}'s computer…": 'Se ejecuta en la computadora de {name}…',
+		'Paused. {schedule}.': 'En pausa. {schedule}.',
+		'Could not run: {problem} Tries again {time}.':
+			'No se pudo ejecutar: {problem} Reintenta {time}.',
+		'{schedule}. Next: {time}.': '{schedule}. Próxima: {time}.',
+		'Open its latest result': 'Abrir su último resultado',
+		'Open the notes it writes': 'Abrir las notas que escribe',
+		'No result yet': 'Aún sin resultado',
+		'Run now (another job is running)': 'Ejecutar ahora (otro trabajo programado está en curso)',
+		'Running now': 'Ejecutándose ahora',
+		"Running on {name}'s computer": 'Se ejecuta en la computadora de {name}',
+		'Run now': 'Ejecutar ahora',
+		Resume: 'Reanudar',
+		'Delete for the whole team…': 'Eliminar para todo el equipo…',
+		'Read the changed task': 'Leer la tarea modificada',
+		'Wanted to send: {change}': 'Quería enviar: {change}',
+		'Asked to change: {change}': 'Pidió cambiar: {change}',
+		'Allow {tool}': 'Permitir {tool}',
+		"Don't allow {tool}": 'No permitir {tool}',
+		'Asked to change: {change}. Waiting for {name}.':
+			'Pidió cambiar: {change}. Esperando a {name}.',
+		'the member who ran it': 'el miembro que lo ejecutó',
+		new: 'nuevo',
+		'Written to {name}': 'Escrito en {name}',
+		'{title} needs a connected tool. Add one under Connectors, such as a search service or Action Network Worldwide.':
+			'{title} necesita una herramienta conectada. Añade una en Conexiones, como un servicio de búsqueda o Action Network Worldwide.',
+		'The note name (the job\'s name, if no note is given) cannot hold any of / \\ : * ? " < > |.':
+			'El nombre de la nota (el nombre del trabajo, si no se indica una nota) no puede contener ninguno de estos caracteres: / \\ : * ? " < > |.',
+		'No words shown, done after {total}': 'Sin palabras mostradas, terminado tras {total}',
+		'First words after {first}, done after {total}':
+			'Primeras palabras tras {first}, terminado tras {total}',
+		'Model ready after {time}': 'Modelo listo tras {time}',
+		'Knowledge search: {time}': 'Búsqueda de conocimiento: {time}',
+		'The app was out of sight for {time}': 'La app estuvo fuera de vista durante {time}',
+		'Tools: {time}': 'Herramientas: {time}',
+		'{tool}: {time}': '{tool}: {time}',
+		'{tool}: {time}, {network} of it on the network':
+			'{tool}: {time}, de los cuales {network} en la red',
+		'read {tokens} tokens ({reused} reused)': 'leyó {tokens} tokens ({reused} reutilizados)',
+		'read {tokens} tokens ({reused} reused) in {time}':
+			'leyó {tokens} tokens ({reused} reutilizados) en {time}',
+		'read {tokens} tokens': 'leyó {tokens} tokens',
+		'read {tokens} tokens in {time}': 'leyó {tokens} tokens en {time}',
+		'wrote {rate} tokens/s': 'escribió {rate} tokens/s',
+		'Model call {n}: {parts}': 'Llamada al modelo {n}: {parts}',
+		'Make a job from this conversation.':
+			'Crea un trabajo programado a partir de esta conversación.',
+		'Make a task from this conversation.': 'Crea una tarea a partir de esta conversación.',
+		'{name}: a folder cannot be attached, only files.':
+			'{name}: no se puede adjuntar una carpeta, solo archivos.',
+		'This file is too large to read.': 'Este archivo es demasiado grande para leerlo.',
+		'This message holds an email address and a phone number, which may say who someone is.':
+			'Este mensaje contiene una dirección de correo y un número de teléfono, que pueden revelar quién es una persona.',
+		'This message holds an email address, which may say who someone is.':
+			'Este mensaje contiene una dirección de correo, que puede revelar quién es una persona.',
+		'This message holds a phone number, which may say who someone is.':
+			'Este mensaje contiene un número de teléfono, que puede revelar quién es una persona.',
+		'Your AI-use policy treats personal data differently, but this conversation does not count as personal.':
+			'Tu política de uso de la IA trata los datos personales de otra forma, pero esta conversación no cuenta como personal.',
+		Use: 'Usar',
+		'Choose a model first, under Model.': 'Elige primero un modelo, en Modelo.',
+		'This app cannot run a local model. Choose a model server under Model.':
+			'Esta aplicación no puede ejecutar un modelo local. Elige un servidor del modelo en Modelo.',
+		Someone: 'Alguien',
+		'This chat could not be read.': 'No se pudo leer este chat.',
+		'No team is open now, so the task cannot be saved for it.':
+			'Ahora no hay ningún equipo abierto, así que la tarea no se puede guardar para él.',
+		'This task is not in the open team any more. Open that team, or make it again as a new task.':
+			'Esta tarea ya no está en el equipo abierto. Abre ese equipo o créala de nuevo como una tarea nueva.',
+		'Someone in the team changed this task meanwhile. Open it again and redo the change.':
+			'Alguien del equipo ha cambiado esta tarea mientras tanto. Ábrela de nuevo y repite el cambio.',
+		'Someone in the team has just made a task of that name. Give this one another name.':
+			'Alguien del equipo acaba de crear una tarea con ese nombre. Dale otro nombre a esta.',
+		'This task is not there any more.': 'Esta tarea ya no existe.',
+		'This job is not there any more.': 'Este trabajo programado ya no existe.',
+		'Say what the task needs.': 'Indica lo que necesita la tarea.',
+		'The task this job runs is not there. Pick another.':
+			'La tarea que ejecuta este trabajo programado no existe. Elige otra.',
+		"A job for the team cannot run one of your own tasks: the others' computers do not have it. Save the task for the team first.":
+			'Un trabajo programado para el equipo no puede ejecutar una de tus propias tareas: las computadoras de los demás no la tienen. Guarda primero la tarea para el equipo.',
+		'the task': 'la tarea',
+		'The task for this job': 'La tarea para este trabajo programado',
+		'Changing {title}': 'Cambiar {title}',
+		'Copy of {title}': 'Copia de {title}',
+		'{title} (copy)': '{title} (copia)',
+		'Someone in the team changed the team settings meanwhile. Try again.':
+			'Alguien del equipo ha cambiado los ajustes del equipo mientras tanto. Inténtalo de nuevo.',
+		'Run it': 'Ejecutarla',
+		'Someone in your team changed this task since you last ran it.':
+			'Alguien de tu equipo ha cambiado esta tarea desde la última vez que la ejecutaste.',
+		'This task comes from your team. Anyone in the team can change it.':
+			'Esta tarea viene de tu equipo. Cualquiera del equipo puede cambiarla.',
+		'Read what it tells the assistant to do before running it.':
+			'Lee lo que le indica hacer al asistente antes de ejecutarla.',
+		'Not saved': 'No guardado',
+		'Delete it': 'Eliminarla',
+		'Delete {title}?': '¿Eliminar {title}?',
+		'this task': 'esta tarea',
+		'{jobs} runs this task. Delete or change that job first.':
+			'{jobs} ejecuta esta tarea. Elimina o cambia primero ese trabajo programado.',
+		'{jobs} run this task. Delete or change those jobs first.':
+			'{jobs} ejecutan esta tarea. Elimina o cambia primero esos trabajos programados.',
+		'It is deleted from this computer and cannot be brought back. Chats that used it stay.':
+			'Se elimina de esta computadora y no se puede recuperar. Los chats que la usaron se conservan.',
+		'Run the job with it': 'Ejecutar el trabajo programado con ella',
+		'Someone in your team changed the task the job "{job}" runs. Read what it tells the assistant to do before the job runs it.':
+			'Alguien de tu equipo ha cambiado la tarea que ejecuta el trabajo programado «{job}». Lee lo que le indica hacer al asistente antes de que el trabajo la ejecute.',
+		'Someone in your team changed the task this job runs. Read what it tells the assistant to do before the job runs it.':
+			'Alguien de tu equipo ha cambiado la tarea que ejecuta este trabajo programado. Lee lo que le indica hacer al asistente antes de que el trabajo la ejecute.',
+		'The task is not in this team any more.': 'La tarea ya no está en este equipo.',
+		'this job': 'este trabajo programado',
+		'Delete it for the team': 'Eliminarlo para el equipo',
+		'It is deleted for everyone in the team, with the list of its runs and the chats of the runs this computer made, and cannot be brought back. The notes it wrote stay.':
+			'Se elimina para todo el equipo, con la lista de sus ejecuciones y los chats de las ejecuciones que hizo esta computadora, y no se puede recuperar. Las notas que escribió se conservan.',
+		'It could not be read.': 'No se pudo leer.',
+		'That did not work.': 'Eso no funcionó.',
+		'the new task: a name': 'la nueva tarea: un nombre',
+		'the new task: what it is for': 'la nueva tarea: para qué sirve',
+		'the new task: what it asks for': 'la nueva tarea: qué pide',
+		'the new task: what it should do': 'la nueva tarea: qué debe hacer',
+		'a name': 'un nombre',
+		'what it is for': 'para qué sirve',
+		'what it asks for': 'qué pide',
+		'what it should do': 'qué debe hacer',
+		'which task it runs': 'qué tarea ejecuta',
+		'what the task needs': 'qué necesita la tarea',
+		'when it runs': 'cuándo se ejecuta',
+		'Filling in as we talk.': 'Se va rellenando mientras hablamos.',
+		'runs {task}': 'ejecuta {task}',
+		'writes to the team note {note}': 'escribe en la nota del equipo {note}',
+		'writes to the note {note}': 'escribe en la nota {note}',
+		'Not sent: your AI-use policy never uses {words}, and this conversation holds it.':
+			'No enviado: tu política de uso de la IA nunca usa {words} y esta conversación los contiene.',
+		'Not sent: your AI-use policy never lets {words} leave this computer, and this conversation holds it.':
+			'No enviado: tu política de uso de la IA nunca deja que {words} salgan de esta computadora y esta conversación los contiene.',
+		'Not called: this conversation holds data your AI-use policy keeps on this computer. Answer from what you have.':
+			'No llamado: esta conversación contiene datos que tu política de uso de la IA mantiene en esta computadora. Responde con lo que tienes.',
+		'Kept on this computer, as you chose: no connector is called.':
+			'Se queda en esta computadora, como elegiste: no se llama a ninguna conexión.',
+		'Kept on this computer, as you chose: the model on this computer answers and no connector is called.':
+			'Se queda en esta computadora, como elegiste: responde el modelo de esta computadora y no se llama a ninguna conexión.',
+		'Watch only: your policy would not send this, as it holds {words}.':
+			'Solo observación: tu política no enviaría esto, porque contiene {words}.',
+		'Will not be sent: this conversation holds {words}.':
+			'No se enviará: esta conversación contiene {words}.',
+		'Watch only: you would be asked to take out who it is about before it goes to the model server, as it holds {words}.':
+			'Solo observación: se te pediría quitar a quién se refiere antes de que llegue al servidor del modelo, porque contiene {words}.',
+		'Watch only: you would be asked to take out who it is about before it goes to a connector, as it holds {words}.':
+			'Solo observación: se te pediría quitar a quién se refiere antes de que llegue a una conexión, porque contiene {words}.',
+		'Watch only: you would be asked before it goes to the model server, as it holds {words}.':
+			'Solo observación: se te preguntaría antes de que llegue al servidor del modelo, porque contiene {words}.',
+		'Watch only: you would be asked before it goes to a connector, as it holds {words}.':
+			'Solo observación: se te preguntaría antes de que llegue a una conexión, porque contiene {words}.',
+		'You will be asked to take out who it is about before it goes to the model server: it holds {words}.':
+			'Se te pedirá quitar a quién se refiere antes de que llegue al servidor del modelo: contiene {words}.',
+		'You will be asked to take out who it is about before it goes to a connector: it holds {words}.':
+			'Se te pedirá quitar a quién se refiere antes de que llegue a una conexión: contiene {words}.',
+		'You will be asked before it goes to the model server: it holds {words}.':
+			'Se te preguntará antes de que llegue al servidor del modelo: contiene {words}.',
+		'You will be asked before it goes to a connector: it holds {words}.':
+			'Se te preguntará antes de que llegue a una conexión: contiene {words}.',
+		'Watch only: this would stay on this computer, as it holds {words}.':
+			'Solo observación: esto se quedaría en esta computadora, porque contiene {words}.',
+		'Stays on this computer: it holds {words}, so the local model answers and no connector is called.':
+			'Se queda en esta computadora: contiene {words}, así que responde el modelo local y no se llama a ninguna conexión.',
+		'Watch only: this would call no connector, as it holds {words}.':
+			'Solo observación: esto no llamaría a ninguna conexión, porque contiene {words}.',
+		'Calls no connector: it holds {words}.': 'No llama a ninguna conexión: contiene {words}.',
+		'This job uses a team that is not open now. Open that team for it to run.':
+			'Este trabajo programado usa un equipo que no está abierto ahora. Abre ese equipo para que se ejecute.',
+		'A reminder to do a skill goes to a note or a file of your own. Make the job again with one of those.':
+			'Un recordatorio para hacer una habilidad va a una nota o a un archivo tuyo. Vuelve a crear el trabajo programado con uno de ellos.',
+		'This app cannot write files to a folder. Make the job again with a note.':
+			'Esta aplicación no puede escribir archivos en una carpeta. Vuelve a crear el trabajo programado con una nota.',
+		'Someone in your team changed the task this job runs. Read it, then run the job again.':
+			'Alguien de tu equipo cambió la tarea que ejecuta este trabajo programado. Léela y vuelve a ejecutar el trabajo.',
+		"A team job writes to the team's notes or a team connector. Make it again with one of those.":
+			'Un trabajo programado de equipo escribe en las notas del equipo o en una conexión del equipo. Vuelve a crearlo con uno de ellos.',
+		"This job writes to the team's notes, and no team is open.":
+			'Este trabajo programado escribe en las notas del equipo, y no hay ningún equipo abierto.',
+		'Your AI-use policy kept this run from going ahead.':
+			'Tu política de uso de IA impidió que esta ejecución siguiera adelante.',
+		'The model gave no answer.': 'El modelo no dio ninguna respuesta.',
+		"Your AI-use policy keeps what this run read on this computer, and the team's notes are kept by a connector, so its result was not written there.":
+			'Tu política de uso de IA mantiene en esta computadora lo que leyó esta ejecución, y las notas del equipo las guarda una conexión, así que su resultado no se escribió allí.',
+		'Your AI-use policy keeps what this run read on this computer, so it waits for you instead of going on its own.':
+			'Tu política de uso de IA mantiene en esta computadora lo que leyó esta ejecución, así que espera a que tú lo decidas en lugar de salir por sí solo.',
+		'The checks found something in this run, so it waits for you instead of going on its own.':
+			'Las comprobaciones encontraron algo en esta ejecución, así que espera a que tú lo decidas en lugar de salir por sí solo.',
+		'It took longer than 30 minutes and was stopped.': 'Tardó más de 30 minutos y se detuvo.',
+		'No connector offers {tool} now.': 'Ninguna conexión ofrece {tool} ahora.',
+		'{tool} did not work.': '{tool} no funcionó.',
+		'Not sent: your AI-use policy asks you first, and this was not confirmed. Send it again to be asked.':
+			'No enviado: tu política de uso de la IA te pregunta primero y no se confirmó. Envíalo de nuevo para que te pregunte.',
+		'Not sent: you chose to keep this conversation on this computer, and no model is downloaded here. Download one under Model.':
+			'No enviado: elegiste mantener esta conversación en esta computadora y aquí no hay ningún modelo descargado. Descarga uno en Modelo.',
+		'Not sent: your AI-use policy keeps this conversation on this computer, and no model is downloaded here. Download one under Model.':
+			'No enviado: tu política de uso de la IA mantiene esta conversación en esta computadora y aquí no hay ningún modelo descargado. Descarga uno en Modelo.',
+		'Not sent: your AI-use policy keeps this conversation on this computer, and this app cannot run a model here.':
+			'No enviado: tu política de uso de la IA mantiene esta conversación en esta computadora y esta app no puede ejecutar un modelo aquí.',
+		'The model did not answer.': 'El modelo no respondió.',
+		'This window cannot use a microphone.': 'Esta ventana no puede usar un micrófono.',
+		'NGOmate may not use the microphone. Allow it under System Settings, Privacy & Security, Microphone.':
+			'NGOmate no puede usar el micrófono. Permítelo en Ajustes del Sistema, Privacidad y seguridad, Micrófono.',
+		'No microphone was found.': 'No se encontró ningún micrófono.',
+		'The voice model is not downloaded yet.': 'El modelo de voz todavía no está descargado.',
+		'Nothing was heard. Speak a little closer to the microphone.':
+			'No se oyó nada. Habla un poco más cerca del micrófono.',
+		'No voice model is offered for this computer.':
+			'No hay ningún modelo de voz disponible para esta computadora.',
+		'Every day at {time}': 'Todos los días a las {time}',
+		'Every {day} at {time}': 'Cada {day} a las {time}',
+		'On day {day} of every month at {time}': 'El día {day} de cada mes a las {time}',
+		'The skill "{name}" is not there any more. If it is gone for good, delete this job and make it again.':
+			'La habilidad «{name}» ya no está. Si ha desaparecido para siempre, elimina este trabajo programado y créalo de nuevo.',
+		'The task "{name}" is not there. If it is gone for good, delete this job and make it again.':
+			'La tarea «{name}» no está. Si ha desaparecido para siempre, elimina este trabajo programado y créalo de nuevo.',
+		'The reminder could not be written to "{name}": {problem}':
+			'No se pudo escribir el recordatorio en «{name}»: {problem}',
+		'Your AI-use policy keeps what this run read on this computer, so its result was not written to {name}. Make the job write to a note or a file.':
+			'Tu política de uso de la IA mantiene en esta computadora lo que leyó esta ejecución, así que su resultado no se escribió en {name}. Haz que el trabajo programado escriba en una nota o en un archivo.',
+		'The result could not be written to the {where} "{name}": {problem}':
+			'No se pudo escribir el resultado ({where} «{name}»): {problem}',
+		file: 'archivo',
+		tool: 'herramienta',
+		note: 'nota',
 	},
 	fr: {
 		Copy: 'Copier',
@@ -2601,7 +3426,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Using {tool}…': 'Utilisation de {tool}…',
 		'As a task you run again': 'En tâche à relancer',
 		'As a job on a schedule': 'En tâche planifiée',
-		'Make a task or job from this': 'En faire une tâche',
+		'Make a task or job from this': 'En faire une tâche ou une tâche planifiée',
 		'Try again': 'Réessayer',
 		'Try again?': 'Réessayer ?',
 		'No model yet, so nothing can be answered.':
@@ -2986,12 +3811,12 @@ export const GENERATED: Record<string, Record<string, string>> = {
 			'Il ne fait que lire. Il ne modifie ni ne supprime jamais un formulaire ou une réponse.',
 		'What are we working on?': 'Sur quoi travaillons-nous ?',
 		'Everything stays on this computer unless you add a connector. Attach a document or pick a ready-made task to start.':
-			"Tout reste sur cet ordinateur tant que vous n'ajoutez pas de connexion. Joignez un document ou choisissez une tâche prête à l'emploi.",
+			'Tout reste sur cet ordinateur tant que vous n’ajoutez pas de connexion. Joignez un document ou choisissez une tâche prête à l’emploi.',
 		'Get to know us': 'Faisons connaissance',
 		'Your language': 'Votre langue',
 		'Tell me about your work': 'Parlez-moi de votre travail',
 		'Your community, your projects, what you need and what is hard. Paste anything that helps me understand: notes, web links, files. Then I can help you get around.':
-			"Votre communauté, vos projets, ce qu'il vous faut et ce qui est difficile. Collez tout ce qui m'aide à comprendre : notes, liens web, fichiers. Ensuite je pourrai vous aider.",
+			'Votre communauté, vos projets, ce qu’il vous faut et ce qui est difficile. Collez tout ce qui m’aide à comprendre : notes, liens web, fichiers. Ensuite je pourrai vous aider.',
 		'A few minutes. Type or speak, in your own language, and skip anything. It stays on this computer.':
 			'Quelques minutes. Écrivez ou parlez, dans votre langue, et passez ce que vous voulez. Tout reste sur cet ordinateur.',
 		'Talk with me': 'Parlez avec moi',
@@ -3013,12 +3838,12 @@ export const GENERATED: Record<string, Record<string, string>> = {
 			'Parlez-moi de votre travail. Que faites-vous, et où ?',
 		'Everything written for you starts from this.': 'Tout ce qui est écrit pour vous part de là.',
 		'Tell me a little more. Where is it, and since when?':
-			"Dites-m'en un peu plus. Où est-ce, et depuis quand ?",
-		'What we need': "Ce qu'il nous faut",
+			'Dites-m’en un peu plus. Où est-ce, et depuis quand ?',
+		'What we need': 'Ce qu’il nous faut',
 		'What do you need most right now?': 'De quoi avez-vous le plus besoin en ce moment ?',
 		'Money, things, skills or partners: it decides what is worth looking for.':
-			"Argent, matériel, compétences ou partenaires : cela décide de ce qu'il vaut la peine de chercher.",
-		'Tell me a little more. How much, or how many?': "Dites-m'en un peu plus. Combien ?",
+			'Argent, matériel, compétences ou partenaires : cela décide de ce qu’il vaut la peine de chercher.',
+		'Tell me a little more. How much, or how many?': 'Dites-m’en un peu plus. Combien ?',
 		'Our community': 'Notre communauté',
 		'Who is your community, and what is life like for them? Numbers help, names are not needed.':
 			'Qui est votre communauté, et comment vit-elle ? Les chiffres aident, les noms ne sont pas nécessaires.',
@@ -3027,18 +3852,18 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'About how many people are they?': 'Environ combien de personnes sont-ils ?',
 		'Our projects': 'Nos projets',
 		'What are you working on, and what have you already done?':
-			"Sur quoi travaillez-vous, et qu'avez-vous déjà fait ?",
+			'Sur quoi travaillez-vous, et qu’avez-vous déjà fait ?',
 		'What you have done is your best evidence.':
 			'Ce que vous avez fait est votre meilleure preuve.',
-		'What has come of it so far?': "Qu'est-ce que cela a donné jusqu'ici ?",
+		'What has come of it so far?': 'Qu’est-ce que cela a donné jusqu’ici ?',
 		'What is hard': 'Ce qui est difficile',
 		'What gets in your way? What takes too long, or what are you stuck on?':
-			"Qu'est-ce qui vous freine ? Qu'est-ce qui prend trop de temps, ou sur quoi bloquez-vous ?",
+			'Qu’est-ce qui vous freine ? Qu’est-ce qui prend trop de temps, ou sur quoi bloquez-vous ?',
 		'So I can help where it hurts.': 'Pour que je puisse aider là où ça coince.',
 		'Can you give me one example?': 'Pouvez-vous me donner un exemple ?',
 		'Who does what': 'Qui fait quoi',
 		'Who does the work, and what can they do? It may be just you.':
-			"Qui fait le travail, et que savent-ils faire ? Il n'y a peut-être que vous.",
+			'Qui fait le travail, et que savent-ils faire ? Il n’y a peut-être que vous.',
 		'Plans and budgets depend on who can do the work.':
 			'Les plans et les budgets dépendent de qui peut faire le travail.',
 		'How many of you are there?': 'Combien êtes-vous ?',
@@ -3055,10 +3880,10 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'I am done speaking': 'J’ai fini de parler',
 		'Speak your answer': 'Dites votre réponse',
 		'Listening. Press again when you are done.':
-			"J'écoute. Appuyez de nouveau quand vous avez fini.",
+			'J’écoute. Appuyez de nouveau quand vous avez fini.',
 		'Writing it down…': 'Je le note…',
 		'Getting the voice ready…': 'Préparation de la voix…',
-		'I heard:': "J'ai entendu :",
+		'I heard:': 'J’ai entendu :',
 		'Is that right?': 'Est-ce juste ?',
 		Yes: 'Oui',
 		'No, again': 'Non, je recommence',
@@ -3105,7 +3930,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Keep this': 'Garder',
 		'Throw it away': 'Jeter',
 		'What do you understand about our work, and what is missing?':
-			'Que comprends-tu de notre travail, et qu’est-ce qui manque ?',
+			'Que comprenez-vous de notre travail, et qu’est-ce qui manque ?',
 		'Who could help us with what we need, and how do we ask them?':
 			'Qui pourrait nous aider pour ce qu’il nous faut, et comment le demander ?',
 		'Help me think through what is hardest for us, one step at a time.':
@@ -3121,7 +3946,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 			'Enregistré. Joignez-le ou collez-le là où il doit servir.',
 		'Thank you. Here is your work on one page.': 'Merci. Voici votre travail sur une page.',
 		'I kept it. You can read and change it under Notes.':
-			"Je l'ai gardé. Vous pouvez le lire et le modifier sous Notes.",
+			'Je l’ai gardé. Vous pouvez le lire et le modifier sous Notes.',
 		'Who we are and what we need': 'Qui nous sommes et ce dont nous avons besoin',
 		'Who we are': 'Qui nous sommes',
 		'Save my page': 'Enregistrer ma page',
@@ -3163,96 +3988,96 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Press the arrow to get what I need to hear you: {size}, once. Then it works without the internet.':
 			'Appuyez sur la flèche pour obtenir ce qu’il me faut pour vous entendre : {size}, une seule fois. Ensuite cela fonctionne sans Internet.',
 		'What you say stays on this computer.': 'Ce que vous dites reste sur cet ordinateur.',
-		'I could not read it.': "Je n'ai pas pu le lire.",
-		'The model wrote nothing.': "Le modèle n'a rien écrit.",
-		'I could not write it.': "Je n'ai pas pu l'écrire.",
+		'I could not read it.': 'Je n’ai pas pu le lire.',
+		'The model wrote nothing.': 'Le modèle n’a rien écrit.',
+		'I could not write it.': 'Je n’ai pas pu l’écrire.',
 		'That file is too long to be a skill.': 'Ce fichier est trop long pour être une compétence.',
-		'That file is not a skill I can read.': "Ce fichier n'est pas une compétence que je sais lire.",
-		'I could not make it.': "Je n'ai pas pu la créer.",
+		'That file is not a skill I can read.': 'Ce fichier n’est pas une compétence que je sais lire.',
+		'I could not make it.': 'Je n’ai pas pu la créer.',
 		'Make a skill of your own': 'Créer votre propre compétence',
 		'Say what you want help with, in your own words. I will write the steps, and you read them and try them before they are yours.':
-			"Dites avec vos propres mots ce pour quoi vous voulez de l'aide. J'écris les étapes, et vous les lisez et les essayez avant de les adopter.",
+			'Dites avec vos propres mots ce pour quoi vous voulez de l’aide. J’écris les étapes, et vous les lisez et les essayez avant de les adopter.',
 		'What should it help you do?': 'Que doit-elle vous aider à faire ?',
-		'Writing it…': "Je l'écris…",
+		'Writing it…': 'Je l’écris…',
 		'Make it': 'Créer',
 		'Pick up where you left off': 'Reprendre là où vous vous êtes arrêté',
 		Continue: 'Continuer',
 		Discard: 'Abandonner',
 		'Where I can help first': 'Là où je peux aider en premier',
 		'Work through it with me': 'Faisons-le ensemble',
-		'You told me about: {topic}.': "Vous m'avez parlé de : {topic}.",
+		'You told me about: {topic}.': 'Vous m’avez parlé de : {topic}.',
 		'What {skill} does': 'Ce que fait « {skill} »',
-		'What it does, and its file': "Ce qu'elle fait, et son fichier",
+		'What it does, and its file': 'Ce qu’elle fait, et son fichier',
 		'More ({count})': 'Plus ({count})',
 		'Add a skill from a file': 'Ajouter une compétence depuis un fichier',
 		'What I already know ({count})': 'Ce que je sais déjà ({count})',
-		'What you told me about your work': "Ce que vous m'avez dit de votre travail",
-		'Stop for now': "Arrêter pour l'instant",
+		'What you told me about your work': 'Ce que vous m’avez dit de votre travail',
+		'Stop for now': 'Arrêter pour l’instant',
 		'{title} · step {at} of {total}': '{title} · étape {at} sur {total}',
 		Next: 'Suivant',
-		'The call says: “{quote}”': "L'appel dit : « {quote} »",
+		'The call says: “{quote}”': 'L’appel dit : « {quote} »',
 		'{at} of {total}': '{at} sur {total}',
 		'This app cannot open a web address. Paste the words of the call here instead.':
-			"Cette application ne peut pas ouvrir une adresse web. Collez plutôt ici le texte de l'appel.",
+			'Cette application ne peut pas ouvrir une adresse web. Collez plutôt ici le texte de l’appel.',
 		'I could not read that address. Paste the words of the call here instead.':
-			"Je n'ai pas pu lire cette adresse. Collez plutôt ici le texte de l'appel.",
+			'Je n’ai pas pu lire cette adresse. Collez plutôt ici le texte de l’appel.',
 		'Reading…': 'Je lis…',
 		'Read it': 'Le lire',
 		'Reading it carefully. This can take a minute.':
 			'Je le lis attentivement. Cela peut prendre une minute.',
 		'Looking for what decides it': 'Je cherche ce qui décide',
-		'I could not do that': "Je n'ai pas pu le faire",
+		'I could not do that': 'Je n’ai pas pu le faire',
 		'I found nothing that matches. Go back and check the text you gave me.':
-			"Je n'ai rien trouvé qui corresponde. Revenez en arrière et vérifiez le texte que vous m'avez donné.",
+			'Je n’ai rien trouvé qui corresponde. Revenez en arrière et vérifiez le texte que vous m’avez donné.',
 		'Nothing found': 'Rien trouvé',
-		'Untick anything that is not right.': "Décochez tout ce qui n'est pas juste.",
+		'Untick anything that is not right.': 'Décochez tout ce qui n’est pas juste.',
 		'The text is very long, so I read only the first part of it.':
-			"Le texte est très long, je n'en ai donc lu que le début.",
-		'I could not find these words in the text': "Je n'ai pas retrouvé ces mots dans le texte",
-		'These are right': "C'est juste",
-		'What I found': "Ce que j'ai trouvé",
-		'Rows so far': "Lignes jusqu'ici",
+			'Le texte est très long, je n’en ai donc lu que le début.',
+		'I could not find these words in the text': 'Je n’ai pas retrouvé ces mots dans le texte',
+		'These are right': 'C’est juste',
+		'What I found': 'Ce que j’ai trouvé',
+		'Rows so far': 'Lignes jusqu’ici',
 		'Remove {item}': 'Retirer {item}',
-		'That is everything': "C'est tout",
+		'That is everything': 'C’est tout',
 		'Writing it from what you told me. This can take a minute.':
-			"Je l'écris à partir de ce que vous m'avez dit. Cela peut prendre une minute.",
-		'I could not write it': "Je n'ai pas pu l'écrire",
+			'Je l’écris à partir de ce que vous m’avez dit. Cela peut prendre une minute.',
+		'I could not write it': 'Je n’ai pas pu l’écrire',
 		'Read it, and change anything that is not right. It is yours.':
-			"Lisez-le et changez ce qui n'est pas juste. C'est à vous.",
+			'Lisez-le et changez ce qui n’est pas juste. C’est à vous.',
 		'The text': 'Le texte',
 		'{count} of {limit} {unit}': '{count} sur {limit} {unit}',
 		words: 'mots',
 		characters: 'caractères',
 		'a little too long': 'un peu trop long',
-		'This is right': "C'est bon",
-		'Write it again': "L'écrire à nouveau",
+		'This is right': 'C’est bon',
+		'Write it again': 'L’écrire à nouveau',
 		'This step is not available in this app yet.':
-			"Cette étape n'est pas encore disponible dans cette application.",
+			'Cette étape n’est pas encore disponible dans cette application.',
 		'Save {file}': 'Enregistrer {file}',
 		'my file': 'mon fichier',
 		'Saved.': 'Enregistré.',
 		'Keep this for later': 'Garder pour plus tard',
 		'Kept. Later skills and the assistant can use it.':
-			"Gardé. Les compétences suivantes et l'assistant pourront l'utiliser.",
+			'Gardé. Les compétences suivantes et l’assistant pourront l’utiliser.',
 		'One next step': 'Une prochaine étape',
 		'At least one condition of the call rules you out, going by what you told me.':
-			"Au moins une condition de l'appel vous exclut, d'après ce que vous m'avez dit.",
+			'Au moins une condition de l’appel vous exclut, d’après ce que vous m’avez dit.',
 		'Nothing in the call rules you out, going by what you told me. Read the call yourself before you apply.':
-			"D'après ce que vous m'avez dit, rien dans l'appel ne vous exclut. Lisez l'appel vous-même avant de candidater.",
+			'D’après ce que vous m’avez dit, rien dans l’appel ne vous exclut. Lisez l’appel vous-même avant de candidater.',
 		'Not clear yet: some conditions are not known, or I could not find their words in the call.':
-			"Pas encore clair : certaines conditions sont inconnues, ou je n'ai pas retrouvé leurs mots dans l'appel.",
+			'Pas encore clair : certaines conditions sont inconnues, ou je n’ai pas retrouvé leurs mots dans l’appel.',
 		'Row {row}: the {what} could not be read, so it is not in the total.':
-			"Ligne {row} : {what} n'a pas pu être lu, il n'est donc pas dans le total.",
-		item: "l'article",
+			'Ligne {row} : {what} n’a pas pu être lu, il n’est donc pas dans le total.',
+		item: 'l’article',
 		quantity: 'la quantité',
 		cost: 'le coût',
 		Item: 'Article',
 		Quantity: 'Quantité',
 		'Unit cost': 'Coût unitaire',
 		Total: 'Total',
-		'From the call: “{quote}”': "De l'appel : « {quote} »",
+		'From the call: “{quote}”': 'De l’appel : « {quote} »',
 		'I could not find these words in the call, so this is not counted.':
-			"Je n'ai pas retrouvé ces mots dans l'appel, cela n'est donc pas compté.",
+			'Je n’ai pas retrouvé ces mots dans l’appel, cela n’est donc pas compté.',
 		Budget: 'Budget',
 		'Do we qualify?': 'Sommes-nous éligibles ?',
 		'Made on {date}': 'Fait le {date}',
@@ -3261,18 +4086,18 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'not known': 'inconnu',
 		'Ask your community': 'Interrogez votre communauté',
 		'Makes a short list of plain questions to take to the people your project is for, and a simple way to note down what they answer.':
-			"Prépare une courte liste de questions simples pour les personnes à qui s'adresse votre projet, et une façon simple de noter leurs réponses.",
+			'Prépare une courte liste de questions simples pour les personnes à qui s’adresse votre projet, et une façon simple de noter leurs réponses.',
 		'Who will you talk to? Say who they are and where you will meet them.':
 			'À qui allez-vous parler ? Dites qui ils sont et où vous les rencontrerez.',
 		'The questions are made for these people, in the way they speak.':
 			'Les questions sont faites pour ces personnes, dans leur façon de parler.',
 		'What do you most want to understand from them?':
-			"Qu'aimeriez-vous le plus comprendre grâce à eux ?",
+			'Qu’aimeriez-vous le plus comprendre grâce à eux ?',
 		'Good questions come from one clear thing you do not know yet.':
-			"Les bonnes questions naissent d'une chose claire que vous ne savez pas encore.",
+			'Les bonnes questions naissent d’une chose claire que vous ne savez pas encore.',
 		'How will you talk with them?': 'Comment allez-vous leur parler ?',
 		'A group needs questions that let everyone speak; one person can be asked more closely.':
-			"Un groupe a besoin de questions qui laissent chacun s'exprimer ; à une seule personne, on peut poser des questions plus précises.",
+			'Un groupe a besoin de questions qui laissent chacun s’exprimer ; à une seule personne, on peut poser des questions plus précises.',
 		'Questions to ask': 'Questions à poser',
 		'Questions for our community': 'Questions pour notre communauté',
 		'Turn what people told us into a short list of findings.':
@@ -3280,25 +4105,25 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'one person at a time': 'une personne à la fois',
 		'a small group': 'un petit groupe',
 		"Checks a funder's call against what you tell me, one condition at a time, and shows the words of the call each one comes from.":
-			"Vérifie l'appel d'un bailleur de fonds à partir de ce que vous me dites, condition par condition, et montre les mots de l'appel dont chacune provient.",
+			'Vérifie l’appel d’un bailleur de fonds à partir de ce que vous me dites, condition par condition, et montre les mots de l’appel dont chacune provient.',
 		"Bring the funder's call: paste its web address, or attach the document.":
-			"Apportez l'appel du bailleur de fonds : collez son adresse web ou joignez le document.",
+			'Apportez l’appel du bailleur de fonds : collez son adresse web ou joignez le document.',
 		'Every condition is checked against these words, so nothing is guessed.':
-			"Chaque condition est vérifiée d'après ces mots, rien n'est donc deviné.",
+			'Chaque condition est vérifiée d’après ces mots, rien n’est donc deviné.',
 		'Is this true for you?': 'Est-ce vrai pour vous ?',
 		'A no that the call really says is the thing to know before you spend days writing.':
-			"Un non que l'appel dit vraiment est ce qu'il faut savoir avant de passer des jours à écrire.",
+			'Un non que l’appel dit vraiment est ce qu’il faut savoir avant de passer des jours à écrire.',
 		'Do we qualify': 'Sommes-nous éligibles',
 		'Explain this call in plain words, and what we would need to write.':
 			'Expliquez cet appel en mots simples, et ce que nous aurions à écrire.',
 		'First message to a funder or partner':
 			'Premier message à un bailleur de fonds ou un partenaire',
 		'Writes a short first message to a funder or a partner, from who you are, why them and what you ask, for you to read and change before you send it yourself.':
-			"Écrit un court premier message à un bailleur de fonds ou un partenaire, à partir de qui vous êtes, pourquoi eux et ce que vous demandez, pour que vous le lisiez et le changiez avant de l'envoyer vous-même.",
+			'Écrit un court premier message à un bailleur de fonds ou un partenaire, à partir de qui vous êtes, pourquoi eux et ce que vous demandez, pour que vous le lisiez et le changiez avant de l’envoyer vous-même.',
 		'Who will you write to? Give the name of the organisation or person.':
-			"À qui allez-vous écrire ? Donnez le nom de l'organisation ou de la personne.",
+			'À qui allez-vous écrire ? Donnez le nom de l’organisation ou de la personne.',
 		'A message that names them is read; one that could be sent to anyone is not.':
-			"Un message qui les nomme est lu ; un message qui pourrait être envoyé à n'importe qui ne l'est pas.",
+			'Un message qui les nomme est lu ; un message qui pourrait être envoyé à n’importe qui ne l’est pas.',
 		'Why them? What do they do that fits your work?':
 			'Pourquoi eux ? Que font-ils qui corresponde à votre travail ?',
 		'Say something true that you know about them, not praise.':
@@ -3306,21 +4131,21 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Who are you, and what do you do, in one or two sentences?':
 			'Qui êtes-vous et que faites-vous, en une ou deux phrases ?',
 		'They decide in the first lines whether to go on reading.':
-			"Dès les premières lignes, ils décident s'ils continuent à lire.",
+			'Dès les premières lignes, ils décident s’ils continuent à lire.',
 		'What do you ask of them? A short call, advice, a meeting, or funding.':
 			'Que leur demandez-vous ? Un court appel, un conseil, une rencontre ou un financement.',
 		'One clear and small ask is easier to say yes to.':
 			'Il est plus facile de dire oui à une demande claire et petite.',
 		'Your message': 'Votre message',
 		'Our first message': 'Notre premier message',
-		'Practise what to say if they answer.': "Exercez-vous à ce que vous direz s'ils répondent.",
+		'Practise what to say if they answer.': 'Exercez-vous à ce que vous direz s’ils répondent.',
 		'Say how you will know it worked': 'Dites comment vous saurez que cela a marché',
 		'Helps you choose two or three things to count that show your project worked, and how you will count them.':
 			'Vous aide à choisir deux ou trois choses à compter qui montrent que votre projet a marché, et comment vous les compterez.',
 		'What should be different for the people you help when the project has worked?':
-			"Qu'est-ce qui devrait être différent pour les personnes que vous aidez quand le projet aura marché ?",
+			'Qu’est-ce qui devrait être différent pour les personnes que vous aidez quand le projet aura marché ?',
 		'You can only count a change you can name.':
-			"On ne peut compter qu'un changement que l'on sait nommer.",
+			'On ne peut compter qu’un changement que l’on sait nommer.',
 		'Tell me one thing you could count that shows this change: what you count, how you will count it, how often, and who counts.':
 			'Dites-moi une chose que vous pourriez compter et qui montre ce changement : ce que vous comptez, comment, à quelle fréquence et qui compte.',
 		'Two or three simple counts, done on time, are worth more than ten you cannot keep up.':
@@ -3335,56 +4160,56 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Who counts': 'Qui compte',
 		'Plan the work': 'Planifier le travail',
 		'Asks for the activities of a project one at a time, with who does them and when, and lays them out as a plan by month.':
-			"Demande les activités d'un projet une par une, avec qui les fait et quand, et les présente en plan par mois.",
+			'Demande les activités d’un projet une par une, avec qui les fait et quand, et les présente en plan par mois.',
 		'How many months will the project last?': 'Combien de mois durera le projet ?',
 		'Every activity is placed inside this time, so the plan cannot run longer than the money.':
-			"Chaque activité est placée dans cette durée, pour que le plan ne dure pas plus longtemps que l'argent.",
+			'Chaque activité est placée dans cette durée, pour que le plan ne dure pas plus longtemps que l’argent.',
 		'Tell me one activity: what is done, who does it, from which month and to which month.':
 			'Dites-moi une activité : ce qui est fait, qui le fait, de quel mois à quel mois.',
 		'A small plan with real names and months is easier to trust than a long list.':
-			"Un petit plan avec de vrais noms et de vrais mois inspire plus confiance qu'une longue liste.",
+			'Un petit plan avec de vrais noms et de vrais mois inspire plus confiance qu’une longue liste.',
 		'Our work plan': 'Notre plan de travail',
 		'Say how we will know it worked: what to count, and how.':
 			'Dites comment nous saurons que cela a marché : quoi compter et comment.',
 		Activity: 'Activité',
 		Who: 'Qui',
 		'From month': 'À partir du mois',
-		'To month': "Jusqu'au mois",
+		'To month': 'Jusqu’au mois',
 		'Shape an idea into a project': 'Transformer une idée en projet',
 		'Asks a few plain questions about an idea you have and shapes the answers into a short project: the problem, who it is for, and what changes.':
-			"Pose quelques questions simples sur une idée que vous avez et met les réponses en forme dans un court projet : le problème, à qui il s'adresse et ce qui change.",
+			'Pose quelques questions simples sur une idée que vous avez et met les réponses en forme dans un court projet : le problème, à qui il s’adresse et ce qui change.',
 		'Tell me your idea in a few sentences. What would you like to do?':
 			'Racontez-moi votre idée en quelques phrases. Que voudriez-vous faire ?',
 		'Everything after this builds on your own words, so say it the way you would tell a neighbour.':
-			"Tout le reste s'appuie sur vos propres mots : dites-le comme à un voisin.",
-		'What is the problem, and who has it today?': "Quel est le problème, et qui l'a aujourd'hui ?",
+			'Tout le reste s’appuie sur vos propres mots : dites-le comme à un voisin.',
+		'What is the problem, and who has it today?': 'Quel est le problème, et qui l’a aujourd’hui ?',
 		'A funder first wants to know what is wrong, and for whom.':
-			"Un bailleur de fonds veut d'abord savoir ce qui ne va pas, et pour qui.",
+			'Un bailleur de fonds veut d’abord savoir ce qui ne va pas, et pour qui.',
 		'Who would take part or be helped, and about how many?':
 			'Qui participerait ou serait aidé, et environ combien ?',
 		'A real number, even rough, is better than a big word.':
-			"Un vrai chiffre, même approximatif, vaut mieux qu'un grand mot.",
+			'Un vrai chiffre, même approximatif, vaut mieux qu’un grand mot.',
 		'What will be different when it has worked?':
-			"Qu'est-ce qui sera différent quand cela aura marché ?",
+			'Qu’est-ce qui sera différent quand cela aura marché ?',
 		'This is the change you will later count, so name something someone could see.':
-			"C'est le changement que vous compterez plus tard : nommez donc quelque chose que l'on pourrait voir.",
+			'C’est le changement que vous compterez plus tard : nommez donc quelque chose que l’on pourrait voir.',
 		'Your project in short': 'Votre projet en bref',
 		'Our project idea': 'Notre idée de projet',
 		'Ask your community what they need, with questions to take into the field.':
 			'Demandez à votre communauté ce dont elle a besoin, avec des questions à emporter sur le terrain.',
 		'Build a small budget': 'Construire un petit budget',
 		'Asks for what you need to buy or pay for, one thing at a time, and adds it up for you.':
-			"Demande ce que vous devez acheter ou payer, une chose à la fois, et fait l'addition pour vous.",
-		'What is the money for? One sentence.': "À quoi sert l'argent ? Une phrase.",
+			'Demande ce que vous devez acheter ou payer, une chose à la fois, et fait l’addition pour vous.',
+		'What is the money for? One sentence.': 'À quoi sert l’argent ? Une phrase.',
 		'The budget carries this sentence at the top, so whoever reads it knows what it pays for.':
 			'Le budget porte cette phrase en haut, pour que celui qui le lit sache à quoi il sert.',
 		'Which money do you count in?': 'Dans quelle monnaie comptez-vous ?',
 		'Every amount is in this one, so the total means something.':
 			'Tous les montants sont dans celle-ci, pour que le total ait un sens.',
 		'Tell me one thing you need to buy or pay for: what it is, how many, and what one costs.':
-			"Dites-moi une chose à acheter ou à payer : ce que c'est, combien, et ce que coûte une unité.",
+			'Dites-moi une chose à acheter ou à payer : ce que c’est, combien, et ce que coûte une unité.',
 		'Many small honest lines are easier for a funder to believe than one big round number.':
-			"De nombreuses petites lignes honnêtes sont plus faciles à croire pour un bailleur de fonds qu'un gros chiffre rond.",
+			'De nombreuses petites lignes honnêtes sont plus faciles à croire pour un bailleur de fonds qu’un gros chiffre rond.',
 		'Our budget': 'Notre budget',
 		'Add what this budget means to the one page about our work.':
 			'Ajoutez ce que ce budget signifie dans la page unique sur notre travail.',
@@ -3409,7 +4234,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 			'Une note de ce nom existe déjà et cette compétence ne l’a pas créée. Elle n’a pas été remplacée.',
 		'policy\u0004Open': 'Ouverte',
 		'For a small team that holds little about other people. Personal data leaves only once you have taken out who it is about, and confirmed.':
-			"Pour une petite équipe qui détient peu d'informations sur d'autres personnes. Les données personnelles ne sortent qu'une fois que vous avez retiré le nom des personnes concernées, et que vous avez confirmé.",
+			'Pour une petite équipe qui détient peu d’informations sur d’autres personnes. Les données personnelles ne sortent qu’une fois que vous avez retiré le nom des personnes concernées, et que vous avez confirmé.',
 		'policy\u0004Standard': 'Standard',
 		'For most organisations. Personal data, and that of the people you serve, stays on this computer.':
 			'Pour la plupart des organisations. Les données personnelles, y compris celles des personnes que vous accompagnez, restent sur cet ordinateur.',
@@ -3429,13 +4254,13 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'The written policy could not be fetched: {reason}':
 			'La politique écrite n’a pas pu être récupérée : {reason}',
 		'Rules for what may leave this computer, by how sensitive it is. What the policy keeps here is only read by the model on this computer, and connectors are held to the same rules. It keeps to what you label and does not read your text for you; whoever uses this app can change these settings.':
-			"Des règles sur ce qui peut quitter cet ordinateur, selon sa sensibilité. Ce que la politique garde ici n'est lu que par le modèle de cet ordinateur, et les connexions sont soumises aux mêmes règles. Elle s'appuie sur ce que vous indiquez et ne lit pas votre texte à votre place ; toute personne qui utilise cette application peut modifier ces réglages.",
+			'Des règles sur ce qui peut quitter cet ordinateur, selon sa sensibilité. Ce que la politique garde ici n’est lu que par le modèle de cet ordinateur, et les connexions sont soumises aux mêmes règles. Elle s’appuie sur ce que vous indiquez et ne lit pas votre texte à votre place ; toute personne qui utilise cette application peut modifier ces réglages.',
 		'Set for this computer': 'Défini pour cet ordinateur',
 		'Set by your organisation': 'Défini par votre organisation',
 		'This computer keeps to a policy of its own set by your organisation. It is the least that applies here, whatever you choose below, and nothing in this app can change it.':
-			"Cet ordinateur suit une politique propre, définie par votre organisation. C'est le minimum qui s'applique ici, quel que soit votre choix ci-dessous, et rien dans cette application ne peut la modifier.",
+			'Cet ordinateur suit une politique propre, définie par votre organisation. C’est le minimum qui s’applique ici, quel que soit votre choix ci-dessous, et rien dans cette application ne peut la modifier.',
 		'This computer keeps to a {template} policy set by your organisation. It is the least that applies here, whatever you choose below, and nothing in this app can change it.':
-			"Cet ordinateur suit une politique « {template} » définie par votre organisation. C'est le minimum qui s'applique ici, quel que soit votre choix ci-dessous, et rien dans cette application ne peut la modifier.",
+			'Cet ordinateur suit une politique « {template} » définie par votre organisation. C’est le minimum qui s’applique ici, quel que soit votre choix ci-dessous, et rien dans cette application ne peut la modifier.',
 		Policy: 'Politique',
 		'{name} (recommended)': '{name} (recommandé)',
 		'Your own': 'La vôtre',
@@ -3458,9 +4283,9 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'What does {name} give back?': 'Que renvoie {name} ?',
 		'That is right': 'C’est bien cela',
 		"The team {name} keeps to a policy of its own: for each kind of data, the stricter of the team's and yours applies.":
-			"L'équipe {name} suit une politique propre : pour chaque type de données, la plus stricte entre celle de l'équipe et la vôtre s'applique.",
+			'L’équipe {name} suit une politique propre : pour chaque type de données, la plus stricte entre celle de l’équipe et la vôtre s’applique.',
 		"The team {name} keeps to a {template} policy: for each kind of data, the stricter of the team's and yours applies.":
-			"L'équipe {name} suit une politique « {template} » : pour chaque type de données, la plus stricte entre celle de l'équipe et la vôtre s'applique.",
+			'L’équipe {name} suit une politique « {template} » : pour chaque type de données, la plus stricte entre celle de l’équipe et la vôtre s’applique.',
 		'Advanced settings': 'Réglages avancés',
 		'How it applies': 'Comment elle s’applique',
 		'Keep to it: hold back what it says': 'La respecter : retenir ce qu’elle indique',
@@ -3472,9 +4297,9 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		"The team's policy": 'La politique de l’équipe',
 		'The team {name}': 'L’équipe {name}',
 		"The team keeps to a {template} policy. For each kind of data, the stricter of the team's and yours applies.":
-			"L'équipe suit une politique « {template} ». Pour chaque type de données, la plus stricte entre celle de l'équipe et la vôtre s'applique.",
+			'L’équipe suit une politique « {template} ». Pour chaque type de données, la plus stricte entre celle de l’équipe et la vôtre s’applique.',
 		"The team keeps to a policy of its own. For each kind of data, the stricter of the team's and yours applies.":
-			"L'équipe suit une politique propre. Pour chaque type de données, la plus stricte entre celle de l'équipe et la vôtre s'applique.",
+			'L’équipe suit une politique propre. Pour chaque type de données, la plus stricte entre celle de l’équipe et la vôtre s’applique.',
 		'The team has no policy. Sharing yours makes it the least every member keeps to.':
 			'L’équipe n’a pas de politique. Si vous partagez la vôtre, elle devient le minimum que chaque membre respecte.',
 		"Make yours the team's policy": 'Faire de la vôtre la politique de l’équipe',
@@ -3486,8 +4311,8 @@ export const GENERATED: Record<string, Record<string, string>> = {
 			'Ce mois-ci sur {computers} ordinateurs : {kept} gardés sur l’ordinateur, {asked} soumis à confirmation, {stopped} non envoyés, {watched} notés sous une politique qui ne fait qu’observer. Des chiffres seulement, jamais le contenu d’une conversation ; dans une petite équipe, la date du dernier ajout d’un chiffre peut tout de même laisser deviner de qui il s’agit.',
 		'What applies': 'Ce qui s’applique',
 		Data: 'Données',
-		'To a model server or connector': 'Vers un serveur de modèle ou une connexion',
-		'To an approved model server': 'Vers un serveur de modèle approuvé',
+		'To a model server or connector': 'Vers un serveur du modèle ou une connexion',
+		'To an approved model server': 'Vers un serveur du modèle approuvé',
 		'To the model on this computer': 'Vers le modèle de cet ordinateur',
 		'What counts as what': 'Ce qui compte pour quoi',
 		'Set once for each place data comes from. What is not labelled counts as internal.':
@@ -3501,7 +4326,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		"A server you trust more, such as your organisation's own or one that keeps nothing, may read personal data under Open and Standard. Any other server is held to the stricter rule.":
 			'Un serveur auquel vous faites davantage confiance, comme celui de votre organisation ou un serveur qui ne conserve rien, peut lire des données personnelles avec les politiques « Ouverte » et « Standard ». Tout autre serveur est soumis à la règle plus stricte.',
 		'Approve the server you use: {server}': 'Approuver le serveur que vous utilisez : {server}',
-		'A model server to approve': 'Un serveur de modèle à approuver',
+		'A model server to approve': 'Un serveur du modèle à approuver',
 		'For example: https://models.example.org/v1': 'Par exemple : https://models.example.org/v1',
 		Approve: 'Approuver',
 		'The written policy': 'La politique écrite',
@@ -3524,13 +4349,13 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'asked first': 'a demandé confirmation',
 		'would have stayed on this computer': 'serait resté sur cet ordinateur',
 		'stayed on this computer': 'est resté sur cet ordinateur',
-		Endpoint: "Point d'accès",
+		Endpoint: 'Point d’accès',
 		'Region, if the provider asks for one': 'Région, si le fournisseur en demande une',
 		Bucket: 'Bucket',
-		'Access key ID': "ID de la clé d'accès",
-		'Secret access key': "Clé d'accès secrète",
+		'Access key ID': 'ID de la clé d’accès',
+		'Secret access key': 'Clé d’accès secrète',
 		"Kept in this computer's keychain. If the team shares one key, everyone with it can read and change every team note, and nothing records who wrote what.":
-			"Conservée dans le trousseau de cet ordinateur. Si l'équipe partage une seule clé, toute personne qui l'a peut lire et modifier toutes les notes de l'équipe, et rien n'indique qui a écrit quoi.",
+			'Conservée dans le trousseau de cet ordinateur. Si l’équipe partage une seule clé, toute personne qui l’a peut lire et modifier toutes les notes de l’équipe, et rien n’indique qui a écrit quoi.',
 		'Connect to the bucket': 'Se connecter au bucket',
 		'Your Nextcloud address': 'Votre adresse Nextcloud',
 		'Open the Nextcloud sign-in page': 'Ouvrez la page de connexion de Nextcloud',
@@ -3540,10 +4365,10 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Another WebDAV server': 'Un autre serveur WebDAV',
 		'Signed in as {name}. Nextcloud made a password for this app, which you can revoke there.':
 			'Connecté en tant que {name}. Nextcloud a créé un mot de passe pour cette application, que vous pouvez y révoquer.',
-		'The team folder in your Nextcloud files': "Le dossier de l'équipe dans vos fichiers Nextcloud",
+		'The team folder in your Nextcloud files': 'Le dossier de l’équipe dans vos fichiers Nextcloud',
 		'Use this folder': 'Utiliser ce dossier',
-		"The team folder's WebDAV address": "L'adresse WebDAV du dossier de l'équipe",
-		'User name': "Nom d'utilisateur",
+		"The team folder's WebDAV address": 'L’adresse WebDAV du dossier de l’équipe',
+		'User name': 'Nom d’utilisateur',
 		'Password, preferably one made for this app':
 			'Mot de passe, de préférence un mot de passe créé pour cette application',
 		'Connect to the folder': 'Se connecter au dossier',
@@ -3551,79 +4376,79 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Looking for connectors that can hold a team…':
 			'Recherche des connexions qui peuvent contenir une équipe…',
 		"None of your connectors can hold a team's notes.":
-			"Aucune de vos connexions ne peut contenir les notes d'une équipe.",
+			'Aucune de vos connexions ne peut contenir les notes d’une équipe.',
 		'Open Connectors': 'Ouvrir les connexions',
 		'There is no team in that folder. Pick the folder called “{folder}”. If it was just shared with you, wait until your sync app has brought it in.':
-			"Il n'y a pas d'équipe dans ce dossier. Choisissez le dossier « {folder} ». S'il vient d'être partagé avec vous, attendez que votre application de synchronisation l'ait récupéré.",
+			'Il n’y a pas d’équipe dans ce dossier. Choisissez le dossier « {folder} ». S’il vient d’être partagé avec vous, attendez que votre application de synchronisation l’ait récupéré.',
 		'There is no team there for your account.':
-			"Il n'y a pas d'équipe pour votre compte à cet endroit.",
-		'That holds the team {found}, not {invited}.': "Cela contient l'équipe {found}, pas {invited}.",
+			'Il n’y a pas d’équipe pour votre compte à cet endroit.',
+		'That holds the team {found}, not {invited}.': 'Cela contient l’équipe {found}, pas {invited}.',
 		'The connector has no team set up for your account.':
-			"La connexion n'a pas d'équipe configurée pour votre compte.",
+			'La connexion n’a pas d’équipe configurée pour votre compte.',
 		'This already holds the team {name}, so you have joined it instead of setting up a new one.':
-			"Cela contient déjà l'équipe {name} : vous l'avez donc rejointe au lieu d'en créer une nouvelle.",
+			'Cela contient déjà l’équipe {name} : vous l’avez donc rejointe au lieu d’en créer une nouvelle.',
 		'Choose the folder': 'Choisir le dossier',
 		'Choose the shared folder': 'Choisir le dossier partagé',
 		'A team shares memory notes and ready-made tasks through storage it already has: a folder your sync app shares (Google Drive, OneDrive, Dropbox, Nextcloud, Syncthing), a folder on Nextcloud or another WebDAV server, S3 storage, or a connector that can hold a team. Nothing goes to us.':
-			"Une équipe partage des notes de mémoire et des tâches prêtes à l'emploi via un stockage qu'elle a déjà : un dossier partagé par votre application de synchronisation (Google Drive, OneDrive, Dropbox, Nextcloud, Syncthing), un dossier sur Nextcloud ou un autre serveur WebDAV, un stockage S3, ou une connexion qui peut contenir une équipe. Rien ne nous est envoyé.",
+			'Une équipe partage des notes de mémoire et des tâches prêtes à l’emploi via un stockage qu’elle a déjà : un dossier partagé par votre application de synchronisation (Google Drive, OneDrive, Dropbox, Nextcloud, Syncthing), un dossier sur Nextcloud ou un autre serveur WebDAV, un stockage S3, ou une connexion qui peut contenir une équipe. Rien ne nous est envoyé.',
 		'Set up a team': 'Créer une équipe',
 		'Join a team': 'Rejoindre une équipe',
-		'Your name, as the team will see it': "Votre nom, tel que l'équipe le verra",
-		"The team's name": "Le nom de l'équipe",
-		'Where the team keeps its notes': "Où l'équipe conserve ses notes",
+		'Your name, as the team will see it': 'Votre nom, tel que l’équipe le verra',
+		"The team's name": 'Le nom de l’équipe',
+		'Where the team keeps its notes': 'Où l’équipe conserve ses notes',
 		'A folder my sync app shares': 'Un dossier partagé par mon application de synchronisation',
 		'Nextcloud or another WebDAV server': 'Nextcloud ou un autre serveur WebDAV',
 		'S3 storage': 'Stockage S3',
 		'A connector': 'Une connexion',
 		"Everyone who can reach that storage can read and change the team's notes and tasks.":
-			"Toute personne qui a accès à ce stockage peut lire et modifier les notes et les tâches de l'équipe.",
+			'Toute personne qui a accès à ce stockage peut lire et modifier les notes et les tâches de l’équipe.',
 		'The invite you were sent, a link or a code':
-			"L'invitation que vous avez reçue, un lien ou un code",
-		'Read the invite': "Lire l'invitation",
+			'L’invitation que vous avez reçue, un lien ou un code',
+		'Read the invite': 'Lire l’invitation',
 		'Join {team}': 'Rejoindre {team}',
 		'This team keeps its notes in a shared folder called “{folder}”. Make sure it has been shared with you and that your sync app has it, then pick it.':
-			"Cette équipe conserve ses notes dans un dossier partagé nommé « {folder} ». Vérifiez qu'il a été partagé avec vous et que votre application de synchronisation l'a, puis choisissez-le.",
+			'Cette équipe conserve ses notes dans un dossier partagé nommé « {folder} ». Vérifiez qu’il a été partagé avec vous et que votre application de synchronisation l’a, puis choisissez-le.',
 		'This team keeps its notes with the connector at {url}. Connect it under Connectors with your own account first, then pick it here.':
-			"Cette équipe conserve ses notes avec la connexion à {url}. Connectez-la d'abord dans Connexions avec votre propre compte, puis choisissez-la ici.",
+			'Cette équipe conserve ses notes avec la connexion à {url}. Connectez-la d’abord dans Connexions avec votre propre compte, puis choisissez-la ici.',
 		'This team keeps its notes in the bucket “{bucket}” at {endpoint}. Enter the key the person who set up the team gave you. Never send a key in a chat.':
-			"Cette équipe conserve ses notes dans le bucket « {bucket} » à l'adresse {endpoint}. Saisissez la clé que vous a donnée la personne qui a créé l'équipe. N'envoyez jamais une clé dans un chat.",
+			'Cette équipe conserve ses notes dans le bucket « {bucket} » à l’adresse {endpoint}. Saisissez la clé que vous a donnée la personne qui a créé l’équipe. N’envoyez jamais une clé dans un chat.',
 		'This team keeps its notes in a folder on the server at {server}. Make sure the folder has been shared with you, then sign in with your own account.':
 			'Cette équipe conserve ses notes dans un dossier sur le serveur {server}. Vérifiez que le dossier a été partagé avec vous, puis connectez-vous avec votre propre compte.',
 		'This team keeps its notes in the folder “{folder}” on the Nextcloud at {server}. Make sure it has been shared with you, then sign in with your own account.':
-			"Cette équipe conserve ses notes dans le dossier « {folder} » sur le Nextcloud {server}. Vérifiez qu'il a été partagé avec vous, puis connectez-vous avec votre propre compte.",
+			'Cette équipe conserve ses notes dans le dossier « {folder} » sur le Nextcloud {server}. Vérifiez qu’il a été partagé avec vous, puis connectez-vous avec votre propre compte.',
 		'{label}: {used} of {limit}, full': '{label} : {used} sur {limit}, plein',
 		'{label}: {used} of {limit}, nearly full': '{label} : {used} sur {limit}, presque plein',
 		'{label}: {used} of {limit}': '{label} : {used} sur {limit}',
-		'All team notes, in MB': "Toutes les notes de l'équipe, en Mo",
-		'One team note, in KB': "Une note de l'équipe, en Ko",
-		'All team tasks and jobs, in MB': "Toutes les tâches et missions de l'équipe, en Mo",
+		'All team notes, in MB': 'Toutes les notes de l’équipe, en Mo',
+		'One team note, in KB': 'Une note de l’équipe, en Ko',
+		'All team tasks and jobs, in MB': 'Toutes les tâches et tâches planifiées de l’équipe, en Mo',
 		'Save limits': 'Enregistrer les limites',
 		Name: 'Nom',
-		'Suggest to the team': "Suggérer à l'équipe",
+		'Suggest to the team': 'Suggérer à l’équipe',
 		'Everyone who has this folder can read and change every team note and task. Who has it is set in your sync app, not here: to remove someone, stop sharing the folder with them. Changes reach the others while their sync app runs.':
-			"Toute personne qui a ce dossier peut lire et modifier chaque note et chaque tâche de l'équipe. Qui l'a se règle dans votre application de synchronisation, pas ici : pour retirer quelqu'un, arrêtez de partager le dossier avec cette personne. Les changements parviennent aux autres tant que leur application de synchronisation fonctionne.",
+			'Toute personne qui a ce dossier peut lire et modifier chaque note et chaque tâche de l’équipe. Qui l’a se règle dans votre application de synchronisation, pas ici : pour retirer quelqu’un, arrêtez de partager le dossier avec cette personne. Les changements parviennent aux autres tant que leur application de synchronisation fonctionne.',
 		'Everyone with a key to this bucket can read and change every team note and task. Keys are made and taken back with your storage provider, not here.':
-			"Toute personne qui a une clé de ce bucket peut lire et modifier chaque note et chaque tâche de l'équipe. Les clés se créent et se retirent chez votre fournisseur de stockage, pas ici.",
+			'Toute personne qui a une clé de ce bucket peut lire et modifier chaque note et chaque tâche de l’équipe. Les clés se créent et se retirent chez votre fournisseur de stockage, pas ici.',
 		'Everyone the folder on the server is shared with can read and change every team note and task. Sharing is set on the server, not here.':
-			"Toute personne avec qui le dossier du serveur est partagé peut lire et modifier chaque note et chaque tâche de l'équipe. Le partage se règle sur le serveur, pas ici.",
+			'Toute personne avec qui le dossier du serveur est partagé peut lire et modifier chaque note et chaque tâche de l’équipe. Le partage se règle sur le serveur, pas ici.',
 		"Who can read and change the team's notes is decided by the connector's service.":
-			"Qui peut lire et modifier les notes de l'équipe est décidé par le service de la connexion.",
-		'Share the folder with them first.': "Partagez d'abord le dossier avec cette personne.",
+			'Qui peut lire et modifier les notes de l’équipe est décidé par le service de la connexion.',
+		'Share the folder with them first.': 'Partagez d’abord le dossier avec cette personne.',
 		'Give them a key for the bucket first, by a safer way than a chat.':
-			"Donnez d'abord à cette personne une clé du bucket, par un moyen plus sûr qu'un chat.",
+			'Donnez d’abord à cette personne une clé du bucket, par un moyen plus sûr qu’un chat.',
 		'Share the folder on the server with them first.':
-			"Partagez d'abord le dossier du serveur avec cette personne.",
+			'Partagez d’abord le dossier du serveur avec cette personne.',
 		'They need their own account with the service.':
 			'Cette personne a besoin de son propre compte sur le service.',
 		'in the shared folder {path}': 'dans le dossier partagé {path}',
 		'by the connector {name}': 'par la connexion {name}',
 		'by the connector that was removed': 'par la connexion qui a été supprimée',
-		'in the bucket {bucket} at {endpoint}': "dans le bucket {bucket} à l'adresse {endpoint}",
+		'in the bucket {bucket} at {endpoint}': 'dans le bucket {bucket} à l’adresse {endpoint}',
 		'on {url}': 'sur {url}',
 		'Someone in the team changed the team settings meanwhile. Check them and save again.':
-			"Quelqu'un de l'équipe a modifié entre-temps les réglages de l'équipe. Vérifiez-les et enregistrez à nouveau.",
+			'Quelqu’un de l’équipe a modifié entre-temps les réglages de l’équipe. Vérifiez-les et enregistrez à nouveau.',
 		'Could not copy. Select the text and copy it yourself.':
-			"La copie n'a pas fonctionné. Sélectionnez le texte et copiez-le vous-même.",
+			'La copie n’a pas fonctionné. Sélectionnez le texte et copiez-le vous-même.',
 		'Another team': 'Une autre équipe',
 		'Back to {name}': 'Retour à {name}',
 		'Back to your team': 'Retour à votre équipe',
@@ -3634,50 +4459,50 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Switch to it': 'Basculer vers celle-ci',
 		OK: 'OK',
 		'When the app tested this storage, it did not refuse to save over a note that had changed. If two people save the same note at once, the last save wins without a warning.':
-			"Lors du test de ce stockage, l'application n'a pas refusé d'enregistrer par-dessus une note qui avait changé. Si deux personnes enregistrent la même note en même temps, le dernier enregistrement l'emporte sans avertissement.",
+			'Lors du test de ce stockage, l’application n’a pas refusé d’enregistrer par-dessus une note qui avait changé. Si deux personnes enregistrent la même note en même temps, le dernier enregistrement l’emporte sans avertissement.',
 		'Choose the folder again': 'Choisir à nouveau le dossier',
-		'Invite someone': "Inviter quelqu'un",
+		'Invite someone': 'Inviter quelqu’un',
 		'The invite only says where the team is, never a password or key.':
-			"L'invitation indique seulement où se trouve l'équipe, jamais un mot de passe ni une clé.",
+			'L’invitation indique seulement où se trouve l’équipe, jamais un mot de passe ni une clé.',
 		'Link copied': 'Lien copié',
 		'Copy link': 'Copier le lien',
 		'Code copied': 'Code copié',
 		'Copy code': 'Copier le code',
 		Space: 'Espace',
-		'Team notes': "Notes de l'équipe",
-		'Team tasks': "Tâches de l'équipe",
+		'Team notes': 'Notes de l’équipe',
+		'Team tasks': 'Tâches de l’équipe',
 		'These team tasks cannot be read and are left out: {names}.':
-			"Ces tâches de l'équipe ne peuvent pas être lues et sont laissées de côté : {names}.",
+			'Ces tâches de l’équipe ne peuvent pas être lues et sont laissées de côté : {names}.',
 		"The limits and the suggested connectors are set by the connector's service.":
 			'Les limites et les connexions suggérées sont définies par le service de la connexion.',
-		'Connectors the team suggests': "Connexions suggérées par l'équipe",
-		'None yet.': "Aucune pour l'instant.",
+		'Connectors the team suggests': 'Connexions suggérées par l’équipe',
+		'None yet.': 'Aucune pour l’instant.',
 		'You have not connected {names} yet. Each person signs in with their own account.':
-			"Vous n'avez pas encore connecté {names}. Chaque personne se connecte avec son propre compte.",
+			'Vous n’avez pas encore connecté {names}. Chaque personne se connecte avec son propre compte.',
 		'Your teams': 'Vos équipes',
 		"The active team's notes and tasks are the ones the assistant uses. Switching changes nothing in any team, and your own notes stay the same.":
-			"L'assistant utilise les notes et les tâches de l'équipe active. Changer d'équipe ne modifie rien dans aucune équipe, et vos propres notes restent les mêmes.",
+			'L’assistant utilise les notes et les tâches de l’équipe active. Changer d’équipe ne modifie rien dans aucune équipe, et vos propres notes restent les mêmes.',
 		'A team not read yet': 'Une équipe pas encore lue',
 		Active: 'Active',
 		'Join or set up another team': 'Rejoindre ou créer une autre équipe',
 		Leave: 'Quitter',
 		'Stops using this team on this computer. Its notes and tasks stay where they are, and your own notes stay with you.':
-			"Arrête d'utiliser cette équipe sur cet ordinateur. Ses notes et ses tâches restent là où elles sont, et vos propres notes restent avec vous.",
+			'Arrête d’utiliser cette équipe sur cet ordinateur. Ses notes et ses tâches restent là où elles sont, et vos propres notes restent avec vous.',
 		'Leave this team': 'Quitter cette équipe',
 		'This computer has {ram} GB of memory and {disk} of free disk. Models run here and nothing you type leaves this computer.':
-			"Cet ordinateur a {ram} Go de mémoire et {disk} d'espace disque libre. Les modèles tournent ici et rien de ce que vous écrivez ne quitte cet ordinateur.",
+			'Cet ordinateur a {ram} Go de mémoire et {disk} d’espace disque libre. Les modèles tournent ici et rien de ce que vous écrivez ne quitte cet ordinateur.',
 		'The model folder is not available, so its models cannot be used. Connect its drive, or choose another folder.':
-			"Le dossier des modèles n'est pas disponible, ses modèles ne peuvent donc pas être utilisés. Connectez son disque ou choisissez un autre dossier.",
+			'Le dossier des modèles n’est pas disponible, ses modèles ne peuvent donc pas être utilisés. Connectez son disque ou choisissez un autre dossier.',
 		'Kept in {folder}': 'Conservés dans {folder}',
 		'Change folder': 'Changer de dossier',
 		'Use the usual folder': 'Utiliser le dossier habituel',
 		'Only {ram} GB of memory is free right now. Close other programs if the model is slow to start.':
-			"Seuls {ram} Go de mémoire sont libres pour le moment. Fermez d'autres programmes si le modèle démarre lentement.",
+			'Seuls {ram} Go de mémoire sont libres pour le moment. Fermez d’autres programmes si le modèle démarre lentement.',
 		'Recommended for this computer': 'Recommandé pour cet ordinateur',
 		'{vendor} · {license} · {size} · needs {ram} GB of memory':
 			'{vendor} · {license} · {size} · nécessite {ram} Go de mémoire',
 		'This computer has less memory than this model needs. It may be very slow.':
-			"Cet ordinateur a moins de mémoire que ce modèle n'en demande. Il risque d'être très lent.",
+			'Cet ordinateur a moins de mémoire que ce modèle n’en demande. Il risque d’être très lent.',
 		'Checking the file…': 'Vérification du fichier…',
 		'{received} of {total}': '{received} sur {total}',
 		'Use this model': 'Utiliser ce modèle',
@@ -3686,36 +4511,454 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Discard download': 'Abandonner le téléchargement',
 		'Or use a model server you run': 'Ou utilisez un serveur du modèle que vous gérez',
 		'Anything that speaks the chat completions format, such as Ollama on this computer. If the address is not on this computer, what you type goes there.':
-			"Tout ce qui comprend le format « chat completions », comme Ollama sur cet ordinateur. Si l'adresse n'est pas sur cet ordinateur, ce que vous écrivez y est envoyé.",
+			'Tout ce qui comprend le format « chat completions », comme Ollama sur cet ordinateur. Si l’adresse n’est pas sur cet ordinateur, ce que vous écrivez y est envoyé.',
 		Answers: 'Réponses',
 		'Show each answer when it is complete': 'Afficher chaque réponse une fois terminée',
 		'Instead of watching it being written. It takes no longer either way.':
-			"Au lieu de la voir s'écrire. Cela ne prend pas plus de temps dans les deux cas.",
+			'Au lieu de la voir s’écrire. Cela ne prend pas plus de temps dans les deux cas.',
 		'Model name': 'Nom du modèle',
 		'Key, if it needs one': 'Clé, si le serveur en demande une',
 		Update: 'Mettre à jour',
 		'Use this server': 'Utiliser ce serveur',
 		'Shared with everyone in your team. The assistant reads the ones that fit your question.':
-			"Partagées avec toute votre équipe. L'assistant lit celles qui correspondent à votre question.",
-		'No team notes yet.': "Pas encore de notes d'équipe.",
+			'Partagées avec toute votre équipe. L’assistant lit celles qui correspondent à votre question.',
+		'No team notes yet.': 'Pas encore de notes d’équipe.',
 		'a copy your sync app made when two people changed a note at once: compare it, then delete one':
 			'une copie faite par votre application de synchronisation quand deux personnes ont modifié une note en même temps : comparez-les, puis supprimez-en une',
 		'Someone in the team changed this note since you opened it. Their version:':
-			"Quelqu'un de l'équipe a modifié cette note depuis que vous l'avez ouverte. Sa version :",
+			'Quelqu’un de l’équipe a modifié cette note depuis que vous l’avez ouverte. Sa version :',
 		'Keep theirs': 'Garder la leur',
 		'Save mine over it': 'Enregistrer la mienne par-dessus',
 		'Move to my notes': 'Déplacer vers mes notes',
 		'Notes the assistant reads at the start of a conversation. They are plain Markdown files on this computer, and it asks you before saving one.':
-			"Notes que l'assistant lit au début d'une conversation. Ce sont de simples fichiers Markdown sur cet ordinateur, et il vous demande avant d'en enregistrer une.",
+			'Notes que l’assistant lit au début d’une conversation. Ce sont de simples fichiers Markdown sur cet ordinateur, et il vous demande avant d’en enregistrer une.',
 		'My notes': 'Mes notes',
 		'No notes yet.': 'Pas encore de notes.',
 		'This note needs a name that has letters or digits.':
-			"Cette note a besoin d'un nom contenant des lettres ou des chiffres.",
+			'Cette note a besoin d’un nom contenant des lettres ou des chiffres.',
 		'The team already has a note with this name. Rename yours first.':
-			"L'équipe a déjà une note portant ce nom. Renommez d'abord la vôtre.",
-		'Move to the team': "Déplacer vers l'équipe",
+			'L’équipe a déjà une note portant ce nom. Renommez d’abord la vôtre.',
+		'Move to the team': 'Déplacer vers l’équipe',
 		'You already have a note with this name. Rename one first.':
-			"Vous avez déjà une note portant ce nom. Renommez-en une d'abord.",
+			'Vous avez déjà une note portant ce nom. Renommez-en une d’abord.',
+		Task: 'Tâche',
+		Job: 'Tâche planifiée',
+		'{kind} made in this chat': '{kind} créé dans ce chat',
+		'Saved as {title}': 'Enregistré sous {title}',
+		'Open in Jobs': 'Ouvrir dans les tâches planifiées',
+		'Open in Tasks': 'Ouvrir dans Tâches',
+		For: 'Pour',
+		'Asks for': 'Demande',
+		Uses: 'Utilise',
+		'Your connected tools too': 'Aussi vos outils connectés',
+		'Only these tools: {tools}': 'Seulement ces outils : {tools}',
+		'Gives the task': 'Donne à la tâche',
+		'Runs for': 'S’exécute pour',
+		'The whole team': 'Toute l’équipe',
+		'New task': 'Nouvelle tâche',
+		'{kind} being made in this chat': '{kind} en cours de création dans ce chat',
+		'Changes not saved yet': 'Modifications pas encore enregistrées',
+		'Draft, not saved yet': 'Brouillon, pas encore enregistré',
+		'What the assistant will do': 'Ce que l’assistant fera',
+		'Still to say: {items}.': 'Reste à préciser : {items}.',
+		'Save the changes': 'Enregistrer les modifications',
+		'Open in the form': 'Ouvrir dans le formulaire',
+		'For example: every Monday morning, look for new funding for our water projects and put it in a note.':
+			'Par exemple : chaque lundi matin, cherche de nouveaux financements pour nos projets sur l’eau et mets-les dans une note.',
+		"For example: check a funder's web page and tell me what changed since last time.":
+			'Par exemple : vérifie la page web d’un bailleur et dis-moi ce qui a changé depuis la dernière fois.',
+		'New job': 'Nouvelle tâche planifiée',
+		'Fill it in myself': 'Le remplir moi-même',
+		Start: 'Démarrer',
+		'Tell me what you want': 'Dites-moi ce que vous voulez',
+		'A chat opens where we make it together. You see it above the chat as it takes shape, and nothing is saved until you say so.':
+			'Un chat s’ouvre où nous le créons ensemble. Vous le voyez au-dessus du chat à mesure qu’il prend forme, et rien n’est enregistré tant que vous ne le dites pas.',
+		'A note name cannot start with a dot or hold two in a row.':
+			'Un nom de note ne peut pas commencer par un point ni en contenir deux à la suite.',
+		'That note name is too long. Shorten it.': 'Ce nom de note est trop long. Raccourcissez-le.',
+		Monday: 'lundi',
+		Tuesday: 'mardi',
+		Wednesday: 'mercredi',
+		Thursday: 'jeudi',
+		Friday: 'vendredi',
+		Saturday: 'samedi',
+		Sunday: 'dimanche',
+		'There are no ready-made tasks to run on a schedule.':
+			'Il n’y a aucune tâche prête à l’emploi à exécuter selon un calendrier.',
+		'Change {title}': 'Modifier {title}',
+		'Change the job': 'Modifier la tâche planifiée',
+		'Make the job': 'Créer la tâche planifiée',
+		'Pick the task this job runs.': 'Choisissez la tâche que cette tâche planifiée exécute.',
+		"A job for the team cannot run one of your own tasks: the others' computers do not have it.":
+			'Une tâche planifiée pour l’équipe ne peut pas exécuter l’une de vos propres tâches : les ordinateurs des autres ne l’ont pas.',
+		'Write what the task needs: {ask}.': 'Indiquez ce dont la tâche a besoin : {ask}.',
+		'Give the day of the month as a number from 1 to 28.':
+			'Indiquez le jour du mois sous forme de nombre de 1 à 28.',
+		'Give the time as hours and minutes, such as 09:00.':
+			'Indiquez l’heure en heures et minutes, par exemple 09:00.',
+		'Choose the folder the results go to.': 'Choisissez le dossier où vont les résultats.',
+		'Pick the connector tool and the field the result goes into.':
+			'Choisissez l’outil de la connexion et le champ où va le résultat.',
+		'Fill in {fields}.': 'Renseignez {fields}.',
+		'Pick the tool it sends with, and who it sends to.':
+			'Choisissez l’outil d’envoi et les destinataires.',
+		'{task} (not here now: pick a task)': '{task} (introuvable : choisissez une tâche)',
+		'(your team)': '(votre équipe)',
+		'(yours)': '(la vôtre)',
+		'Jobs for the whole team need its storage on S3 or WebDAV: a synced folder or a connector cannot make sure only one computer runs each date.':
+			'Les tâches planifiées pour toute l’équipe nécessitent un stockage sur S3 ou WebDAV : un dossier synchronisé ou une connexion ne peut pas garantir qu’un seul ordinateur exécute chaque échéance.',
+		'Just me, on this computer': 'Moi seulement, sur cet ordinateur',
+		"The team, on whichever member's computer is on":
+			'L’équipe, sur l’ordinateur du membre qui est allumé',
+		'What the task needs': 'Ce dont la tâche a besoin',
+		'Every day': 'Tous les jours',
+		'Every week': 'Toutes les semaines',
+		'Every month': 'Tous les mois',
+		On: 'Le',
+		'On day': 'Le jour',
+		At: 'À',
+		"{schedule} ({zone} time), on the first team member's computer that has this app open. Everyone in the team sees the job and its results.":
+			'{schedule} (heure : {zone}), sur l’ordinateur du premier membre de l’équipe qui a cette application ouverte. Toute l’équipe voit la tâche et ses résultats.',
+		'{schedule}, while this app is open. A time missed while the computer was off runs once when it is back.':
+			'{schedule}, tant que cette application est ouverte. Une échéance manquée pendant que l’ordinateur était éteint s’exécute une fois au redémarrage.',
+		'Write the result to': 'Écrire le résultat dans',
+		"The team's notes": 'Les notes de l’équipe',
+		"The team's notes (that team is not open)":
+			'Les notes de l’équipe (cette équipe n’est pas ouverte)',
+		'A new file in a folder': 'Un nouveau fichier dans un dossier',
+		'A connector tool': 'Un outil d’une connexion',
+		'No folder chosen yet': 'Aucun dossier choisi pour l’instant',
+		'Choose another folder': 'Choisir un autre dossier',
+		'Choose a folder…': 'Choisir un dossier…',
+		'Connector tool': 'Outil de la connexion',
+		'File name': 'Nom du fichier',
+		'Team note': 'Note d’équipe',
+		Note: 'Note',
+		'Each run writes a new file, never over one that is there.':
+			'Chaque exécution écrit un nouveau fichier, jamais par-dessus un fichier existant.',
+		'Each run calls this tool once, with what you fill in here and the result.':
+			'Chaque exécution appelle cet outil une fois, avec ce que vous renseignez ici et le résultat.',
+		'Each run replaces that note.': 'Chaque exécution remplace cette note.',
+		'Put {token} in the name to keep one per run.':
+			'Mettez {token} dans le nom pour en conserver une par exécution.',
+		'If the assistant asks to change anything else, such as something in a connected service, nothing happens until you allow it.':
+			'Si l’assistant demande à modifier autre chose, par exemple quelque chose dans un service connecté, rien ne se passe tant que vous ne l’autorisez pas.',
+		'When it wants to send something to people':
+			'Quand il veut envoyer quelque chose à des personnes',
+		'Ask me before sending': 'Me demander avant d’envoyer',
+		'Send on its own, only to people I set here':
+			'Envoyer seul, uniquement aux personnes que j’indique ici',
+		'No connector offers a tool that sends to people, with a field that says who.':
+			'Aucune connexion ne propose d’outil qui envoie à des personnes avec un champ indiquant à qui.',
+		'It sends with': 'Il envoie avec',
+		'It sends on its own only with this tool, only to these, and only when the checks found nothing in that run. Anything else waits for you.':
+			'Il n’envoie seul qu’avec cet outil, qu’à ces personnes, et seulement quand les contrôles n’ont rien trouvé lors de cette exécution. Tout le reste attend votre accord.',
+		'This tool has no field that says who it sends to. Pick another, or let it ask.':
+			'Cet outil n’a aucun champ indiquant à qui il envoie. Choisissez-en un autre, ou laissez-le demander.',
+		'Start NGOmate for this job when the app is closed':
+			'Démarrer NGOmate pour cette tâche lorsque l’application est fermée',
+		"On this computer only. At the job's time NGOmate opens without a window, runs it, and closes again. The computer has to be on.":
+			'Sur cet ordinateur uniquement. À l’heure de la tâche, NGOmate s’ouvre sans fenêtre, l’exécute puis se referme. L’ordinateur doit être allumé.',
+		"The connectors' tools could not be read: {problem}":
+			'Les outils des connexions n’ont pas pu être lus : {problem}',
+		"Reading the connectors' tools…": 'Lecture des outils des connexions…',
+		'No connector offers a tool. Add one under Connectors first.':
+			'Aucune connexion ne propose d’outil. Ajoutez-en d’abord une sous Connexions.',
+		'Pick a tool': 'Choisir un outil',
+		'The result goes into': 'Le résultat va dans',
+		'Pick a field': 'Choisir un champ',
+		'(if you like)': '(si vous le souhaitez)',
+		'No model chosen yet': 'Aucun modèle choisi pour l’instant',
+		'{model} · your model server': '{model} · votre serveur du modèle',
+		'{model} · on this computer': '{model} · sur cet ordinateur',
+		'You and your team': 'Vous et votre équipe',
+		'No name yet': 'Pas encore de nom',
+		'Change your name': 'Modifier votre nom',
+		'Add your name': 'Ajouter votre nom',
+		Team: 'Équipe',
+		'No team, just me': 'Pas d’équipe, juste moi',
+		'Join or set up another team…': 'Rejoindre ou créer une autre équipe…',
+		'Set up or join a team…': 'Créer ou rejoindre une équipe…',
+		'Could not copy. Copy it under Settings, Teams.':
+			'Copie impossible. Copiez-le sous Paramètres, Équipes.',
+		'Invite link copied': 'Lien d’invitation copié',
+		'Copy invite link': 'Copier le lien d’invitation',
+		'Make the task': 'Créer la tâche',
+		'Give the task a name.': 'Donnez un nom à la tâche.',
+		'Say in a line what the task is for.': 'Dites en une ligne à quoi sert la tâche.',
+		'Say what the task asks for before it starts.':
+			'Dites ce que la tâche demande avant de commencer.',
+		'Write what the assistant should do.': 'Écrivez ce que l’assistant doit faire.',
+		'What it is for': 'À quoi elle sert',
+		'Checks funder pages for anything new':
+			'Vérifie les pages des bailleurs pour détecter toute nouveauté',
+		'What it asks you for before it starts': 'Ce qu’elle vous demande avant de commencer',
+		'The funders and their web pages': 'Les bailleurs et leurs pages web',
+		'What the assistant should do': 'Ce que l’assistant doit faire',
+		'It may use': 'Elle peut utiliser',
+		'Only what you give it': 'Seulement ce que vous lui donnez',
+		'Keep it for': 'Garder pour',
+		'Just me': 'Moi seul',
+		'The team': 'L’équipe',
+		'Everyone in the team sees it and can change it. After a change, each member reads it before it runs.':
+			'Tout le monde dans l’équipe la voit et peut la modifier. Après une modification, chaque membre la lit avant son exécution.',
+		'You have the newest version.': 'Vous avez la dernière version.',
+		'Could not check for a newer version. Are you online?':
+			'Impossible de rechercher une version plus récente. Êtes-vous en ligne ?',
+		'{app} {version} is ready': '{app} {version} est prête',
+		"What's new": 'Nouveautés',
+		'The update could not be installed. Try again later.':
+			'La mise à jour n’a pas pu être installée. Réessayez plus tard.',
+		'Installing…': 'Installation…',
+		'Installing… {percent}%': 'Installation… {percent} %',
+		'Install and restart': 'Installer et redémarrer',
+		Later: 'Plus tard',
+		'Waiting for {name}': 'En attente de {name}',
+		'another member': 'un autre membre',
+		'Check it': 'À vérifier',
+		'Needs you': 'Vous êtes attendu',
+		'On hold': 'En pause',
+		'({zone} time)': '(heure : {zone})',
+		'Written to the file {name}': 'Écrit dans le fichier {name}',
+		'Sent to {name}': 'Envoyé à {name}',
+		'Written to the team note {name}': 'Écrit dans la note d’équipe {name}',
+		'Written to the note {name}': 'Écrit dans la note {name}',
+		'Writes a new file each run to {folder}.':
+			'Écrit un nouveau fichier à chaque exécution dans {folder}.',
+		'Writes its result with {name}.': 'Écrit son résultat avec {name}.',
+		'Sends on its own with {tool} to {to}.': 'Envoie de lui-même avec {tool} à {to}.',
+		'{title} (team)': '{title} (équipe)',
+		"This job's file cannot be used: {problem} Delete it to remove it.":
+			'Le fichier de cette tâche planifiée est inutilisable : {problem} Supprimez-le pour la retirer.',
+		'Running now…': 'En cours d’exécution…',
+		"Running on {name}'s computer…": 'S’exécute sur l’ordinateur de {name}…',
+		'Paused. {schedule}.': 'En pause. {schedule}.',
+		'Could not run: {problem} Tries again {time}.':
+			'Exécution impossible : {problem} Nouvel essai {time}.',
+		'{schedule}. Next: {time}.': '{schedule}. Prochaine : {time}.',
+		'Open its latest result': 'Ouvrir son dernier résultat',
+		'Open the notes it writes': 'Ouvrir les notes qu’elle écrit',
+		'No result yet': 'Pas encore de résultat',
+		'Run now (another job is running)':
+			'Exécuter maintenant (une autre tâche planifiée est en cours)',
+		'Running now': 'En cours d’exécution',
+		"Running on {name}'s computer": 'S’exécute sur l’ordinateur de {name}',
+		'Run now': 'Exécuter maintenant',
+		Resume: 'Reprendre',
+		'Delete for the whole team…': 'Supprimer pour toute l’équipe…',
+		'Read the changed task': 'Lire la tâche modifiée',
+		'Wanted to send: {change}': 'Voulait envoyer : {change}',
+		'Asked to change: {change}': 'A demandé à modifier : {change}',
+		'Allow {tool}': 'Autoriser {tool}',
+		"Don't allow {tool}": 'Ne pas autoriser {tool}',
+		'Asked to change: {change}. Waiting for {name}.':
+			'A demandé à modifier : {change}. En attente de {name}.',
+		'the member who ran it': 'le membre qui l’a exécuté',
+		new: 'nouveau',
+		'Written to {name}': 'Écrit dans {name}',
+		'{title} needs a connected tool. Add one under Connectors, such as a search service or Action Network Worldwide.':
+			'{title} a besoin d’un outil connecté. Ajoutez-en un sous Connexions, par exemple un service de recherche ou Action Network Worldwide.',
+		'The note name (the job\'s name, if no note is given) cannot hold any of / \\ : * ? " < > |.':
+			'Le nom de la note (le nom de la tâche planifiée, si aucune note n’est indiquée) ne peut contenir aucun des caractères / \\ : * ? " < > |.',
+		'No words shown, done after {total}': 'Aucun mot affiché, terminé après {total}',
+		'First words after {first}, done after {total}':
+			'Premiers mots après {first}, terminé après {total}',
+		'Model ready after {time}': 'Modèle prêt après {time}',
+		'Knowledge search: {time}': 'Recherche dans les connaissances : {time}',
+		'The app was out of sight for {time}': 'L’application est restée hors de vue pendant {time}',
+		'Tools: {time}': 'Outils : {time}',
+		'{tool}: {time}': '{tool} : {time}',
+		'{tool}: {time}, {network} of it on the network':
+			'{tool} : {time}, dont {network} sur le réseau',
+		'read {tokens} tokens ({reused} reused)': '{tokens} jetons lus ({reused} réutilisés)',
+		'read {tokens} tokens ({reused} reused) in {time}':
+			'{tokens} jetons lus ({reused} réutilisés) en {time}',
+		'read {tokens} tokens': '{tokens} jetons lus',
+		'read {tokens} tokens in {time}': '{tokens} jetons lus en {time}',
+		'wrote {rate} tokens/s': '{rate} jetons/s écrits',
+		'Model call {n}: {parts}': 'Appel du modèle {n} : {parts}',
+		'Make a job from this conversation.':
+			'Crée une tâche planifiée à partir de cette conversation.',
+		'Make a task from this conversation.': 'Crée une tâche à partir de cette conversation.',
+		'{name}: a folder cannot be attached, only files.':
+			'{name} : un dossier ne peut pas être joint, seulement des fichiers.',
+		'This file is too large to read.': 'Ce fichier est trop volumineux pour être lu.',
+		'This message holds an email address and a phone number, which may say who someone is.':
+			'Ce message contient une adresse e-mail et un numéro de téléphone, qui peuvent révéler l’identité d’une personne.',
+		'This message holds an email address, which may say who someone is.':
+			'Ce message contient une adresse e-mail, qui peut révéler l’identité d’une personne.',
+		'This message holds a phone number, which may say who someone is.':
+			'Ce message contient un numéro de téléphone, qui peut révéler l’identité d’une personne.',
+		'Your AI-use policy treats personal data differently, but this conversation does not count as personal.':
+			'Votre politique d’usage de l’IA traite les données personnelles différemment, mais cette conversation n’est pas comptée comme personnelle.',
+		Use: 'Utiliser',
+		'Choose a model first, under Model.': 'Choisissez d’abord un modèle, sous Modèle.',
+		'This app cannot run a local model. Choose a model server under Model.':
+			'Cette application ne peut pas exécuter de modèle local. Choisissez un serveur du modèle, sous Modèle.',
+		Someone: 'Quelqu’un',
+		'This chat could not be read.': 'Cette conversation n’a pas pu être lue.',
+		'No team is open now, so the task cannot be saved for it.':
+			'Aucune équipe n’est ouverte pour le moment, la tâche ne peut donc pas être enregistrée pour elle.',
+		'This task is not in the open team any more. Open that team, or make it again as a new task.':
+			'Cette tâche n’est plus dans l’équipe ouverte. Ouvrez cette équipe, ou créez-la à nouveau comme nouvelle tâche.',
+		'Someone in the team changed this task meanwhile. Open it again and redo the change.':
+			'Quelqu’un de l’équipe a modifié cette tâche entre-temps. Ouvrez-la à nouveau et refaites la modification.',
+		'Someone in the team has just made a task of that name. Give this one another name.':
+			'Quelqu’un de l’équipe vient de créer une tâche portant ce nom. Donnez un autre nom à celle-ci.',
+		'This task is not there any more.': 'Cette tâche n’existe plus.',
+		'This job is not there any more.': 'Cette tâche planifiée n’existe plus.',
+		'Say what the task needs.': 'Indiquez ce dont la tâche a besoin.',
+		'The task this job runs is not there. Pick another.':
+			'La tâche que cette tâche planifiée exécute n’existe pas. Choisissez-en une autre.',
+		"A job for the team cannot run one of your own tasks: the others' computers do not have it. Save the task for the team first.":
+			'Une tâche planifiée pour l’équipe ne peut pas exécuter l’une de vos propres tâches : les ordinateurs des autres ne l’ont pas. Enregistrez d’abord la tâche pour l’équipe.',
+		'the task': 'la tâche',
+		'The task for this job': 'La tâche pour cette tâche planifiée',
+		'Changing {title}': 'Modification de {title}',
+		'Copy of {title}': 'Copie de {title}',
+		'{title} (copy)': '{title} (copie)',
+		'Someone in the team changed the team settings meanwhile. Try again.':
+			'Quelqu’un de l’équipe a modifié les réglages de l’équipe entre-temps. Réessayez.',
+		'Run it': 'L’exécuter',
+		'Someone in your team changed this task since you last ran it.':
+			'Quelqu’un de votre équipe a modifié cette tâche depuis la dernière fois que vous l’avez exécutée.',
+		'This task comes from your team. Anyone in the team can change it.':
+			'Cette tâche vient de votre équipe. Toute personne de l’équipe peut la modifier.',
+		'Read what it tells the assistant to do before running it.':
+			'Lisez ce qu’elle demande à l’assistant de faire avant de l’exécuter.',
+		'Not saved': 'Non enregistré',
+		'Delete it': 'La supprimer',
+		'Delete {title}?': 'Supprimer {title} ?',
+		'this task': 'cette tâche',
+		'{jobs} runs this task. Delete or change that job first.':
+			'{jobs} exécute cette tâche. Supprimez ou modifiez d’abord cette tâche planifiée.',
+		'{jobs} run this task. Delete or change those jobs first.':
+			'{jobs} exécutent cette tâche. Supprimez ou modifiez d’abord ces tâches planifiées.',
+		'It is deleted from this computer and cannot be brought back. Chats that used it stay.':
+			'Elle est supprimée de cet ordinateur et ne peut pas être récupérée. Les conversations qui l’ont utilisée restent.',
+		'Run the job with it': 'Exécuter la tâche planifiée avec elle',
+		'Someone in your team changed the task the job "{job}" runs. Read what it tells the assistant to do before the job runs it.':
+			'Quelqu’un de votre équipe a modifié la tâche que la tâche planifiée « {job} » exécute. Lisez ce qu’elle demande à l’assistant de faire avant que la tâche planifiée ne l’exécute.',
+		'Someone in your team changed the task this job runs. Read what it tells the assistant to do before the job runs it.':
+			'Quelqu’un de votre équipe a modifié la tâche que cette tâche planifiée exécute. Lisez ce qu’elle demande à l’assistant de faire avant que la tâche planifiée ne l’exécute.',
+		'The task is not in this team any more.': 'La tâche n’est plus dans cette équipe.',
+		'this job': 'cette tâche planifiée',
+		'Delete it for the team': 'La supprimer pour l’équipe',
+		'It is deleted for everyone in the team, with the list of its runs and the chats of the runs this computer made, and cannot be brought back. The notes it wrote stay.':
+			'Elle est supprimée pour toute l’équipe, avec la liste de ses exécutions et les conversations des exécutions faites par cet ordinateur, et ne peut pas être récupérée. Les notes qu’elle a écrites restent.',
+		'It could not be read.': 'Cela n’a pas pu être lu.',
+		'That did not work.': 'Cela n’a pas fonctionné.',
+		'the new task: a name': 'la nouvelle tâche : un nom',
+		'the new task: what it is for': 'la nouvelle tâche : à quoi elle sert',
+		'the new task: what it asks for': 'la nouvelle tâche : ce qu’elle demande',
+		'the new task: what it should do': 'la nouvelle tâche : ce qu’elle doit faire',
+		'a name': 'un nom',
+		'what it is for': 'à quoi elle sert',
+		'what it asks for': 'ce qu’elle demande',
+		'what it should do': 'ce qu’elle doit faire',
+		'which task it runs': 'quelle tâche elle exécute',
+		'what the task needs': 'ce dont la tâche a besoin',
+		'when it runs': 'quand elle s’exécute',
+		'Filling in as we talk.': 'Se remplit au fil de la conversation.',
+		'runs {task}': 'exécute {task}',
+		'writes to the team note {note}': 'écrit dans la note d’équipe {note}',
+		'writes to the note {note}': 'écrit dans la note {note}',
+		'Not sent: your AI-use policy never uses {words}, and this conversation holds it.':
+			'Non envoyé : votre politique d’usage de l’IA n’utilise jamais {words}, et cette conversation en contient.',
+		'Not sent: your AI-use policy never lets {words} leave this computer, and this conversation holds it.':
+			'Non envoyé : votre politique d’usage de l’IA ne laisse jamais {words} quitter cet ordinateur, et cette conversation en contient.',
+		'Not called: this conversation holds data your AI-use policy keeps on this computer. Answer from what you have.':
+			'Non appelé : cette conversation contient des données que votre politique d’usage de l’IA garde sur cet ordinateur. Répondez avec ce que vous avez.',
+		'Kept on this computer, as you chose: no connector is called.':
+			'Gardé sur cet ordinateur, comme vous l’avez choisi : aucune connexion n’est appelée.',
+		'Kept on this computer, as you chose: the model on this computer answers and no connector is called.':
+			'Gardé sur cet ordinateur, comme vous l’avez choisi : le modèle de cet ordinateur répond et aucune connexion n’est appelée.',
+		'Watch only: your policy would not send this, as it holds {words}.':
+			'Observation seule : votre politique n’enverrait pas ceci, car cela contient {words}.',
+		'Will not be sent: this conversation holds {words}.':
+			'Ne sera pas envoyé : cette conversation contient {words}.',
+		'Watch only: you would be asked to take out who it is about before it goes to the model server, as it holds {words}.':
+			'Observation seule : on vous demanderait de retirer les personnes concernées avant l’envoi au serveur du modèle, car cela contient {words}.',
+		'Watch only: you would be asked to take out who it is about before it goes to a connector, as it holds {words}.':
+			'Observation seule : on vous demanderait de retirer les personnes concernées avant l’envoi à une connexion, car cela contient {words}.',
+		'Watch only: you would be asked before it goes to the model server, as it holds {words}.':
+			'Observation seule : on vous demanderait confirmation avant l’envoi au serveur du modèle, car cela contient {words}.',
+		'Watch only: you would be asked before it goes to a connector, as it holds {words}.':
+			'Observation seule : on vous demanderait confirmation avant l’envoi à une connexion, car cela contient {words}.',
+		'You will be asked to take out who it is about before it goes to the model server: it holds {words}.':
+			'On vous demandera de retirer les personnes concernées avant l’envoi au serveur du modèle : cela contient {words}.',
+		'You will be asked to take out who it is about before it goes to a connector: it holds {words}.':
+			'On vous demandera de retirer les personnes concernées avant l’envoi à une connexion : cela contient {words}.',
+		'You will be asked before it goes to the model server: it holds {words}.':
+			'On vous demandera confirmation avant l’envoi au serveur du modèle : cela contient {words}.',
+		'You will be asked before it goes to a connector: it holds {words}.':
+			'On vous demandera confirmation avant l’envoi à une connexion : cela contient {words}.',
+		'Watch only: this would stay on this computer, as it holds {words}.':
+			'Observation seule : cela resterait sur cet ordinateur, car cela contient {words}.',
+		'Stays on this computer: it holds {words}, so the local model answers and no connector is called.':
+			'Reste sur cet ordinateur : cela contient {words}, donc le modèle local répond et aucune connexion n’est appelée.',
+		'Watch only: this would call no connector, as it holds {words}.':
+			'Observation seule : cela n’appellerait aucune connexion, car cela contient {words}.',
+		'Calls no connector: it holds {words}.': 'N’appelle aucune connexion : cela contient {words}.',
+		'This job uses a team that is not open now. Open that team for it to run.':
+			'Cette tâche planifiée utilise une équipe qui n’est pas ouverte en ce moment. Ouvrez cette équipe pour qu’elle s’exécute.',
+		'A reminder to do a skill goes to a note or a file of your own. Make the job again with one of those.':
+			'Un rappel pour exécuter une compétence va dans une note ou un fichier qui vous appartient. Recréez la tâche planifiée avec l’un des deux.',
+		'This app cannot write files to a folder. Make the job again with a note.':
+			'Cette application ne peut pas écrire de fichiers dans un dossier. Recréez la tâche planifiée avec une note.',
+		'Someone in your team changed the task this job runs. Read it, then run the job again.':
+			'Quelqu’un de votre équipe a modifié la tâche que cette tâche planifiée exécute. Lisez-la, puis relancez la tâche planifiée.',
+		"A team job writes to the team's notes or a team connector. Make it again with one of those.":
+			'Une tâche planifiée d’équipe écrit dans les notes de l’équipe ou dans une connexion d’équipe. Recréez-la avec l’un des deux.',
+		"This job writes to the team's notes, and no team is open.":
+			'Cette tâche planifiée écrit dans les notes de l’équipe, et aucune équipe n’est ouverte.',
+		'Your AI-use policy kept this run from going ahead.':
+			'Votre politique d’usage de l’IA a empêché cette exécution de se poursuivre.',
+		'The model gave no answer.': 'Le modèle n’a donné aucune réponse.',
+		"Your AI-use policy keeps what this run read on this computer, and the team's notes are kept by a connector, so its result was not written there.":
+			'Votre politique d’usage de l’IA garde sur cet ordinateur ce que cette exécution a lu, et les notes de l’équipe sont conservées par une connexion : son résultat n’y a donc pas été écrit.',
+		'Your AI-use policy keeps what this run read on this computer, so it waits for you instead of going on its own.':
+			'Votre politique d’usage de l’IA garde sur cet ordinateur ce que cette exécution a lu : cela attend donc votre accord au lieu de partir tout seul.',
+		'The checks found something in this run, so it waits for you instead of going on its own.':
+			'Les vérifications ont relevé quelque chose dans cette exécution : cela attend donc votre accord au lieu de partir tout seul.',
+		'It took longer than 30 minutes and was stopped.':
+			'Cela a pris plus de 30 minutes et a été arrêté.',
+		'No connector offers {tool} now.': 'Aucune connexion ne propose {tool} pour le moment.',
+		'{tool} did not work.': '{tool} n’a pas fonctionné.',
+		'Not sent: your AI-use policy asks you first, and this was not confirmed. Send it again to be asked.':
+			'Non envoyé : votre politique d’usage de l’IA vous demande d’abord confirmation, et elle n’a pas été donnée. Envoyez à nouveau pour qu’on vous la redemande.',
+		'Not sent: you chose to keep this conversation on this computer, and no model is downloaded here. Download one under Model.':
+			'Non envoyé : vous avez choisi de garder cette conversation sur cet ordinateur, et aucun modèle n’y est téléchargé. Téléchargez-en un sous Modèle.',
+		'Not sent: your AI-use policy keeps this conversation on this computer, and no model is downloaded here. Download one under Model.':
+			'Non envoyé : votre politique d’usage de l’IA garde cette conversation sur cet ordinateur, et aucun modèle n’y est téléchargé. Téléchargez-en un sous Modèle.',
+		'Not sent: your AI-use policy keeps this conversation on this computer, and this app cannot run a model here.':
+			'Non envoyé : votre politique d’usage de l’IA garde cette conversation sur cet ordinateur, et cette application ne peut pas y exécuter de modèle.',
+		'The model did not answer.': 'Le modèle n’a pas répondu.',
+		'This window cannot use a microphone.': 'Cette fenêtre ne peut pas utiliser de microphone.',
+		'NGOmate may not use the microphone. Allow it under System Settings, Privacy & Security, Microphone.':
+			'NGOmate n’a pas le droit d’utiliser le microphone. Autorisez-le dans Réglages Système, Confidentialité et sécurité, Microphone.',
+		'No microphone was found.': 'Aucun microphone n’a été trouvé.',
+		'The voice model is not downloaded yet.': 'Le modèle vocal n’est pas encore téléchargé.',
+		'Nothing was heard. Speak a little closer to the microphone.':
+			'Rien n’a été entendu. Parlez un peu plus près du microphone.',
+		'No voice model is offered for this computer.':
+			'Aucun modèle vocal n’est proposé pour cet ordinateur.',
+		'Every day at {time}': 'Tous les jours à {time}',
+		'Every {day} at {time}': 'Chaque {day} à {time}',
+		'On day {day} of every month at {time}': 'Le {day} de chaque mois à {time}',
+		'The skill "{name}" is not there any more. If it is gone for good, delete this job and make it again.':
+			'La compétence « {name} » n’existe plus. Si elle a disparu pour de bon, supprimez cette tâche planifiée et recréez-la.',
+		'The task "{name}" is not there. If it is gone for good, delete this job and make it again.':
+			'La tâche « {name} » est introuvable. Si elle a disparu pour de bon, supprimez cette tâche planifiée et recréez-la.',
+		'The reminder could not be written to "{name}": {problem}':
+			'Le rappel n’a pas pu être écrit dans « {name} » : {problem}',
+		'Your AI-use policy keeps what this run read on this computer, so its result was not written to {name}. Make the job write to a note or a file.':
+			'Votre politique d’usage de l’IA garde sur cet ordinateur ce que cette exécution a lu ; son résultat n’a donc pas été écrit dans {name}. Faites écrire la tâche planifiée dans une note ou un fichier.',
+		'The result could not be written to the {where} "{name}": {problem}':
+			'Le résultat n’a pas pu être écrit ({where} « {name} ») : {problem}',
+		file: 'fichier',
+		tool: 'outil',
+		note: 'note',
 	},
 	pt: {
 		Copy: 'Copiar',
@@ -3784,7 +5027,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		About: 'Sobre',
 		Chats: 'Chats',
 		Tasks: 'Tarefas',
-		Jobs: 'Trabalhos',
+		Jobs: 'Agendados',
 		Today: 'Hoje',
 		Yesterday: 'Ontem',
 		'Last 7 days': 'Últimos 7 dias',
@@ -3798,7 +5041,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Looking…': 'Procurando…',
 		'Your conversations will be listed here.': 'Suas conversas aparecerão aqui.',
 		'New task…': 'Nova tarefa…',
-		'New job…': 'Novo trabalho…',
+		'New job…': 'Novo trabalho agendado…',
 		'Reading the links: {done} of {total}': 'Lendo os links: {done} de {total}',
 		'Reading each page for your question: {done} of {total}':
 			'Lendo cada página para sua pergunta: {done} de {total}',
@@ -3822,7 +5065,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		You: 'Você',
 		'Change in chat': 'Mudar na conversa',
 		'Copy and change': 'Copiar e mudar',
-		'Remind me to do this…': 'Lembre-me disso…',
+		'Remind me to do this…': 'Me lembre disso…',
 		'Without formatting marks, ready for a message or an email':
 			'Sem sinais de formatação, pronto para uma mensagem ou um e-mail',
 		'Paste it into a spreadsheet or a document': 'Cole em uma planilha ou um documento',
@@ -3842,7 +5085,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Using {tool}…': 'Usando {tool}…',
 		'As a task you run again': 'Como tarefa para repetir',
 		'As a job on a schedule': 'Como trabalho agendado',
-		'Make a task or job from this': 'Transformar em tarefa ou trabalho',
+		'Make a task or job from this': 'Transformar em tarefa ou trabalho agendado',
 		'Try again': 'Tentar de novo',
 		'Try again?': 'Tentar de novo?',
 		'No model yet, so nothing can be answered.':
@@ -4227,7 +5470,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 			'Tudo fica neste computador enquanto você não adicionar uma conexão. Anexe um documento ou escolha uma tarefa pronta.',
 		'Get to know us': 'Conheça o nosso trabalho',
 		'Your language': 'Seu idioma',
-		'Tell me about your work': 'Fale-me do seu trabalho',
+		'Tell me about your work': 'Me fale do seu trabalho',
 		'Your community, your projects, what you need and what is hard. Paste anything that helps me understand: notes, web links, files. Then I can help you get around.':
 			'Sua comunidade, seus projetos, o que você precisa e o que é difícil. Cole tudo o que me ajude a entender: anotações, links, arquivos. Assim poderei ajudar você.',
 		'A few minutes. Type or speak, in your own language, and skip anything. It stays on this computer.':
@@ -4248,7 +5491,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Send my file': 'Enviar meu arquivo',
 		'Our work': 'Nosso trabalho',
 		'Tell me about your work. What do you do, and where?':
-			'Fale-me do seu trabalho. O que vocês fazem, e onde?',
+			'Me fale do seu trabalho. O que vocês fazem, e onde?',
 		'Everything written for you starts from this.': 'Tudo o que for escrito para você começa aqui.',
 		'Tell me a little more. Where is it, and since when?':
 			'Conte um pouco mais. Onde é, e desde quando?',
@@ -4588,7 +5831,7 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Asks a few plain questions about an idea you have and shapes the answers into a short project: the problem, who it is for, and what changes.':
 			'Faz algumas perguntas simples sobre uma ideia sua e dá forma às respostas em um projeto curto: o problema, para quem é e o que muda.',
 		'Tell me your idea in a few sentences. What would you like to do?':
-			'Conte-me a sua ideia em poucas frases. O que você gostaria de fazer?',
+			'Me conte a sua ideia em poucas frases. O que você gostaria de fazer?',
 		'Everything after this builds on your own words, so say it the way you would tell a neighbour.':
 			'Tudo o que vem depois se apoia nas suas próprias palavras, então diga como contaria a um vizinho.',
 		'What is the problem, and who has it today?': 'Qual é o problema e quem o tem hoje?',
@@ -4946,6 +6189,418 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Move to the team': 'Mover para a equipe',
 		'You already have a note with this name. Rename one first.':
 			'Você já tem uma nota com este nome. Renomeie uma primeiro.',
+		Task: 'Tarefa',
+		Job: 'Trabalho agendado',
+		'{kind} made in this chat': '{kind} criado neste chat',
+		'Saved as {title}': 'Salvo como {title}',
+		'Open in Jobs': 'Abrir em trabalhos agendados',
+		'Open in Tasks': 'Abrir em Tarefas',
+		For: 'Para',
+		'Asks for': 'Pede',
+		Uses: 'Usa',
+		'Your connected tools too': 'Também suas ferramentas conectadas',
+		'Only these tools: {tools}': 'Somente estas ferramentas: {tools}',
+		'Gives the task': 'Dá à tarefa',
+		'Runs for': 'Roda para',
+		'The whole team': 'A equipe toda',
+		'New task': 'Nova tarefa',
+		'{kind} being made in this chat': '{kind} sendo criado neste chat',
+		'Changes not saved yet': 'Alterações ainda não salvas',
+		'Draft, not saved yet': 'Rascunho, ainda não salvo',
+		'What the assistant will do': 'O que o assistente vai fazer',
+		'Still to say: {items}.': 'Falta dizer: {items}.',
+		'Save the changes': 'Salvar as alterações',
+		'Open in the form': 'Abrir no formulário',
+		'For example: every Monday morning, look for new funding for our water projects and put it in a note.':
+			'Por exemplo: toda segunda-feira de manhã, procure novos financiamentos para nossos projetos de água e coloque numa nota.',
+		"For example: check a funder's web page and tell me what changed since last time.":
+			'Por exemplo: verifique a página de um financiador e me diga o que mudou desde a última vez.',
+		'New job': 'Novo trabalho agendado',
+		'Fill it in myself': 'Preencher eu mesmo',
+		Start: 'Começar',
+		'Tell me what you want': 'Diga o que você quer',
+		'A chat opens where we make it together. You see it above the chat as it takes shape, and nothing is saved until you say so.':
+			'Um chat se abre onde fazemos isso juntos. Você o vê acima do chat enquanto ele toma forma, e nada é salvo até você dizer.',
+		'A note name cannot start with a dot or hold two in a row.':
+			'O nome de uma nota não pode começar com um ponto nem conter dois seguidos.',
+		'That note name is too long. Shorten it.': 'Esse nome de nota é longo demais. Encurte-o.',
+		Monday: 'segunda-feira',
+		Tuesday: 'terça-feira',
+		Wednesday: 'quarta-feira',
+		Thursday: 'quinta-feira',
+		Friday: 'sexta-feira',
+		Saturday: 'sábado',
+		Sunday: 'domingo',
+		'There are no ready-made tasks to run on a schedule.':
+			'Não há tarefas prontas para executar de forma agendada.',
+		'Change {title}': 'Alterar {title}',
+		'Change the job': 'Alterar o trabalho agendado',
+		'Make the job': 'Criar o trabalho agendado',
+		'Pick the task this job runs.': 'Escolha a tarefa que este trabalho agendado executa.',
+		"A job for the team cannot run one of your own tasks: the others' computers do not have it.":
+			'Um trabalho para a equipe não pode executar uma das suas próprias tarefas: os computadores dos outros não a têm.',
+		'Write what the task needs: {ask}.': 'Escreva o que a tarefa precisa: {ask}.',
+		'Give the day of the month as a number from 1 to 28.':
+			'Informe o dia do mês como um número de 1 a 28.',
+		'Give the time as hours and minutes, such as 09:00.':
+			'Informe o horário em horas e minutos, como 09:00.',
+		'Choose the folder the results go to.': 'Escolha a pasta para onde vão os resultados.',
+		'Pick the connector tool and the field the result goes into.':
+			'Escolha a ferramenta da conexão e o campo em que o resultado entra.',
+		'Fill in {fields}.': 'Preencha {fields}.',
+		'Pick the tool it sends with, and who it sends to.':
+			'Escolha a ferramenta de envio e para quem enviar.',
+		'{task} (not here now: pick a task)': '{task} (não está mais aqui: escolha uma tarefa)',
+		'(your team)': '(sua equipe)',
+		'(yours)': '(sua)',
+		'Jobs for the whole team need its storage on S3 or WebDAV: a synced folder or a connector cannot make sure only one computer runs each date.':
+			'Os trabalhos para toda a equipe precisam que o armazenamento dela esteja em S3 ou WebDAV: uma pasta sincronizada ou uma conexão não consegue garantir que apenas um computador execute cada data.',
+		'Just me, on this computer': 'Só eu, neste computador',
+		"The team, on whichever member's computer is on":
+			'A equipe, no computador de qualquer membro que estiver ligado',
+		'What the task needs': 'O que a tarefa precisa',
+		'Every day': 'Todos os dias',
+		'Every week': 'Toda semana',
+		'Every month': 'Todo mês',
+		On: 'Em',
+		'On day': 'No dia',
+		At: 'Às',
+		"{schedule} ({zone} time), on the first team member's computer that has this app open. Everyone in the team sees the job and its results.":
+			'{schedule} (horário de {zone}), no computador do primeiro membro da equipe que estiver com este aplicativo aberto. Todos da equipe veem o trabalho e seus resultados.',
+		'{schedule}, while this app is open. A time missed while the computer was off runs once when it is back.':
+			'{schedule}, enquanto este aplicativo estiver aberto. Um horário perdido enquanto o computador estava desligado é executado uma vez quando ele voltar.',
+		'Write the result to': 'Gravar o resultado em',
+		"The team's notes": 'As notas da equipe',
+		"The team's notes (that team is not open)": 'As notas da equipe (essa equipe não está aberta)',
+		'A new file in a folder': 'Um novo arquivo em uma pasta',
+		'A connector tool': 'Uma ferramenta de uma conexão',
+		'No folder chosen yet': 'Nenhuma pasta escolhida ainda',
+		'Choose another folder': 'Escolher outra pasta',
+		'Choose a folder…': 'Escolher uma pasta…',
+		'Connector tool': 'Ferramenta da conexão',
+		'File name': 'Nome do arquivo',
+		'Team note': 'Nota da equipe',
+		Note: 'Nota',
+		'Each run writes a new file, never over one that is there.':
+			'Cada execução grava um novo arquivo, nunca sobre um já existente.',
+		'Each run calls this tool once, with what you fill in here and the result.':
+			'Cada execução chama esta ferramenta uma vez, com o que você preencher aqui e o resultado.',
+		'Each run replaces that note.': 'Cada execução substitui essa nota.',
+		'Put {token} in the name to keep one per run.':
+			'Coloque {token} no nome para manter uma por execução.',
+		'If the assistant asks to change anything else, such as something in a connected service, nothing happens until you allow it.':
+			'Se o assistente pedir para alterar qualquer outra coisa, como algo em um serviço conectado, nada acontece até você permitir.',
+		'When it wants to send something to people': 'Quando quiser enviar algo para pessoas',
+		'Ask me before sending': 'Perguntar antes de enviar',
+		'Send on its own, only to people I set here':
+			'Enviar sozinho, só para as pessoas que eu definir aqui',
+		'No connector offers a tool that sends to people, with a field that says who.':
+			'Nenhuma conexão oferece uma ferramenta que envie para pessoas com um campo que diga para quem.',
+		'It sends with': 'Envia com',
+		'It sends on its own only with this tool, only to these, and only when the checks found nothing in that run. Anything else waits for you.':
+			'Só envia sozinho com esta ferramenta, só para estas pessoas e só quando as verificações não encontraram nada nessa execução. Todo o resto espera por você.',
+		'This tool has no field that says who it sends to. Pick another, or let it ask.':
+			'Esta ferramenta não tem nenhum campo que diga para quem ela envia. Escolha outra ou deixe que ela pergunte.',
+		'Start NGOmate for this job when the app is closed':
+			'Iniciar o NGOmate para este trabalho quando o aplicativo estiver fechado',
+		"On this computer only. At the job's time NGOmate opens without a window, runs it, and closes again. The computer has to be on.":
+			'Somente neste computador. No horário do trabalho, o NGOmate abre sem janela, executa-o e fecha de novo. O computador precisa estar ligado.',
+		"The connectors' tools could not be read: {problem}":
+			'Não foi possível ler as ferramentas das conexões: {problem}',
+		"Reading the connectors' tools…": 'Lendo as ferramentas das conexões…',
+		'No connector offers a tool. Add one under Connectors first.':
+			'Nenhuma conexão oferece uma ferramenta. Antes, adicione uma em Conexões.',
+		'Pick a tool': 'Escolha uma ferramenta',
+		'The result goes into': 'O resultado vai para',
+		'Pick a field': 'Escolha um campo',
+		'(if you like)': '(se quiser)',
+		'No model chosen yet': 'Nenhum modelo escolhido ainda',
+		'{model} · your model server': '{model} · seu servidor do modelo',
+		'{model} · on this computer': '{model} · neste computador',
+		'You and your team': 'Você e sua equipe',
+		'No name yet': 'Ainda sem nome',
+		'Change your name': 'Alterar seu nome',
+		'Add your name': 'Adicionar seu nome',
+		Team: 'Equipe',
+		'No team, just me': 'Sem equipe, só eu',
+		'Join or set up another team…': 'Entrar em outra equipe ou criar uma…',
+		'Set up or join a team…': 'Criar ou entrar em uma equipe…',
+		'Could not copy. Copy it under Settings, Teams.':
+			'Não foi possível copiar. Copie em Configurações, Equipes.',
+		'Invite link copied': 'Link de convite copiado',
+		'Copy invite link': 'Copiar link de convite',
+		'Make the task': 'Criar a tarefa',
+		'Give the task a name.': 'Dê um nome à tarefa.',
+		'Say in a line what the task is for.': 'Diga em uma linha para que serve a tarefa.',
+		'Say what the task asks for before it starts.': 'Diga o que a tarefa pede antes de começar.',
+		'Write what the assistant should do.': 'Escreva o que o assistente deve fazer.',
+		'What it is for': 'Para que serve',
+		'Checks funder pages for anything new':
+			'Verifica as páginas de financiadores em busca de novidades',
+		'What it asks you for before it starts': 'O que ela pede a você antes de começar',
+		'The funders and their web pages': 'Os financiadores e suas páginas na web',
+		'What the assistant should do': 'O que o assistente deve fazer',
+		'It may use': 'Ela pode usar',
+		'Only what you give it': 'Somente o que você der a ela',
+		'Keep it for': 'Manter para',
+		'Just me': 'Só eu',
+		'The team': 'A equipe',
+		'Everyone in the team sees it and can change it. After a change, each member reads it before it runs.':
+			'Todos na equipe a veem e podem alterá-la. Depois de uma alteração, cada membro a lê antes de ela rodar.',
+		'You have the newest version.': 'Você está com a versão mais recente.',
+		'Could not check for a newer version. Are you online?':
+			'Não foi possível verificar uma versão mais nova. Você está online?',
+		'{app} {version} is ready': '{app} {version} está pronta',
+		"What's new": 'Novidades',
+		'The update could not be installed. Try again later.':
+			'Não foi possível instalar a atualização. Tente de novo mais tarde.',
+		'Installing…': 'Instalando…',
+		'Installing… {percent}%': 'Instalando… {percent}%',
+		'Install and restart': 'Instalar e reiniciar',
+		Later: 'Mais tarde',
+		'Waiting for {name}': 'Aguardando {name}',
+		'another member': 'outro membro',
+		'Check it': 'Verifique',
+		'Needs you': 'Precisa de você',
+		'On hold': 'Em espera',
+		'({zone} time)': '(horário: {zone})',
+		'Written to the file {name}': 'Escrito no arquivo {name}',
+		'Sent to {name}': 'Enviado para {name}',
+		'Written to the team note {name}': 'Escrito na nota da equipe {name}',
+		'Written to the note {name}': 'Escrito na nota {name}',
+		'Writes a new file each run to {folder}.':
+			'Escreve um novo arquivo a cada execução em {folder}.',
+		'Writes its result with {name}.': 'Escreve o resultado com {name}.',
+		'Sends on its own with {tool} to {to}.': 'Envia por conta própria com {tool} para {to}.',
+		'{title} (team)': '{title} (equipe)',
+		"This job's file cannot be used: {problem} Delete it to remove it.":
+			'O arquivo deste trabalho agendado não pode ser usado: {problem} Exclua-o para removê-lo.',
+		'Running now…': 'Rodando agora…',
+		"Running on {name}'s computer…": 'Rodando no computador de {name}…',
+		'Paused. {schedule}.': 'Pausado. {schedule}.',
+		'Could not run: {problem} Tries again {time}.':
+			'Não foi possível rodar: {problem} Tenta de novo {time}.',
+		'{schedule}. Next: {time}.': '{schedule}. Próxima: {time}.',
+		'Open its latest result': 'Abrir o último resultado',
+		'Open the notes it writes': 'Abrir as notas que ela escreve',
+		'No result yet': 'Ainda sem resultado',
+		'Run now (another job is running)': 'Rodar agora (outro trabalho agendado está rodando)',
+		'Running now': 'Rodando agora',
+		"Running on {name}'s computer": 'Rodando no computador de {name}',
+		'Run now': 'Rodar agora',
+		Resume: 'Retomar',
+		'Delete for the whole team…': 'Excluir para a equipe toda…',
+		'Read the changed task': 'Ler a tarefa alterada',
+		'Wanted to send: {change}': 'Queria enviar: {change}',
+		'Asked to change: {change}': 'Pediu para alterar: {change}',
+		'Allow {tool}': 'Permitir {tool}',
+		"Don't allow {tool}": 'Não permitir {tool}',
+		'Asked to change: {change}. Waiting for {name}.':
+			'Pediu para alterar: {change}. Aguardando {name}.',
+		'the member who ran it': 'o membro que o executou',
+		new: 'novo',
+		'Written to {name}': 'Escrito em {name}',
+		'{title} needs a connected tool. Add one under Connectors, such as a search service or Action Network Worldwide.':
+			'{title} precisa de uma ferramenta conectada. Adicione uma em Conexões, como um serviço de busca ou a Action Network Worldwide.',
+		'The note name (the job\'s name, if no note is given) cannot hold any of / \\ : * ? " < > |.':
+			'O nome da nota (o nome do trabalho, se nenhuma nota for indicada) não pode conter nenhum destes caracteres: / \\ : * ? " < > |.',
+		'No words shown, done after {total}': 'Nenhuma palavra exibida, concluído após {total}',
+		'First words after {first}, done after {total}':
+			'Primeiras palavras após {first}, concluído após {total}',
+		'Model ready after {time}': 'Modelo pronto após {time}',
+		'Knowledge search: {time}': 'Busca de conhecimento: {time}',
+		'The app was out of sight for {time}': 'O app ficou fora de vista por {time}',
+		'Tools: {time}': 'Ferramentas: {time}',
+		'{tool}: {time}': '{tool}: {time}',
+		'{tool}: {time}, {network} of it on the network': '{tool}: {time}, dos quais {network} na rede',
+		'read {tokens} tokens ({reused} reused)': 'leu {tokens} tokens ({reused} reutilizados)',
+		'read {tokens} tokens ({reused} reused) in {time}':
+			'leu {tokens} tokens ({reused} reutilizados) em {time}',
+		'read {tokens} tokens': 'leu {tokens} tokens',
+		'read {tokens} tokens in {time}': 'leu {tokens} tokens em {time}',
+		'wrote {rate} tokens/s': 'escreveu {rate} tokens/s',
+		'Model call {n}: {parts}': 'Chamada ao modelo {n}: {parts}',
+		'Make a job from this conversation.': 'Crie um trabalho agendado a partir desta conversa.',
+		'Make a task from this conversation.': 'Crie uma tarefa a partir desta conversa.',
+		'{name}: a folder cannot be attached, only files.':
+			'{name}: não é possível anexar uma pasta, apenas arquivos.',
+		'This file is too large to read.': 'Este arquivo é grande demais para ser lido.',
+		'This message holds an email address and a phone number, which may say who someone is.':
+			'Esta mensagem contém um endereço de e-mail e um número de telefone, que podem revelar quem é uma pessoa.',
+		'This message holds an email address, which may say who someone is.':
+			'Esta mensagem contém um endereço de e-mail, que pode revelar quem é uma pessoa.',
+		'This message holds a phone number, which may say who someone is.':
+			'Esta mensagem contém um número de telefone, que pode revelar quem é uma pessoa.',
+		'Your AI-use policy treats personal data differently, but this conversation does not count as personal.':
+			'Sua política de uso de IA trata dados pessoais de forma diferente, mas esta conversa não conta como pessoal.',
+		Use: 'Usar',
+		'Choose a model first, under Model.': 'Escolha primeiro um modelo, em Modelo.',
+		'This app cannot run a local model. Choose a model server under Model.':
+			'Este app não consegue executar um modelo local. Escolha um servidor do modelo em Modelo.',
+		Someone: 'Alguém',
+		'This chat could not be read.': 'Não foi possível ler este chat.',
+		'No team is open now, so the task cannot be saved for it.':
+			'Nenhuma equipe está aberta agora, então a tarefa não pode ser salva para ela.',
+		'This task is not in the open team any more. Open that team, or make it again as a new task.':
+			'Esta tarefa não está mais na equipe aberta. Abra essa equipe ou crie-a de novo como uma nova tarefa.',
+		'Someone in the team changed this task meanwhile. Open it again and redo the change.':
+			'Alguém da equipe alterou esta tarefa nesse meio-tempo. Abra-a de novo e refaça a alteração.',
+		'Someone in the team has just made a task of that name. Give this one another name.':
+			'Alguém da equipe acabou de criar uma tarefa com esse nome. Dê outro nome a esta.',
+		'This task is not there any more.': 'Esta tarefa não existe mais.',
+		'This job is not there any more.': 'Este trabalho agendado não existe mais.',
+		'Say what the task needs.': 'Diga do que a tarefa precisa.',
+		'The task this job runs is not there. Pick another.':
+			'A tarefa que este trabalho agendado executa não existe. Escolha outra.',
+		"A job for the team cannot run one of your own tasks: the others' computers do not have it. Save the task for the team first.":
+			'Um trabalho agendado para a equipe não pode executar uma das suas próprias tarefas: os computadores dos outros não a têm. Salve primeiro a tarefa para a equipe.',
+		'the task': 'a tarefa',
+		'The task for this job': 'A tarefa para este trabalho agendado',
+		'Changing {title}': 'Alterando {title}',
+		'Copy of {title}': 'Cópia de {title}',
+		'{title} (copy)': '{title} (cópia)',
+		'Someone in the team changed the team settings meanwhile. Try again.':
+			'Alguém da equipe alterou as configurações da equipe nesse meio-tempo. Tente de novo.',
+		'Run it': 'Executá-la',
+		'Someone in your team changed this task since you last ran it.':
+			'Alguém da sua equipe alterou esta tarefa desde a última vez que você a executou.',
+		'This task comes from your team. Anyone in the team can change it.':
+			'Esta tarefa vem da sua equipe. Qualquer pessoa da equipe pode alterá-la.',
+		'Read what it tells the assistant to do before running it.':
+			'Leia o que ela diz ao assistente para fazer antes de executá-la.',
+		'Not saved': 'Não salvo',
+		'Delete it': 'Excluí-la',
+		'Delete {title}?': 'Excluir {title}?',
+		'this task': 'esta tarefa',
+		'{jobs} runs this task. Delete or change that job first.':
+			'{jobs} executa esta tarefa. Exclua ou altere primeiro esse trabalho agendado.',
+		'{jobs} run this task. Delete or change those jobs first.':
+			'{jobs} executam esta tarefa. Exclua ou altere primeiro esses trabalhos agendados.',
+		'It is deleted from this computer and cannot be brought back. Chats that used it stay.':
+			'Ela é excluída deste computador e não pode ser recuperada. Os chats que a usaram permanecem.',
+		'Run the job with it': 'Executar o trabalho agendado com ela',
+		'Someone in your team changed the task the job "{job}" runs. Read what it tells the assistant to do before the job runs it.':
+			'Alguém da sua equipe alterou a tarefa que o trabalho agendado “{job}” executa. Leia o que ela diz ao assistente para fazer antes de o trabalho executá-la.',
+		'Someone in your team changed the task this job runs. Read what it tells the assistant to do before the job runs it.':
+			'Alguém da sua equipe alterou a tarefa que este trabalho agendado executa. Leia o que ela diz ao assistente para fazer antes de o trabalho executá-la.',
+		'The task is not in this team any more.': 'A tarefa não está mais nesta equipe.',
+		'this job': 'este trabalho agendado',
+		'Delete it for the team': 'Excluí-lo para a equipe',
+		'It is deleted for everyone in the team, with the list of its runs and the chats of the runs this computer made, and cannot be brought back. The notes it wrote stay.':
+			'Ele é excluído para todos da equipe, com a lista das suas execuções e os chats das execuções feitas por este computador, e não pode ser recuperado. As notas que ele escreveu permanecem.',
+		'It could not be read.': 'Não foi possível ler.',
+		'That did not work.': 'Isso não funcionou.',
+		'the new task: a name': 'a nova tarefa: um nome',
+		'the new task: what it is for': 'a nova tarefa: para que serve',
+		'the new task: what it asks for': 'a nova tarefa: o que ela pede',
+		'the new task: what it should do': 'a nova tarefa: o que ela deve fazer',
+		'a name': 'um nome',
+		'what it is for': 'para que serve',
+		'what it asks for': 'o que ela pede',
+		'what it should do': 'o que ela deve fazer',
+		'which task it runs': 'qual tarefa ele executa',
+		'what the task needs': 'o que a tarefa precisa',
+		'when it runs': 'quando ele é executado',
+		'Filling in as we talk.': 'Vai sendo preenchido enquanto conversamos.',
+		'runs {task}': 'executa {task}',
+		'writes to the team note {note}': 'grava na nota da equipe {note}',
+		'writes to the note {note}': 'grava na nota {note}',
+		'Not sent: your AI-use policy never uses {words}, and this conversation holds it.':
+			'Não enviado: sua política de uso de IA nunca usa {words}, e esta conversa os contém.',
+		'Not sent: your AI-use policy never lets {words} leave this computer, and this conversation holds it.':
+			'Não enviado: sua política de uso de IA nunca deixa {words} saírem deste computador, e esta conversa os contém.',
+		'Not called: this conversation holds data your AI-use policy keeps on this computer. Answer from what you have.':
+			'Não chamado: esta conversa contém dados que sua política de uso de IA mantém neste computador. Responda com o que você tem.',
+		'Kept on this computer, as you chose: no connector is called.':
+			'Mantido neste computador, como você escolheu: nenhuma conexão é chamada.',
+		'Kept on this computer, as you chose: the model on this computer answers and no connector is called.':
+			'Mantido neste computador, como você escolheu: o modelo deste computador responde e nenhuma conexão é chamada.',
+		'Watch only: your policy would not send this, as it holds {words}.':
+			'Somente observação: sua política não enviaria isto, pois contém {words}.',
+		'Will not be sent: this conversation holds {words}.':
+			'Não será enviado: esta conversa contém {words}.',
+		'Watch only: you would be asked to take out who it is about before it goes to the model server, as it holds {words}.':
+			'Somente observação: você seria solicitado a remover de quem se trata antes de seguir para o servidor do modelo, pois contém {words}.',
+		'Watch only: you would be asked to take out who it is about before it goes to a connector, as it holds {words}.':
+			'Somente observação: você seria solicitado a remover de quem se trata antes de seguir para uma conexão, pois contém {words}.',
+		'Watch only: you would be asked before it goes to the model server, as it holds {words}.':
+			'Somente observação: você seria perguntado antes de seguir para o servidor do modelo, pois contém {words}.',
+		'Watch only: you would be asked before it goes to a connector, as it holds {words}.':
+			'Somente observação: você seria perguntado antes de seguir para uma conexão, pois contém {words}.',
+		'You will be asked to take out who it is about before it goes to the model server: it holds {words}.':
+			'Você será solicitado a remover de quem se trata antes de seguir para o servidor do modelo: contém {words}.',
+		'You will be asked to take out who it is about before it goes to a connector: it holds {words}.':
+			'Você será solicitado a remover de quem se trata antes de seguir para uma conexão: contém {words}.',
+		'You will be asked before it goes to the model server: it holds {words}.':
+			'Você será perguntado antes de seguir para o servidor do modelo: contém {words}.',
+		'You will be asked before it goes to a connector: it holds {words}.':
+			'Você será perguntado antes de seguir para uma conexão: contém {words}.',
+		'Watch only: this would stay on this computer, as it holds {words}.':
+			'Somente observação: isto ficaria neste computador, pois contém {words}.',
+		'Stays on this computer: it holds {words}, so the local model answers and no connector is called.':
+			'Fica neste computador: contém {words}, então o modelo local responde e nenhuma conexão é chamada.',
+		'Watch only: this would call no connector, as it holds {words}.':
+			'Somente observação: isto não chamaria nenhuma conexão, pois contém {words}.',
+		'Calls no connector: it holds {words}.': 'Não chama nenhuma conexão: contém {words}.',
+		'This job uses a team that is not open now. Open that team for it to run.':
+			'Este trabalho agendado usa uma equipe que não está aberta agora. Abra essa equipe para ele ser executado.',
+		'A reminder to do a skill goes to a note or a file of your own. Make the job again with one of those.':
+			'Um lembrete para fazer uma habilidade vai para uma nota ou um arquivo seu. Crie o trabalho agendado de novo com um deles.',
+		'This app cannot write files to a folder. Make the job again with a note.':
+			'Este app não consegue gravar arquivos em uma pasta. Crie o trabalho agendado de novo com uma nota.',
+		'Someone in your team changed the task this job runs. Read it, then run the job again.':
+			'Alguém da sua equipe alterou a tarefa que este trabalho agendado executa. Leia-a e execute o trabalho de novo.',
+		"A team job writes to the team's notes or a team connector. Make it again with one of those.":
+			'Um trabalho agendado de equipe grava nas notas da equipe ou em uma conexão da equipe. Crie-o de novo com um deles.',
+		"This job writes to the team's notes, and no team is open.":
+			'Este trabalho agendado grava nas notas da equipe, e nenhuma equipe está aberta.',
+		'Your AI-use policy kept this run from going ahead.':
+			'Sua política de uso de IA impediu que esta execução prosseguisse.',
+		'The model gave no answer.': 'O modelo não deu nenhuma resposta.',
+		"Your AI-use policy keeps what this run read on this computer, and the team's notes are kept by a connector, so its result was not written there.":
+			'Sua política de uso de IA mantém neste computador o que esta execução leu, e as notas da equipe ficam em uma conexão, então o resultado não foi gravado lá.',
+		'Your AI-use policy keeps what this run read on this computer, so it waits for you instead of going on its own.':
+			'Sua política de uso de IA mantém neste computador o que esta execução leu, então isso aguarda você em vez de seguir sozinho.',
+		'The checks found something in this run, so it waits for you instead of going on its own.':
+			'As verificações encontraram algo nesta execução, então isso aguarda você em vez de seguir sozinho.',
+		'It took longer than 30 minutes and was stopped.':
+			'Levou mais de 30 minutos e foi interrompido.',
+		'No connector offers {tool} now.': 'Nenhuma conexão oferece {tool} agora.',
+		'{tool} did not work.': '{tool} não funcionou.',
+		'Not sent: your AI-use policy asks you first, and this was not confirmed. Send it again to be asked.':
+			'Não enviado: sua política de uso de IA pede sua confirmação antes, e ela não foi dada. Envie novamente para ser perguntado.',
+		'Not sent: you chose to keep this conversation on this computer, and no model is downloaded here. Download one under Model.':
+			'Não enviado: você escolheu manter esta conversa neste computador, e nenhum modelo está baixado aqui. Baixe um em Modelo.',
+		'Not sent: your AI-use policy keeps this conversation on this computer, and no model is downloaded here. Download one under Model.':
+			'Não enviado: sua política de uso de IA mantém esta conversa neste computador, e nenhum modelo está baixado aqui. Baixe um em Modelo.',
+		'Not sent: your AI-use policy keeps this conversation on this computer, and this app cannot run a model here.':
+			'Não enviado: sua política de uso de IA mantém esta conversa neste computador, e este app não consegue executar um modelo aqui.',
+		'The model did not answer.': 'O modelo não respondeu.',
+		'This window cannot use a microphone.': 'Esta janela não pode usar um microfone.',
+		'NGOmate may not use the microphone. Allow it under System Settings, Privacy & Security, Microphone.':
+			'O NGOmate não pode usar o microfone. Permita em Ajustes do Sistema, Privacidade e Segurança, Microfone.',
+		'No microphone was found.': 'Nenhum microfone foi encontrado.',
+		'The voice model is not downloaded yet.': 'O modelo de voz ainda não foi baixado.',
+		'Nothing was heard. Speak a little closer to the microphone.':
+			'Nada foi ouvido. Fale um pouco mais perto do microfone.',
+		'No voice model is offered for this computer.':
+			'Nenhum modelo de voz está disponível para este computador.',
+		'Every day at {time}': 'Todos os dias às {time}',
+		'Every {day} at {time}': 'Toda semana, {day}, às {time}',
+		'On day {day} of every month at {time}': 'No dia {day} de cada mês às {time}',
+		'The skill "{name}" is not there any more. If it is gone for good, delete this job and make it again.':
+			'A habilidade “{name}” não existe mais. Se ela sumiu de vez, exclua este trabalho agendado e crie-o de novo.',
+		'The task "{name}" is not there. If it is gone for good, delete this job and make it again.':
+			'A tarefa “{name}” não está lá. Se ela sumiu de vez, exclua este trabalho agendado e crie-o de novo.',
+		'The reminder could not be written to "{name}": {problem}':
+			'Não foi possível escrever o lembrete em “{name}”: {problem}',
+		'Your AI-use policy keeps what this run read on this computer, so its result was not written to {name}. Make the job write to a note or a file.':
+			'Sua política de uso de IA mantém neste computador o que esta execução leu, então o resultado não foi escrito em {name}. Faça o trabalho agendado escrever em uma nota ou em um arquivo.',
+		'The result could not be written to the {where} "{name}": {problem}':
+			'Não foi possível escrever o resultado ({where} “{name}”): {problem}',
+		file: 'arquivo',
+		tool: 'ferramenta',
+		note: 'nota',
 	},
 }
 

@@ -14,6 +14,17 @@ export const COLUMN_ASKED = 'Add a column: {question}'
 
 export const TABLE_WORDS = [
 	COLUMN_ASKED,
+	// How a job's schedule reads, said by describeSchedule.
+	'Every day at {time}',
+	'Every {day} at {time}',
+	'On day {day} of every month at {time}',
+	'Monday',
+	'Tuesday',
+	'Wednesday',
+	'Thursday',
+	'Friday',
+	'Saturday',
+	'Sunday',
 	'Link',
 	'Answer',
 	'Source quote',

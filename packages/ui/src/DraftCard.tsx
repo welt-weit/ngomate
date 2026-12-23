@@ -2,8 +2,7 @@ import { useId, useState } from 'react'
 import { type Draft, NEW_TASK, describeDraft, missingFromDraft } from './drafts.js'
 import { ICONS, Icon } from './icons.js'
 import { usePrimitives } from './primitives.js'
-
-const KIND = { task: 'Task', job: 'Job' } as const
+import { useUi } from './words/context.js'
 
 /**
  * The task or job a chat is making, pinned above it: what it does in plain words, what is still
@@ -33,63 +32,66 @@ export function DraftCard({
 	onChange: () => void
 }) {
 	const { Button } = usePrimitives()
+	const ui = useUi()
 	const [problem, setProblem] = useState<string | null>(null)
 	const [saving, setSaving] = useState(false)
-	const kind = KIND[draft.kind]
+	const kind = draft.kind === 'task' ? ui('Task') : ui('Job')
 
 	if (draft.saved) {
 		return (
-			<section className="ngm-draft-card" aria-label={`${kind} made in this chat`}>
+			<section className="ngm-draft-card" aria-label={ui('{kind} made in this chat', { kind })}>
 				<p className="ngm-draft-head">
-					<strong>{kind}</strong> · Saved{savedTitle ? ` as ${savedTitle}` : ''}
+					<strong>{kind}</strong> ·{' '}
+					{savedTitle ? ui('Saved as {title}', { title: savedTitle }) : ui('Saved')}
 				</p>
 				<div className="ngm-row">
 					<Button className="ngm-ai" onClick={onChange} disabled={busy}>
 						<Icon path={ICONS.spark} size={14} />
-						Change in chat
+						{ui('Change in chat')}
 					</Button>
 					<Button variant="quiet" onClick={onOpen}>
-						{draft.kind === 'job' ? 'Open in Jobs' : 'Open in Tasks'}
+						{draft.kind === 'job' ? ui('Open in Jobs') : ui('Open in Tasks')}
 					</Button>
 				</div>
 			</section>
 		)
 	}
 
-	const missing = missingFromDraft(draft)
+	const missing = missingFromDraft(draft, ui)
 	const fields =
 		draft.kind === 'task'
 			? [
-					['Name', draft.task.title],
-					['For', draft.task.description],
-					['Asks for', draft.task.ask],
+					[ui('Name'), draft.task.title],
+					[ui('For'), draft.task.description],
+					[ui('Asks for'), draft.task.ask],
 					[
-						'Uses',
+						ui('Uses'),
 						draft.task.tools === 'all'
-							? 'Your connected tools too'
+							? ui('Your connected tools too')
 							: Array.isArray(draft.task.tools)
-								? `Only these tools: ${draft.task.tools.join(', ')}`
+								? ui('Only these tools: {tools}', { tools: draft.task.tools.join(', ') })
 								: undefined,
 					],
 				]
 			: [
-					['Name', draft.job.title],
-					['Gives the task', draft.job.inputs],
-					['Runs for', draft.job.forTeam ? 'The whole team' : undefined],
+					[ui('Name'), draft.job.title],
+					[ui('Gives the task'), draft.job.inputs],
+					[ui('Runs for'), draft.job.forTeam ? ui('The whole team') : undefined],
 					[
-						'New task',
+						ui('New task'),
 						draft.job.task === NEW_TASK
 							? [draft.task.title, draft.task.description].filter(Boolean).join(': ')
 							: undefined,
 					],
 				]
 	return (
-		<section className="ngm-draft-card" aria-label={`${kind} being made in this chat`}>
+		<section className="ngm-draft-card" aria-label={ui('{kind} being made in this chat', { kind })}>
 			<p className="ngm-draft-head">
-				<strong>{kind}</strong> · {draft.editing ? 'Changes not saved yet' : 'Draft, not saved yet'}
+				<strong>{kind}</strong> ·{' '}
+				{draft.editing ? ui('Changes not saved yet') : ui('Draft, not saved yet')}
 			</p>
 			{/* Said aloud as it changes: the card fills in while the person talks, outside the messages. */}
-			<output className="ngm-draft-line">{describeDraft(draft, taskTitle)}</output>
+			<output className="ngm-draft-line">{describeDraft(draft, taskTitle, ui)}</output>
 			<dl className="ngm-draft-fields">
 				{fields
 					.filter(([, value]) => value)
@@ -103,11 +105,13 @@ export function DraftCard({
 			{draft.kind === 'task' && draft.task.instructions && (
 				// Open when it may use connected tools, so what it would do with them is read before saving.
 				<details open={draft.task.tools === 'all'}>
-					<summary>What the assistant will do</summary>
+					<summary>{ui('What the assistant will do')}</summary>
 					<p className="ngm-pre-wrap">{draft.task.instructions}</p>
 				</details>
 			)}
-			{missing.length > 0 && <p className="ngm-muted">Still to say: {missing.join(', ')}.</p>}
+			{missing.length > 0 && (
+				<p className="ngm-muted">{ui('Still to say: {items}.', { items: missing.join(', ') })}</p>
+			)}
 			{problem && (
 				<p className="ngm-error" role="alert">
 					{problem}
@@ -129,13 +133,13 @@ export function DraftCard({
 						}
 					}}
 				>
-					{draft.editing ? 'Save the changes' : 'Make it'}
+					{draft.editing ? ui('Save the changes') : ui('Make it')}
 				</Button>
 				<Button onClick={onForm} disabled={busy}>
-					Open in the form
+					{ui('Open in the form')}
 				</Button>
 				<Button variant="quiet" onClick={onDiscard} disabled={busy}>
-					Discard
+					{ui('Discard')}
 				</Button>
 			</div>
 		</section>
@@ -159,24 +163,27 @@ export function MakeChooser({
 	onClose: () => void
 }) {
 	const { Button, TextArea, Dialog } = usePrimitives()
+	const ui = useUi()
 	const [text, setText] = useState('')
 	const formId = useId()
 	const example =
 		kind === 'job'
-			? 'For example: every Monday morning, look for new funding for our water projects and put it in a note.'
-			: 'For example: check a funder’s web page and tell me what changed since last time.'
+			? ui(
+					'For example: every Monday morning, look for new funding for our water projects and put it in a note.',
+				)
+			: ui("For example: check a funder's web page and tell me what changed since last time.")
 	return (
 		<Dialog
-			title={kind === 'job' ? 'New job' : 'New task'}
+			title={kind === 'job' ? ui('New job') : ui('New task')}
 			onClose={onClose}
 			alternative={
 				<Button variant="quiet" onClick={() => onForm(text.trim())}>
-					Fill it in myself
+					{ui('Fill it in myself')}
 				</Button>
 			}
 			actions={
 				<>
-					<Button onClick={onClose}>Cancel</Button>
+					<Button onClick={onClose}>{ui('Cancel')}</Button>
 					<Button
 						type="submit"
 						form={formId}
@@ -185,7 +192,7 @@ export function MakeChooser({
 						disabled={!text.trim()}
 					>
 						<Icon path={ICONS.spark} size={14} />
-						Start
+						{ui('Start')}
 					</Button>
 				</>
 			}
@@ -199,7 +206,7 @@ export function MakeChooser({
 				}}
 			>
 				<label>
-					Tell me what you want
+					{ui('Tell me what you want')}
 					<TextArea
 						data-autofocus
 						rows={4}
@@ -209,8 +216,9 @@ export function MakeChooser({
 					/>
 				</label>
 				<p className="ngm-muted">
-					A chat opens where we make it together. You see it above the chat as it takes shape, and
-					nothing is saved until you say so.
+					{ui(
+						'A chat opens where we make it together. You see it above the chat as it takes shape, and nothing is saved until you say so.',
+					)}
 				</p>
 			</form>
 		</Dialog>

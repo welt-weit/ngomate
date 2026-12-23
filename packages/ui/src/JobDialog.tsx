@@ -16,27 +16,34 @@ import type { JobDraft } from './drafts.js'
 import { usePrimitives } from './primitives.js'
 import { isSkillTask } from './skillTasks.js'
 import { isOwnTask } from './useOwnTasks.js'
+import { useUi } from './words/context.js'
+import { type Translate, english } from './words/index.js'
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 
 /** Why a note cannot have this name on every kind of storage, or null when it can. */
-export function noteNameProblem(name: string): string | null {
+export function noteNameProblem(name: string, ui: Translate = english): string | null {
 	if (/[\\/:*?"<>|]/.test(name))
-		return 'The note name (the job\'s name, if no note is given) cannot hold any of / \\ : * ? " < > |.'
+		return ui(
+			'The note name (the job\'s name, if no note is given) cannot hold any of / \\ : * ? " < > |.',
+		)
 	if (name.startsWith('.') || name.includes('..'))
-		return 'A note name cannot start with a dot or hold two in a row.'
-	if (new TextEncoder().encode(name).length > 200) return 'That note name is too long. Shorten it.'
+		return ui('A note name cannot start with a dot or hold two in a row.')
+	if (new TextEncoder().encode(name).length > 200)
+		return ui('That note name is too long. Shorten it.')
 	return null
 }
 
-const DAY_LABELS: Record<Weekday, string> = {
-	mon: 'Monday',
-	tue: 'Tuesday',
-	wed: 'Wednesday',
-	thu: 'Thursday',
-	fri: 'Friday',
-	sat: 'Saturday',
-	sun: 'Sunday',
+function dayLabels(ui: Translate = english): Record<Weekday, string> {
+	return {
+		mon: ui('Monday'),
+		tue: ui('Tuesday'),
+		wed: ui('Wednesday'),
+		thu: ui('Thursday'),
+		fri: ui('Friday'),
+		sat: ui('Saturday'),
+		sun: ui('Sunday'),
+	}
 }
 
 /** A connector tool a job can write to or send with: its text fields, for what is fixed when it is made. */
@@ -104,6 +111,7 @@ export function JobDialog({
 	onClose: () => void
 }) {
 	const { Button, Input, TextArea, Select, Dialog, Checkbox } = usePrimitives()
+	const ui = useUi()
 	// A task that is not here (deleted, or another team's) stays named, and must be picked again: the
 	// job is never quietly given another one.
 	const missingTask =
@@ -168,6 +176,7 @@ export function JobDialog({
 	const [problem, setProblem] = useState<string | null>(null)
 	const [saving, setSaving] = useState(false)
 	const formId = useId()
+	const days = dayLabels(ui)
 
 	const schedule: Schedule =
 		every === 'day'
@@ -178,8 +187,12 @@ export function JobDialog({
 
 	if (!tasks.length) {
 		return (
-			<Dialog title="New job" onClose={onClose} actions={<Button onClick={onClose}>Close</Button>}>
-				<p>There are no ready-made tasks to run on a schedule.</p>
+			<Dialog
+				title={ui('New job')}
+				onClose={onClose}
+				actions={<Button onClick={onClose}>{ui('Close')}</Button>}
+			>
+				<p>{ui('There are no ready-made tasks to run on a schedule.')}</p>
 			</Dialog>
 		)
 	}
@@ -192,14 +205,20 @@ export function JobDialog({
 	].filter(Boolean).length
 	return (
 		<Dialog
-			title={editing ? `Change ${initial?.title ?? 'the job'}` : 'New job'}
+			title={
+				editing
+					? initial?.title
+						? ui('Change {title}', { title: initial.title })
+						: ui('Change the job')
+					: ui('New job')
+			}
 			onClose={onClose}
 			problem={problem}
 			actions={
 				<>
-					<Button onClick={onClose}>Cancel</Button>
+					<Button onClick={onClose}>{ui('Cancel')}</Button>
 					<Button type="submit" form={formId} variant="primary" disabled={saving || !choice}>
-						{editing ? 'Save the changes' : 'Make the job'}
+						{editing ? ui('Save the changes') : ui('Make the job')}
 					</Button>
 				</>
 			}
@@ -210,12 +229,14 @@ export function JobDialog({
 				onSubmit={async (event) => {
 					event.preventDefault()
 					if (!choice) {
-						setProblem('Pick the task this job runs.')
+						setProblem(ui('Pick the task this job runs.'))
 						return
 					}
 					if (forTeam && (isOwnTask(choice.task.id) || isSkillTask(choice.task.id))) {
 						setProblem(
-							"A job for the team cannot run one of your own tasks: the others' computers do not have it.",
+							ui(
+								"A job for the team cannot run one of your own tasks: the others' computers do not have it.",
+							),
 						)
 						return
 					}
@@ -236,22 +257,24 @@ export function JobDialog({
 					// A job of this person's own that uses the team's notes or task runs only with that team open.
 					const usesTeam = !forTeam && (destination.kind === 'team-note' || choice.fromTeam)
 					const wrong = !inputs.trim()
-						? `Write what the task needs: ${choice.task.ask.toLowerCase()}.`
+						? ui('Write what the task needs: {ask}.', { ask: choice.task.ask.toLowerCase() })
 						: every === 'month' && !(Number.isInteger(monthDay) && monthDay >= 1 && monthDay <= 28)
-							? 'Give the day of the month as a number from 1 to 28.'
+							? ui('Give the day of the month as a number from 1 to 28.')
 							: !TIME.test(time)
-								? 'Give the time as hours and minutes, such as 09:00.'
+								? ui('Give the time as hours and minutes, such as 09:00.')
 								: kind === 'file' && !folder
-									? 'Choose the folder the results go to.'
+									? ui('Choose the folder the results go to.')
 									: kind === 'tool' && (!toolName || !toolField)
-										? 'Pick the connector tool and the field the result goes into.'
+										? ui('Pick the connector tool and the field the result goes into.')
 										: kind === 'tool' && missingArgs?.length
-											? `Fill in ${missingArgs.map((field) => field.label).join(', ')}.`
+											? ui('Fill in {fields}.', {
+													fields: missingArgs.map((field) => field.label).join(', '),
+												})
 											: sendMode === 'own' && (!send || !Object.keys(send.to).length)
-												? 'Pick the tool it sends with, and who it sends to.'
+												? ui('Pick the tool it sends with, and who it sends to.')
 												: kind === 'tool'
 													? null
-													: noteNameProblem(destinationNote(destination, new Date()))
+													: noteNameProblem(destinationNote(destination, new Date()), ui)
 					setProblem(wrong)
 					if (wrong) return
 					setSaving(true)
@@ -279,7 +302,7 @@ export function JobDialog({
 				}}
 			>
 				<label>
-					Task
+					{ui('Task')}
 					<Select
 						value={taskId}
 						onChange={(event) => {
@@ -290,7 +313,7 @@ export function JobDialog({
 					>
 						{missingTask && (
 							<option value={missingTask} disabled>
-								{missingTask} (not here now: pick a task)
+								{ui('{task} (not here now: pick a task)', { task: missingTask })}
 							</option>
 						)}
 						{tasks
@@ -299,7 +322,11 @@ export function JobDialog({
 							.map((each) => (
 								<option key={each.task.id} value={each.task.id}>
 									{each.task.title}
-									{each.fromTeam ? ' (your team)' : isOwnTask(each.task.id) ? ' (yours)' : ''}
+									{each.fromTeam
+										? `${' '}${ui('(your team)')}`
+										: isOwnTask(each.task.id)
+											? `${' '}${ui('(yours)')}`
+											: ''}
 								</option>
 							))}
 					</Select>
@@ -307,13 +334,14 @@ export function JobDialog({
 				{choice && <p className="ngm-muted">{choice.task.description}</p>}
 				{!canShareWithTeam && canWriteTeamNotes && (
 					<p className="ngm-muted">
-						Jobs for the whole team need its storage on S3 or WebDAV: a synced folder or a connector
-						cannot make sure only one computer runs each date.
+						{ui(
+							'Jobs for the whole team need its storage on S3 or WebDAV: a synced folder or a connector cannot make sure only one computer runs each date.',
+						)}
 					</p>
 				)}
 				{canShareWithTeam && !editing && (
 					<label>
-						For
+						{ui('For')}
 						<Select
 							value={forTeam ? 'team' : 'me'}
 							onChange={(event) => {
@@ -327,17 +355,17 @@ export function JobDialog({
 									)
 							}}
 						>
-							<option value="me">Just me, on this computer</option>
-							<option value="team">The team, on whichever member's computer is on</option>
+							<option value="me">{ui('Just me, on this computer')}</option>
+							<option value="team">{ui("The team, on whichever member's computer is on")}</option>
 						</Select>
 					</label>
 				)}
 				<label>
-					Name
+					{ui('Name')}
 					<Input required value={title} onChange={(event) => setTitle(event.target.value)} />
 				</label>
 				<label>
-					{choice?.task.ask ?? 'What the task needs'}
+					{choice?.task.ask ?? ui('What the task needs')}
 					<TextArea
 						required
 						rows={4}
@@ -347,26 +375,26 @@ export function JobDialog({
 				</label>
 				<div className="ngm-row">
 					<label>
-						How often
+						{ui('How often')}
 						<Select
 							value={every}
 							onChange={(event) => setEvery(event.target.value as Schedule['every'])}
 						>
-							<option value="day">Every day</option>
-							<option value="week">Every week</option>
-							<option value="month">Every month</option>
+							<option value="day">{ui('Every day')}</option>
+							<option value="week">{ui('Every week')}</option>
+							<option value="month">{ui('Every month')}</option>
 						</Select>
 					</label>
 					{every === 'week' && (
 						<label>
-							On
+							{ui('On')}
 							<Select
 								value={weekday}
 								onChange={(event) => setWeekday(event.target.value as Weekday)}
 							>
 								{WEEKDAYS.map((day) => (
 									<option key={day} value={day}>
-										{DAY_LABELS[day]}
+										{days[day]}
 									</option>
 								))}
 							</Select>
@@ -374,7 +402,7 @@ export function JobDialog({
 					)}
 					{every === 'month' && (
 						<label>
-							On day
+							{ui('On day')}
 							{/* Up to 28, so it is in every month. */}
 							<Input
 								type="number"
@@ -388,7 +416,7 @@ export function JobDialog({
 						</label>
 					)}
 					<label>
-						At
+						{ui('At')}
 						<Input
 							type="time"
 							required
@@ -399,33 +427,39 @@ export function JobDialog({
 				</div>
 				<p className="ngm-muted">
 					{forTeam
-						? `${describeSchedule(schedule)} (${zone} time), on the first team member's computer that has this app open. Everyone in the team sees the job and its results.`
-						: `${describeSchedule(schedule)}, while this app is open. A time missed while the computer was off runs once when it is back.`}
+						? ui(
+								"{schedule} ({zone} time), on the first team member's computer that has this app open. Everyone in the team sees the job and its results.",
+								{ schedule: describeSchedule(schedule, ui), zone },
+							)
+						: ui(
+								'{schedule}, while this app is open. A time missed while the computer was off runs once when it is back.',
+								{ schedule: describeSchedule(schedule, ui) },
+							)}
 				</p>
 				{/* Only when there is a choice: a team job with no connector can only write the team's notes. */}
 				{destinationChoices > 1 && (
 					<label>
-						Write the result to
+						{ui('Write the result to')}
 						<Select
 							value={forTeam && where !== 'tool' ? 'team-note' : place}
 							onChange={(event) => setWhere(event.target.value as typeof where)}
 						>
-							{!forTeam && <option value="note">My notes</option>}
+							{!forTeam && <option value="note">{ui('My notes')}</option>}
 							{!reminder && (forTeam || canWriteTeamNotes || where === 'team-note') && (
 								// Shown as it is, even with that team closed: the form never says one thing and
 								// saves another.
 								<option value="team-note">
 									{forTeam || canWriteTeamNotes
-										? "The team's notes"
-										: "The team's notes (that team is not open)"}
+										? ui("The team's notes")
+										: ui("The team's notes (that team is not open)")}
 								</option>
 							)}
 							{/* A folder is on one computer: a team job, run on any member's, cannot use one. */}
 							{!forTeam && (chooseFolder || where === 'file') && (
-								<option value="file">A new file in a folder</option>
+								<option value="file">{ui('A new file in a folder')}</option>
 							)}
 							{!reminder && (listTools || where === 'tool') && (
-								<option value="tool">A connector tool</option>
+								<option value="tool">{ui('A connector tool')}</option>
 							)}
 						</Select>
 					</label>
@@ -433,7 +467,7 @@ export function JobDialog({
 				{place === 'file' && !forTeam && (
 					<div className="ngm-row">
 						<span className={folder ? undefined : 'ngm-muted'}>
-							{folder || 'No folder chosen yet'}
+							{folder || ui('No folder chosen yet')}
 						</span>
 						<Button
 							onClick={async () => {
@@ -441,7 +475,7 @@ export function JobDialog({
 								if (picked) setFolder(picked)
 							}}
 						>
-							{folder ? 'Choose another folder' : 'Choose a folder…'}
+							{folder ? ui('Choose another folder') : ui('Choose a folder…')}
 						</Button>
 					</div>
 				)}
@@ -459,13 +493,13 @@ export function JobDialog({
 						onField={setToolField}
 						values={toolArgs}
 						onValues={setToolArgs}
-						selectLabel="Connector tool"
+						selectLabel={ui('Connector tool')}
 						fields={(option) => option.fields}
 						resultField
 					/>
 				) : (
 					<label>
-						{place === 'file' ? 'File name' : forTeam ? 'Team note' : 'Note'}
+						{place === 'file' ? ui('File name') : forTeam ? ui('Team note') : ui('Note')}
 						<Input
 							placeholder={title || choice?.task.title || ''}
 							value={noteName}
@@ -475,23 +509,28 @@ export function JobDialog({
 				)}
 				<p className="ngm-muted">
 					{where === 'file'
-						? 'Each run writes a new file, never over one that is there. '
+						? ui('Each run writes a new file, never over one that is there.')
 						: where === 'tool'
-							? 'Each run calls this tool once, with what you fill in here and the result. '
-							: 'Each run replaces that note. '}
-					{where === 'tool' ? '' : <>Put {'{date}'} in the name to keep one per run. </>}
-					If the assistant asks to change anything else, such as something in a connected service,
-					nothing happens until you allow it.
+							? ui('Each run calls this tool once, with what you fill in here and the result.')
+							: ui('Each run replaces that note.')}{' '}
+					{where === 'tool' ? (
+						''
+					) : (
+						<>{ui('Put {token} in the name to keep one per run.', { token: '{date}' })} </>
+					)}
+					{ui(
+						'If the assistant asks to change anything else, such as something in a connected service, nothing happens until you allow it.',
+					)}
 				</p>
 				{listTools && (
 					<label>
-						When it wants to send something to people
+						{ui('When it wants to send something to people')}
 						<Select
 							value={sendMode}
 							onChange={(event) => setSendMode(event.target.value as 'ask' | 'own')}
 						>
-							<option value="ask">Ask me before sending</option>
-							<option value="own">Send on its own, only to people I set here</option>
+							<option value="ask">{ui('Ask me before sending')}</option>
+							<option value="own">{ui('Send on its own, only to people I set here')}</option>
 						</Select>
 					</label>
 				)}
@@ -503,7 +542,9 @@ export function JobDialog({
 									option.fields.some((field) => RECIPIENT_FIELD.test(field.name)),
 								) ?? null
 							}
-							none="No connector offers a tool that sends to people, with a field that says who."
+							none={ui(
+								'No connector offers a tool that sends to people, with a field that says who.',
+							)}
 							problem={toolsProblem}
 							tool={sendTool}
 							onTool={(name) => {
@@ -512,30 +553,34 @@ export function JobDialog({
 							}}
 							values={sendTo}
 							onValues={setSendTo}
-							selectLabel="It sends with"
+							selectLabel={ui('It sends with')}
 							fields={(option) => option.fields.filter((field) => RECIPIENT_FIELD.test(field.name))}
 						/>
 						<p className="ngm-muted">
-							It sends on its own only with this tool, only to these, and only when the checks found
-							nothing in that run. Anything else waits for you.
+							{ui(
+								'It sends on its own only with this tool, only to these, and only when the checks found nothing in that run. Anything else waits for you.',
+							)}
 						</p>
 						{senderTool && !senderTool.fields.some((field) => RECIPIENT_FIELD.test(field.name)) && (
 							<p className="ngm-error">
-								This tool has no field that says who it sends to. Pick another, or let it ask.
+								{ui(
+									'This tool has no field that says who it sends to. Pick another, or let it ask.',
+								)}
 							</p>
 						)}
 					</>
 				)}
 				{canWake && (
 					<label className="ngm-inline">
-						<Checkbox checked={wake} onChange={(event) => setWake(event.target.checked)} /> Start
-						NGOmate for this job when the app is closed
+						<Checkbox checked={wake} onChange={(event) => setWake(event.target.checked)} />{' '}
+						{ui('Start NGOmate for this job when the app is closed')}
 					</label>
 				)}
 				{canWake && wake && (
 					<p className="ngm-muted">
-						On this computer only. At the job's time NGOmate opens without a window, runs it, and
-						closes again. The computer has to be on.
+						{ui(
+							"On this computer only. At the job's time NGOmate opens without a window, runs it, and closes again. The computer has to be on.",
+						)}
 					</p>
 				)}
 			</form>
@@ -565,7 +610,7 @@ function ToolFields({
 	selectLabel,
 	fields,
 	resultField = false,
-	none = 'No connector offers a tool. Add one under Connectors first.',
+	none,
 }: {
 	tools: ToolOption[] | null
 	problem: string | null
@@ -583,10 +628,20 @@ function ToolFields({
 	none?: string
 }) {
 	const { Input, Select } = usePrimitives()
+	const ui = useUi()
 	if (problem)
-		return <p className="ngm-error">The connectors' tools could not be read: {problem}</p>
-	if (!tools) return <p className="ngm-muted">Reading the connectors' tools…</p>
-	if (!tools.length) return <p className="ngm-muted">{none}</p>
+		return (
+			<p className="ngm-error">
+				{ui("The connectors' tools could not be read: {problem}", { problem })}
+			</p>
+		)
+	if (!tools) return <p className="ngm-muted">{ui("Reading the connectors' tools…")}</p>
+	if (!tools.length)
+		return (
+			<p className="ngm-muted">
+				{none ?? ui('No connector offers a tool. Add one under Connectors first.')}
+			</p>
+		)
 	const option = tools.find((each) => each.name === tool)
 	const shown = option ? fields(option).filter((each) => each.name !== field) : []
 	return (
@@ -594,7 +649,7 @@ function ToolFields({
 			<label>
 				{selectLabel}
 				<Select value={tool} onChange={(event) => onTool(event.target.value)}>
-					<option value="">Pick a tool</option>
+					<option value="">{ui('Pick a tool')}</option>
 					{tools.map((each) => (
 						<option key={each.name} value={each.name}>
 							{each.name}
@@ -605,9 +660,9 @@ function ToolFields({
 			{option && <p className="ngm-muted">{option.description}</p>}
 			{option && resultField && onField && (
 				<label>
-					The result goes into
+					{ui('The result goes into')}
 					<Select value={field ?? ''} onChange={(event) => onField(event.target.value)}>
-						<option value="">Pick a field</option>
+						<option value="">{ui('Pick a field')}</option>
 						{option.fields.map((each) => (
 							<option key={each.name} value={each.name}>
 								{each.label}
@@ -619,7 +674,7 @@ function ToolFields({
 			{shown.map((each) => (
 				<label key={each.name}>
 					{each.label}
-					{each.required ? '' : ' (if you like)'}
+					{each.required ? '' : `${' '}${ui('(if you like)')}`}
 					<Input
 						value={values[each.name] ?? ''}
 						onChange={(event) => onValues({ ...values, [each.name]: event.target.value })}

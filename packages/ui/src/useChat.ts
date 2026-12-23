@@ -67,9 +67,9 @@ import type {
 import { answerLanguage } from './languages.js'
 import { pageText } from './material.js'
 import {
-	CONNECTOR_REFUSED,
 	type PolicyRecordEntry,
 	connectorMayAnswer,
+	connectorRefused,
 	documentClass,
 	effectivePolicy,
 	labelled,
@@ -92,7 +92,13 @@ import {
 	standIn,
 	withStandIns,
 } from './standIns.js'
-import { WELCOME_LANGUAGES, welcomeLanguage, wordsFor } from './words/index.js'
+import {
+	type Translate,
+	WELCOME_LANGUAGES,
+	english,
+	welcomeLanguage,
+	wordsFor,
+} from './words/index.js'
 
 /** Every language a table may have been written in, to read one back after the language changed. */
 const ALL_LANGUAGES = WELCOME_LANGUAGES.map(({ code }) => wordsFor(code))
@@ -149,11 +155,14 @@ const CHAT_PROFILE: TaskProfile = {
 	allTools: true,
 }
 
-const STOPPED: Partial<Record<TaskRun['status'], string>> = {
-	stuck: 'Stopped because its tool calls kept failing.',
-	call_limit: 'Stopped at the limit on tool calls for one request.',
-	max_turns: 'Stopped because the request took too many steps.',
-}
+const stoppedWords = (ui: Translate): Partial<Record<TaskRun['status'], string>> => ({
+	stuck: ui('Stopped because its tool calls kept failing.'),
+	call_limit: ui('Stopped at the limit on tool calls for one request.'),
+	max_turns: ui('Stopped because the request took too many steps.'),
+})
+
+/** What a notice keeps: the English, translated where it is shown. */
+const STOPPED = stoppedWords(english)
 
 /**
  * Which services the model can reach, by name. Without it, "are you connected to X?" has no answer but
@@ -432,14 +441,16 @@ function connectTools(
 export async function makeChange(
 	deps: ChatDeps,
 	change: { tool: string; args: Record<string, unknown> },
+	ui: Translate = english,
 ): Promise<void> {
 	const tools = await connectTools(deps.host, deps.settings.addons, false, () => {}, deps.team)
 	try {
 		const offered = await tools.listTools()
 		if (!offered.some((tool) => tool.name === change.tool))
-			throw new Error(`No connector offers ${change.tool} now.`)
+			throw new Error(ui('No connector offers {tool} now.', { tool: change.tool }))
 		const result = await tools.callTool(change.tool, change.args)
-		if (result.isError) throw new Error(result.text || `${change.tool} did not work.`)
+		if (result.isError)
+			throw new Error(result.text || ui('{tool} did not work.', { tool: change.tool }))
 	} finally {
 		await tools.close().catch(() => {})
 	}
@@ -462,9 +473,16 @@ export async function listConnectorTools(deps: ChatDeps): Promise<ToolDefinition
  * Why a ready-made task cannot run, when it needs a connector and none is on. Checked before the model
  * is asked, which may otherwise answer from memory with calls that do not exist.
  */
-export function missingConnector(deps: ChatDeps, task: TaskFile | undefined): string | null {
+export function missingConnector(
+	deps: ChatDeps,
+	task: TaskFile | undefined,
+	ui: Translate = english,
+): string | null {
 	if (task?.needs !== 'addon' || deps.settings.addons.some((addon) => addon.enabled)) return null
-	return `${task.title} needs a connected tool. Add one under Connectors, such as a search service or Action Network Worldwide.`
+	return ui(
+		'{title} needs a connected tool. Add one under Connectors, such as a search service or Action Network Worldwide.',
+		{ title: task.title },
+	)
 }
 
 /** The person's answer before a conversation leaves: no, yes as it is, or yes with these taken out. */
@@ -545,7 +563,8 @@ export async function answerRequest(
 	)
 	const nothing = { conversation: current, answer: null, notice: null }
 	if (!input.trim()) return { ...nothing, error: null }
-	const missing = missingConnector(deps, task)
+	const ui = wordsFor(welcomeLanguage(deps.settings.language))
+	const missing = missingConnector(deps, task, ui)
 	if (missing) return { ...nothing, error: missing }
 
 	let tools: ToolSource | null = null
@@ -631,12 +650,17 @@ export async function answerRequest(
 		const keptHere = Boolean(current.keepHere)
 		let reviewed = false
 		const planFor = () =>
-			planLeaving(policy, planned, {
-				modelLocal,
-				modelApproved: approved,
-				reviewed,
-				keepHere: keptHere,
-			})
+			planLeaving(
+				policy,
+				planned,
+				{
+					modelLocal,
+					modelApproved: approved,
+					reviewed,
+					keepHere: keptHere,
+				},
+				ui,
+			)
 		// A yes counts only for what it was given for: data no more sensitive, and the model server only
 		// when that was asked. Something new that says who someone is is offered again, unless the
 		// conversation already swaps such things unasked.
@@ -660,8 +684,9 @@ export async function answerRequest(
 				return {
 					...nothing,
 					conversation: latest,
-					error:
+					error: ui(
 						'Not sent: your AI-use policy asks you first, and this was not confirmed. Send it again to be asked.',
+					),
 					refused: true,
 				}
 			}
@@ -698,8 +723,12 @@ export async function answerRequest(
 					}
 					throw new PolicyRefusal(
 						keptHere
-							? 'Not sent: you chose to keep this conversation on this computer, and no model is downloaded here. Download one under Model.'
-							: 'Not sent: your AI-use policy keeps this conversation on this computer, and no model is downloaded here. Download one under Model.',
+							? ui(
+									'Not sent: you chose to keep this conversation on this computer, and no model is downloaded here. Download one under Model.',
+								)
+							: ui(
+									'Not sent: your AI-use policy keeps this conversation on this computer, and no model is downloaded here. Download one under Model.',
+								),
 					)
 				})
 			: deps.getModel()
@@ -711,7 +740,9 @@ export async function answerRequest(
 			chosen ??
 			Promise.reject(
 				new PolicyRefusal(
-					'Not sent: your AI-use policy keeps this conversation on this computer, and this app cannot run a model here.',
+					ui(
+						'Not sent: your AI-use policy keeps this conversation on this computer, and this app cannot run a model here.',
+					),
 				),
 			)
 		).finally(() => hooks.onStartingModel?.(false))
@@ -768,7 +799,7 @@ export async function answerRequest(
 							reviewed,
 						)
 							? null
-							: CONNECTOR_REFUSED,
+							: connectorRefused(ui),
 					// The person's own notes stay on this computer, so they keep the real values; a team
 					// note keeps the stand-ins, as a connector does.
 					standIns.length
@@ -882,7 +913,7 @@ export async function answerRequest(
 			},
 		})
 
-		let error = run.status === 'model_error' ? (run.error ?? 'The model did not answer.') : null
+		let error = run.status === 'model_error' ? (run.error ?? ui('The model did not answer.')) : null
 
 		// Older messages were left out of what the model saw, but stay in what is kept.
 		const earlier = current.messages.slice(0, current.messages.length - history.length)
@@ -984,7 +1015,7 @@ export async function answerRequest(
 			notices[messages.length - 1] = notice
 			times[messages.length - 1] = new Date().toISOString()
 		} else if (STOPPED[run.status]) {
-			error = STOPPED[run.status] ?? null
+			error = stoppedWords(ui)[run.status] ?? null
 		}
 		// Kept with the question, after what an earlier try at it had already changed.
 		const changed = run.calls
@@ -1191,7 +1222,7 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 			if (!loaded) return setError(ui('This chat is not read yet. Wait a moment and send again.'))
 			if (!text.trim() && !options.prompt?.text?.trim() && !options.documents?.length) return
 			// Said before anything starts, as it always was: nothing is sent, so nothing is busy.
-			const missing = missingConnector(depsRef.current, options.task)
+			const missing = missingConnector(depsRef.current, options.task, ui)
 			if (missing) return setError(missing)
 			setBusy(true)
 			depsRef.current.onBusyChange?.(true)

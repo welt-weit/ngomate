@@ -11,8 +11,10 @@ import { startConversationDrag } from './TabBar.js'
 import type { ExportFormat } from './export.js'
 import { ICONS, Icon } from './icons.js'
 import { usePrimitives } from './primitives.js'
+import { sayReason } from './runJob.js'
 import type { ListedJob } from './useJobs.js'
 import { useUi } from './words/context.js'
+import { type Translate, english } from './words/index.js'
 
 export type WorkGroup = 'chats' | 'tasks' | 'jobs'
 
@@ -59,11 +61,11 @@ export type WorkJobs = {
 }
 
 /** What a run came to, in words: one waiting on another member says whose decision it is. */
-function outcomeLabel(run: JobRun, decidable: boolean): string {
+function outcomeLabel(run: JobRun, decidable: boolean, ui: Translate = english): string {
 	const outcome = outcomeOf(run)
 	return outcome === 'waiting' && !decidable
-		? `Waiting for ${run.by ?? 'another member'}`
-		: OUTCOME[outcome]
+		? ui('Waiting for {name}', { name: run.by ?? ui('another member') })
+		: outcomeWords(outcome, ui)
 }
 
 /** What a run came to, now: a run whose changes were all decided no longer waits. */
@@ -73,13 +75,14 @@ function outcomeOf(run: JobRun): JobOutcome {
 	return run.outcome
 }
 
-const OUTCOME: Record<JobOutcome, string> = {
-	done: 'Done',
-	warnings: 'Check it',
-	waiting: 'Needs you',
-	held: 'On hold',
-	failed: 'Failed',
-}
+const outcomeWords = (outcome: JobOutcome, ui: Translate): string =>
+	({
+		done: ui('Done'),
+		warnings: ui('Check it'),
+		waiting: ui('Needs you'),
+		held: ui('On hold'),
+		failed: ui('Failed'),
+	})[outcome]
 
 const shortTime = (iso: string) =>
 	new Date(iso).toLocaleString(undefined, {
@@ -91,8 +94,10 @@ const shortTime = (iso: string) =>
 	})
 
 /** A team job made in another time zone says so; in this computer's own zone it says nothing. */
-const zoneNote = (zone: string | undefined) =>
-	zone && zone !== Intl.DateTimeFormat().resolvedOptions().timeZone ? ` (${zone} time)` : ''
+const zoneNote = (zone: string | undefined, ui: Translate = english) =>
+	zone && zone !== Intl.DateTimeFormat().resolvedOptions().timeZone
+		? ` ${ui('({zone} time)', { zone })}`
+		: ''
 
 /** A run's time, short enough for the panel's width. */
 const runTime = (iso: string) =>
@@ -109,29 +114,31 @@ export function jobOfRun(conversationId: string): string | null {
 }
 
 /** Where a run's result went, for the run's tooltip. */
-function writtenTo(job: JobFile, name: string, team: boolean): string {
+function writtenTo(job: JobFile, name: string, team: boolean, ui: Translate = english): string {
 	const kind = job.destination.kind
 	return kind === 'file'
-		? `Written to the file ${name}`
+		? ui('Written to the file {name}', { name })
 		: kind === 'tool'
-			? `Sent to ${job.destination.name}`
-			: `Written to the ${team || kind === 'team-note' ? 'team note' : 'note'} ${name}`
+			? ui('Sent to {name}', { name: job.destination.name })
+			: team || kind === 'team-note'
+				? ui('Written to the team note {name}', { name })
+				: ui('Written to the note {name}', { name })
 }
 
 /**
  * Where a job's result goes and what it sends on its own, when that is more than a note: said under the
  * job, so nobody has to open it to know a job sends to people.
  */
-function whereItGoes(job: JobFile): string {
+function whereItGoes(job: JobFile, ui: Translate = english): string {
 	const destination = job.destination
 	const goes =
 		destination.kind === 'file'
-			? `Writes a new file each run to ${destination.folder}.`
+			? ui('Writes a new file each run to {folder}.', { folder: destination.folder })
 			: destination.kind === 'tool'
-				? `Writes its result with ${destination.name}.`
+				? ui('Writes its result with {name}.', { name: destination.name })
 				: ''
 	const sends = job.send
-		? ` Sends on its own with ${job.send.tool} to ${Object.values(job.send.to).join(', ')}.`
+		? ` ${ui('Sends on its own with {tool} to {to}.', { tool: job.send.tool, to: Object.values(job.send.to).join(', ') })}`
 		: ''
 	return `${goes}${sends}`.trim()
 }
@@ -147,6 +154,18 @@ const GROUPS: { id: WorkGroup; label: string }[] = [
 	{ id: 'tasks', label: 'Tasks' },
 	{ id: 'jobs', label: 'Jobs' },
 ]
+
+/** The group tabs and day headings are English keys in `byDay` and GROUPS, said here as literals so each is found. */
+const groupWords = (id: WorkGroup, ui: Translate) =>
+	id === 'chats' ? ui('Chats') : id === 'tasks' ? ui('Tasks') : ui('Jobs')
+const dayWords = (label: string, ui: Translate) =>
+	label === 'Today'
+		? ui('Today')
+		: label === 'Yesterday'
+			? ui('Yesterday')
+			: label === 'Last 7 days'
+				? ui('Last 7 days')
+				: ui('Earlier')
 
 /** Today, Yesterday, the last seven days, then everything before. */
 export function byDay(
@@ -398,18 +417,26 @@ export function WorkPanel({
 		// This person's own runs are decided anywhere; a team run's change only where it ran, through that
 		// computer's connectors.
 		const decidable = (run: JobRun) => !item.team || here(run)
-		const name = item.team ? `${title} (team)` : title
+		const name = item.team ? ui('{title} (team)', { title }) : title
 		const status = !job
-			? `This job's file cannot be used: ${sentence(item.problem ?? '')} Delete it to remove it.`
+			? ui("This job's file cannot be used: {problem} Delete it to remove it.", {
+					problem: sentence(item.problem ?? ''),
+				})
 			: jobs.running === item.key
-				? 'Running now…'
+				? ui('Running now…')
 				: claimedBy
-					? `Running on ${claimedBy}'s computer…`
+					? ui("Running on {name}'s computer…", { name: claimedBy })
 					: state?.paused
-						? `Paused. ${describeSchedule(job.schedule)}.`
+						? ui('Paused. {schedule}.', { schedule: describeSchedule(job.schedule, ui) })
 						: state?.problem
-							? `Could not run: ${sentence(state.problem)} Tries again ${shortTime(state.nextDue)}.`
-							: `${describeSchedule(job.schedule)}${zoneNote(job.zone)}. Next: ${state ? shortTime(state.nextDue) : 'not known'}.`
+							? ui('Could not run: {problem} Tries again {time}.', {
+									problem: sentence(state.problem),
+									time: shortTime(state.nextDue),
+								})
+							: ui('{schedule}. Next: {time}.', {
+									schedule: `${describeSchedule(job.schedule, ui)}${zoneNote(job.zone, ui)}`,
+									time: state ? shortTime(state.nextDue) : ui('not known'),
+								})
 		const held = state?.runs[0]?.outcome === 'held' ? state.runs[0] : null
 		const by = (run: JobRun) => (item.team && run.by ? ` · ${run.by}` : '')
 		return (
@@ -421,10 +448,10 @@ export function WorkPanel({
 						// the model anything.
 						title={
 							latest
-								? 'Open its latest result'
+								? ui('Open its latest result')
 								: latestNote
-									? 'Open the notes it writes'
-									: 'No result yet'
+									? ui('Open the notes it writes')
+									: ui('No result yet')
 						}
 						disabled={!latest && !latestNote}
 						onClick={() =>
@@ -437,13 +464,13 @@ export function WorkPanel({
 						{item.team && <span className="ngm-muted"> · {ui('team')}</span>}
 					</Button>
 					<RowActions
-						label={`Actions for ${name}`}
+						label={ui('Actions for {name}', { name })}
 						items={[
 							// The assistant's route first: in NGOmate it is always the preferred one.
 							...(job
 								? [
 										{
-											label: 'Change in chat',
+											label: ui('Change in chat'),
 											ai: true,
 											onSelect: () => jobs.onChangeInWords(item.key),
 										},
@@ -455,12 +482,12 @@ export function WorkPanel({
 											// Why it cannot run now is said in its place.
 											label:
 												jobs.running !== null && jobs.running !== item.key
-													? 'Run now (another job is running)'
+													? ui('Run now (another job is running)')
 													: jobs.running === item.key
-														? 'Running now'
+														? ui('Running now')
 														: claimedBy
-															? `Running on ${claimedBy}'s computer`
-															: 'Run now',
+															? ui("Running on {name}'s computer", { name: claimedBy })
+															: ui('Run now'),
 											disabled: jobs.running !== null || claimedBy !== null,
 											onSelect: () => jobs.onRun(item.key),
 										},
@@ -469,25 +496,25 @@ export function WorkPanel({
 							...(job && state
 								? [
 										{
-											label: state.paused ? 'Resume' : 'Pause',
+											label: state.paused ? ui('Resume') : ui('Pause'),
 											onSelect: () => jobs.onPause(item.key, !state.paused),
 										},
 									]
 								: []),
-							...(job ? [{ label: 'Edit', onSelect: () => jobs.onEdit(item.key) }] : []),
+							...(job ? [{ label: ui('Edit'), onSelect: () => jobs.onEdit(item.key) }] : []),
 							{
-								label: item.team ? 'Delete for the whole team…' : 'Delete',
+								label: item.team ? ui('Delete for the whole team…') : ui('Delete'),
 								onSelect: () => jobs.onDelete(item.key),
 							},
 						]}
 					/>
 				</div>
 				<p className="ngm-side-note">{status}</p>
-				{job && whereItGoes(job) && <p className="ngm-side-note">{whereItGoes(job)}</p>}
-				{held?.reason && <p className="ngm-side-note">{held.reason}</p>}
+				{job && whereItGoes(job, ui) && <p className="ngm-side-note">{whereItGoes(job, ui)}</p>}
+				{held?.reason && <p className="ngm-side-note">{sayReason(held.reason, ui)}</p>}
 				{held?.waitsFor === 'task' && (
 					<Button variant="nav" onClick={() => jobs.onReadTask(item.key)}>
-						Read the changed task
+						{ui('Read the changed task')}
 					</Button>
 				)}
 				{state?.runs.slice(0, RUNS_SHOWN).flatMap((run) =>
@@ -496,10 +523,15 @@ export function WorkPanel({
 							<div className="ngm-job-change" key={`${run.ranAt}/${index}`}>
 								{/* In full: what is allowed here is made exactly as asked. */}
 								<p className="ngm-side-note">
-									{change.auto ? 'Wanted to send: ' : 'Asked to change: '}
-									{describeChange(change, Number.POSITIVE_INFINITY)}
+									{change.auto
+										? ui('Wanted to send: {change}', {
+												change: describeChange(change, Number.POSITIVE_INFINITY),
+											})
+										: ui('Asked to change: {change}', {
+												change: describeChange(change, Number.POSITIVE_INFINITY),
+											})}
 								</p>
-								{change.held && <p className="ngm-side-note">{change.held}</p>}
+								{change.held && <p className="ngm-side-note">{sayReason(change.held, ui)}</p>}
 								{change.error && (
 									<p className="ngm-error" role="alert">
 										{change.error}
@@ -508,24 +540,26 @@ export function WorkPanel({
 								<div className="ngm-row">
 									<Button
 										variant="primary"
-										aria-label={`Allow ${change.tool}`}
+										aria-label={ui('Allow {tool}', { tool: change.tool })}
 										onClick={() => jobs.onDecide(item.key, run.ranAt, index, true)}
 									>
-										Allow
+										{ui('Allow')}
 									</Button>
 									<Button
-										aria-label={`Don't allow ${change.tool}`}
+										aria-label={ui("Don't allow {tool}", { tool: change.tool })}
 										onClick={() => jobs.onDecide(item.key, run.ranAt, index, false)}
 									>
-										Don't allow
+										{ui("Don't allow")}
 									</Button>
 								</div>
 							</div>
 						) : (
 							// Made through the connectors of the computer that ran it, so decided there.
 							<p className="ngm-side-note" key={`${run.ranAt}/${index}`}>
-								Asked to change: {describeChange(change)}. Waiting for{' '}
-								{run.by ?? 'the member who ran it'}.
+								{ui('Asked to change: {change}. Waiting for {name}.', {
+									change: describeChange(change),
+									name: run.by ?? ui('the member who ran it'),
+								})}
 							</p>
 						),
 					),
@@ -539,29 +573,34 @@ export function WorkPanel({
 								variant="nav"
 								key={run.ranAt}
 								title={
-									run.reason ?? (run.note && job ? writtenTo(job, run.note, item.team) : undefined)
+									(run.reason ? sayReason(run.reason, ui) : undefined) ??
+									(run.note && job ? writtenTo(job, run.note, item.team, ui) : undefined)
 								}
 								onClick={() => run.conversationId && jobs.onOpenRun(item.key, run.conversationId)}
 							>
-								{runTime(run.ranAt)} · {outcomeLabel(run, decidable(run))}
+								{runTime(run.ranAt)} · {outcomeLabel(run, decidable(run), ui)}
 								{by(run)}
-								{!item.team && !run.seen && <span className="ngm-muted"> · new</span>}
+								{!item.team && !run.seen && <span className="ngm-muted"> · {ui('new')}</span>}
 							</Button>
 						) : run.note ? (
 							<Button
 								variant="nav"
 								key={run.ranAt}
-								title={job ? writtenTo(job, run.note, item.team) : `Written to ${run.note}`}
+								title={
+									job
+										? writtenTo(job, run.note, item.team, ui)
+										: ui('Written to {name}', { name: run.note })
+								}
 								onClick={onOpenNotes}
 							>
-								{runTime(run.ranAt)} · {outcomeLabel(run, decidable(run))}
+								{runTime(run.ranAt)} · {outcomeLabel(run, decidable(run), ui)}
 								{by(run)}
 							</Button>
 						) : (
 							<p className="ngm-side-note" key={run.ranAt}>
-								{runTime(run.ranAt)} · {outcomeLabel(run, decidable(run))}
+								{runTime(run.ranAt)} · {outcomeLabel(run, decidable(run), ui)}
 								{by(run)}
-								{run.reason ? `: ${run.reason}` : ''}
+								{run.reason ? `: ${sayReason(run.reason, ui)}` : ''}
 							</p>
 						),
 					)}
@@ -614,7 +653,7 @@ export function WorkPanel({
 			return job === null || (jobs?.loaded === true && !jobIds.has(job))
 		})
 		list = chats.length ? (
-			byDay(chats).map((day) => section(ui(day.label), day.items.map(chatRow)))
+			byDay(chats).map((day) => section(dayWords(day.label, ui), day.items.map(chatRow)))
 		) : (
 			<p className="ngm-work-empty">{ui('Your conversations will be listed here.')}</p>
 		)
@@ -643,7 +682,7 @@ export function WorkPanel({
 				{draftRows('job')}
 				{jobs.problem && (
 					<p className="ngm-error" role="alert">
-						{jobs.problem}
+						{ui(jobs.problem)}
 					</p>
 				)}
 				{jobs.list.length === 0 && (
@@ -685,7 +724,7 @@ export function WorkPanel({
 							aria-pressed={each.id === group}
 							onClick={() => onGroup(each.id)}
 						>
-							{ui(each.label)}
+							{groupWords(each.id, ui)}
 						</Button>
 					))}
 				</div>

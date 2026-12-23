@@ -88,7 +88,7 @@ import { useJobs } from './useJobs.js'
 import { OWN_TASK_PREFIX, isOwnTask, useOwnTasks } from './useOwnTasks.js'
 import { type TeamTask, useTeam } from './useTeam.js'
 import { wakeList, wakeTimeOf } from './wakeTimes.js'
-import { UiWords } from './words/context.js'
+import { UiWords, useUi } from './words/context.js'
 import { directionOf, welcomeLanguage, wordsFor } from './words/index.js'
 
 /** The conversations, the notes, or the settings. */
@@ -162,6 +162,7 @@ function PromptForm({
 	onReady,
 }: { prompt: ConnectorPrompt; onCancel: () => void; onReady: (text: string) => void }) {
 	const { Button, Input } = usePrimitives()
+	const ui = useUi()
 	const [values, setValues] = useState<Record<string, string>>({})
 	const [problem, setProblem] = useState<string | null>(null)
 	return (
@@ -194,9 +195,9 @@ function PromptForm({
 			)}
 			<div className="ngm-row">
 				<Button type="submit" variant="primary">
-					Use
+					{ui('Use')}
 				</Button>
-				<Button onClick={onCancel}>Cancel</Button>
+				<Button onClick={onCancel}>{ui('Cancel')}</Button>
 			</div>
 		</form>
 	)
@@ -378,13 +379,13 @@ function AppContent({
 
 	const getModel = useCallback(async () => {
 		const choice = settings?.model
-		if (!choice) throw new Error('Choose a model first, under Model.')
+		if (!choice) throw new Error(ui('Choose a model first, under Model.'))
 		if (choice.kind === 'server') {
 			const key = await host.getSecret('model-server')
 			return { client: host.createModelClient(choice.baseUrl, choice.model, key ?? undefined) }
 		}
 		if (!host.models)
-			throw new Error('This app cannot run a local model. Choose a model server under Model.')
+			throw new Error(ui('This app cannot run a local model. Choose a model server under Model.'))
 		// Asked every time: the host reuses a running model, and restarts one that has died.
 		const { baseUrl, apiKey, contextTokens, searchKnowledgeFirst } = await host.models.start(
 			choice.id,
@@ -394,7 +395,7 @@ function AppContent({
 			contextTokens,
 			searchKnowledgeFirst,
 		}
-	}, [host, settings?.model])
+	}, [host, settings?.model, ui])
 
 	// For a conversation the AI-use policy keeps here while a model server is chosen: the largest
 	// downloaded model the computer has memory for, or none.
@@ -589,6 +590,7 @@ function AppContent({
 		jobDeps,
 		() => chatsBusy.current > 0,
 		teamJobStore,
+		// Written into shared team files, so it stays English.
 		settings?.yourName?.trim() || 'Someone',
 		(ids) => {
 			// Deleted one by one, as from the list, so a tab or pin of one goes with it.
@@ -892,7 +894,7 @@ function AppContent({
 	const exportChat = async (id: string, format: ExportFormat) => {
 		try {
 			const conversation = await host.readConversation(id)
-			if (!conversation) throw new Error('This chat could not be read.')
+			if (!conversation) throw new Error(ui('This chat could not be read.'))
 			const content = chatDocument(conversation, host.appName, ui)
 			await saveExport(host, content, conversation.title, format)
 		} catch (err) {
@@ -978,11 +980,13 @@ function AppContent({
 		const toTeam = editing ? editing.startsWith(TEAM_TASK) : forTeam
 		if (toTeam) {
 			const store = team.store
-			if (!store) throw new Error('No team is open now, so the task cannot be saved for it.')
+			if (!store) throw new Error(ui('No team is open now, so the task cannot be saved for it.'))
 			const existing = editing ? team.tasks.find((item) => item.task.id === editing) : undefined
 			if (editing && !existing)
 				throw new Error(
-					'This task is not in the open team any more. Open that team, or make it again as a new task.',
+					ui(
+						'This task is not in the open team any more. Open that team, or make it again as a new task.',
+					),
 				)
 			const name = existing
 				? existing.task.id.slice(TEAM_TASK.length)
@@ -1003,8 +1007,12 @@ function AppContent({
 				if (err instanceof TeamConflict)
 					throw new Error(
 						existing
-							? 'Someone in the team changed this task meanwhile. Open it again and redo the change.'
-							: 'Someone in the team has just made a task of that name. Give this one another name.',
+							? ui(
+									'Someone in the team changed this task meanwhile. Open it again and redo the change.',
+								)
+							: ui(
+									'Someone in the team has just made a task of that name. Give this one another name.',
+								),
 					)
 				throw err
 			}
@@ -1018,7 +1026,7 @@ function AppContent({
 				? editing.slice(OWN_TASK_PREFIX.length)
 				: jobId(form.title, taken)
 		// Deleted meanwhile, from the list: a change must not quietly make it again.
-		if (editing && !taken.includes(id)) throw new Error('This task is not there any more.')
+		if (editing && !taken.includes(id)) throw new Error(ui('This task is not there any more.'))
 		await own.save(taskFromDraft(form, id))
 		return { key: `${OWN_TASK_PREFIX}${id}`, title: form.title }
 	}
@@ -1026,9 +1034,9 @@ function AppContent({
 	/** Saves a job from a draft or the form: a new one, or a change to one there is. */
 	const saveJob = async (draft: JobDraft, taskId: string, editing?: string): Promise<Saved> => {
 		const item = editing ? jobs.list.find((each) => each.key === editing) : undefined
-		if (editing && !item) throw new Error('This job is not there any more.')
+		if (editing && !item) throw new Error(ui('This job is not there any more.'))
 		const forTeam = item ? item.team : Boolean(draft.forTeam) && jobs.teamAvailable
-		if (!draft.inputs?.trim()) throw new Error('Say what the task needs.')
+		if (!draft.inputs?.trim()) throw new Error(ui('Say what the task needs.'))
 		jobTaskProblem(taskId, forTeam)
 		const drafted = jobFromDraft(
 			{ ...draft, forTeam },
@@ -1064,10 +1072,12 @@ function AppContent({
 	 */
 	const jobTaskProblem = (taskId: string, forTeam: boolean) => {
 		if (!everyTask.some((task) => task.id === taskId))
-			throw new Error('The task this job runs is not there. Pick another.')
+			throw new Error(ui('The task this job runs is not there. Pick another.'))
 		if (forTeam && isOwnTask(taskId))
 			throw new Error(
-				"A job for the team cannot run one of your own tasks: the others' computers do not have it. Save the task for the team first.",
+				ui(
+					"A job for the team cannot run one of your own tasks: the others' computers do not have it. Save the task for the team first.",
+				),
 			)
 	}
 
@@ -1104,8 +1114,8 @@ function AppContent({
 							if (draft.kind === 'task')
 								setTaskForm({
 									title: draft.editing
-										? `Change ${taskTitle(draft.editing) ?? 'the task'}`
-										: 'New task',
+										? ui('Change {title}', { title: taskTitle(draft.editing) ?? ui('the task') })
+										: ui('New task'),
 									initial: draft.task,
 									editing: draft.editing,
 									editingVersion: draft.editingVersion,
@@ -1115,7 +1125,7 @@ function AppContent({
 							else if (draft.job.task === NEW_TASK)
 								// The job's new task first, then the job that runs it.
 								setTaskForm({
-									title: 'The task for this job',
+									title: ui('The task for this job'),
 									initial: draft.task,
 									done: (task) => {
 										if (!task) return resolve(null)
@@ -1170,7 +1180,7 @@ function AppContent({
 	const changeInWords = (kind: Draft['kind'], key: string, draft: Draft, title: string) => {
 		const madeIn = settings.madeIn?.[madeInKey(kind, key)]
 		const kept = madeIn && conversations.some((conversation) => conversation.id === madeIn)
-		makeInChat({ draft, title: `Changing ${title}` }, kept ? madeIn : undefined)
+		makeInChat({ draft, title: ui('Changing {title}', { title }) }, kept ? madeIn : undefined)
 	}
 	/** A team task's version now, or undefined for a task of another kind. */
 	const teamVersionOf = (id: string) =>
@@ -1191,12 +1201,12 @@ function AppContent({
 
 	const copyTask = (task: TaskFile) =>
 		setTaskForm({
-			title: `Copy of ${task.title}`,
-			initial: { ...draftFromTask(task).task, title: `${task.title} (copy)` },
+			title: ui('Copy of {title}', { title: task.title }),
+			initial: { ...draftFromTask(task).task, title: ui('{title} (copy)', { title: task.title }) },
 		})
 	const editTask = (task: TaskFile) =>
 		setTaskForm({
-			title: `Change ${task.title}`,
+			title: ui('Change {title}', { title: task.title }),
 			initial: draftFromTask(task).task,
 			editing: task.id,
 			editingVersion: teamVersionOf(task.id),
@@ -1412,7 +1422,9 @@ function AppContent({
 												} catch (err) {
 													if (err instanceof TeamConflict)
 														throw new Error(
-															'Someone in the team changed the team settings meanwhile. Try again.',
+															ui(
+																'Someone in the team changed the team settings meanwhile. Try again.',
+															),
 														)
 													throw err
 												} finally {
@@ -1636,7 +1648,7 @@ function AppContent({
 					<Dialog
 						actions={
 							<>
-								<Button onClick={() => setCheckTask(null)}>Cancel</Button>
+								<Button onClick={() => setCheckTask(null)}>{ui('Cancel')}</Button>
 								<Button
 									variant="primary"
 									onClick={() => {
@@ -1653,7 +1665,7 @@ function AppContent({
 										setCheckTask(null)
 									}}
 								>
-									Run it
+									{ui('Run it')}
 								</Button>
 							</>
 						}
@@ -1662,9 +1674,9 @@ function AppContent({
 					>
 						<p>
 							{settings.teamTasksSeen?.[seenKey(checkTask)]
-								? 'Someone in your team changed this task since you last ran it.'
-								: 'This task comes from your team. Anyone in the team can change it.'}{' '}
-							Read what it tells the assistant to do before running it.
+								? ui('Someone in your team changed this task since you last ran it.')
+								: ui('This task comes from your team. Anyone in the team can change it.')}{' '}
+							{ui('Read what it tells the assistant to do before running it.')}
 						</p>
 						<pre className="ngm-pre">{checkTask.text}</pre>
 					</Dialog>
@@ -1679,7 +1691,7 @@ function AppContent({
 						onForm={(text) => {
 							if (chooser === 'task')
 								setTaskForm({
-									title: 'New task',
+									title: ui('New task'),
 									...(text ? { initial: { description: text } } : {}),
 								})
 							else setJobForm(text ? { initial: { inputs: text } } : {})
@@ -1743,7 +1755,7 @@ function AppContent({
 							const item = jobs.list.find((each) => each.key === jobForm.editing)
 							jobTaskProblem(job.task, item ? item.team : options.team)
 							if (jobForm.editing) {
-								if (!item?.job) throw new Error('This job is not there any more.')
+								if (!item?.job) throw new Error(ui('This job is not there any more.'))
 								// A change keeps the job's zone and, while it still uses a team, the team it was made
 								// for, whichever team is open now.
 								const usesTeam =
@@ -1780,9 +1792,9 @@ function AppContent({
 				)}
 				{exportProblem && (
 					<Dialog
-						title="Not saved"
+						title={ui('Not saved')}
 						onClose={() => setExportProblem(null)}
-						actions={<Button onClick={() => setExportProblem(null)}>Close</Button>}
+						actions={<Button onClick={() => setExportProblem(null)}>{ui('Close')}</Button>}
 					>
 						<p className="ngm-error" role="alert">
 							{exportProblem}
@@ -1797,7 +1809,7 @@ function AppContent({
 							<Dialog
 								actions={
 									<>
-										<Button onClick={() => setDeleteTask(null)}>Cancel</Button>
+										<Button onClick={() => setDeleteTask(null)}>{ui('Cancel')}</Button>
 										{!users.length && (
 											<Button
 												variant="danger"
@@ -1812,12 +1824,12 @@ function AppContent({
 													}
 												}}
 											>
-												Delete it
+												{ui('Delete it')}
 											</Button>
 										)}
 									</>
 								}
-								title={`Delete ${task?.title ?? 'this task'}?`}
+								title={ui('Delete {title}?', { title: task?.title ?? ui('this task') })}
 								problem={deleteProblem}
 								onClose={() => {
 									setDeleteTask(null)
@@ -1826,14 +1838,19 @@ function AppContent({
 							>
 								{users.length ? (
 									<p>
-										{users.map((item) => item.job?.title).join(', ')}{' '}
-										{users.length === 1 ? 'runs' : 'run'} this task. Delete or change{' '}
-										{users.length === 1 ? 'that job' : 'those jobs'} first.
+										{users.length === 1
+											? ui('{jobs} runs this task. Delete or change that job first.', {
+													jobs: users.map((item) => item.job?.title).join(', '),
+												})
+											: ui('{jobs} run this task. Delete or change those jobs first.', {
+													jobs: users.map((item) => item.job?.title).join(', '),
+												})}
 									</p>
 								) : (
 									<p>
-										It is deleted from this computer and cannot be brought back. Chats that used it
-										stay.
+										{ui(
+											'It is deleted from this computer and cannot be brought back. Chats that used it stay.',
+										)}
 									</p>
 								)}
 							</Dialog>
@@ -1847,7 +1864,7 @@ function AppContent({
 							<Dialog
 								actions={
 									<>
-										<Button onClick={() => setReadJobTask(null)}>Cancel</Button>
+										<Button onClick={() => setReadJobTask(null)}>{ui('Cancel')}</Button>
 										<Button
 											variant="primary"
 											disabled={!teamTask || !item}
@@ -1868,22 +1885,27 @@ function AppContent({
 												setReadJobTask(null)
 											}}
 										>
-											Run the job with it
+											{ui('Run the job with it')}
 										</Button>
 									</>
 								}
-								title={teamTask?.task.title ?? 'Task'}
+								title={teamTask?.task.title ?? ui('Task')}
 								onClose={() => setReadJobTask(null)}
 							>
 								<p>
-									Someone in your team changed the task{' '}
-									{item?.job ? `the job "${item.job.title}"` : 'this job'} runs. Read what it tells
-									the assistant to do before the job runs it.
+									{item?.job
+										? ui(
+												'Someone in your team changed the task the job "{job}" runs. Read what it tells the assistant to do before the job runs it.',
+												{ job: item.job.title },
+											)
+										: ui(
+												'Someone in your team changed the task this job runs. Read what it tells the assistant to do before the job runs it.',
+											)}
 								</p>
 								{teamTask ? (
 									<pre className="ngm-pre">{teamTask.text}</pre>
 								) : (
-									<p>The task is not in this team any more.</p>
+									<p>{ui('The task is not in this team any more.')}</p>
 								)}
 							</Dialog>
 						)
@@ -1891,12 +1913,12 @@ function AppContent({
 				{deleteJob &&
 					(() => {
 						const item = jobs.list.find((each) => each.key === deleteJob)
-						const title = item?.job?.title ?? item?.id ?? 'this job'
+						const title = item?.job?.title ?? item?.id ?? ui('this job')
 						return (
 							<Dialog
 								actions={
 									<>
-										<Button onClick={() => setDeleteJob(null)}>Cancel</Button>
+										<Button onClick={() => setDeleteJob(null)}>{ui('Cancel')}</Button>
 										<Button
 											variant="danger"
 											onClick={() => {
@@ -1904,16 +1926,17 @@ function AppContent({
 												setDeleteJob(null)
 											}}
 										>
-											Delete it for the team
+											{ui('Delete it for the team')}
 										</Button>
 									</>
 								}
-								title={`Delete ${title}?`}
+								title={ui('Delete {title}?', { title })}
 								onClose={() => setDeleteJob(null)}
 							>
 								<p>
-									It is deleted for everyone in the team, with the list of its runs and the chats of
-									the runs this computer made, and cannot be brought back. The notes it wrote stay.
+									{ui(
+										'It is deleted for everyone in the team, with the list of its runs and the chats of the runs this computer made, and cannot be brought back. The notes it wrote stay.',
+									)}
 								</p>
 							</Dialog>
 						)

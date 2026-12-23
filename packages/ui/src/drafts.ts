@@ -9,6 +9,7 @@ import {
 	parseSchedule,
 } from '@ngomate/core'
 import { noteNameProblem } from './JobDialog.js'
+import { type Translate, english } from './words/index.js'
 
 /**
  * A task or job being made in a chat, in the person's own words: the assistant fills it in with
@@ -275,24 +276,35 @@ export function applyDraftCall(
 	return { draft: { ...draft, job, task: newTask }, problems }
 }
 
-const TASK_LABELS: [keyof TaskDraft, string][] = [
-	['title', 'a name'],
-	['description', 'what it is for'],
-	['ask', 'what it asks for'],
-	['instructions', 'what it should do'],
-]
+/** What each part of a task is called when it is still missing, on its own and as the new task of a job. */
+const taskLabels = (ui: Translate, forJob: boolean): [keyof TaskDraft, string][] =>
+	forJob
+		? [
+				['title', ui('the new task: a name')],
+				['description', ui('the new task: what it is for')],
+				['ask', ui('the new task: what it asks for')],
+				['instructions', ui('the new task: what it should do')],
+			]
+		: [
+				['title', ui('a name')],
+				['description', ui('what it is for')],
+				['ask', ui('what it asks for')],
+				['instructions', ui('what it should do')],
+			]
 
 /** What the draft still lacks before it can be saved, in words. */
-export function missingFromDraft(draft: Draft): string[] {
-	const task = (prefix: string) =>
-		TASK_LABELS.filter(([key]) => !draft.task[key]).map(([, label]) => `${prefix}${label}`)
-	if (draft.kind === 'task') return task('')
+export function missingFromDraft(draft: Draft, ui: Translate = english): string[] {
+	const task = (forJob: boolean) =>
+		taskLabels(ui, forJob)
+			.filter(([key]) => !draft.task[key])
+			.map(([, label]) => label)
+	if (draft.kind === 'task') return task(false)
 	const missing = [
-		...(!draft.job.task ? ['which task it runs'] : []),
-		...(!draft.job.inputs ? ['what the task needs'] : []),
-		...(!draft.job.schedule ? ['when it runs'] : []),
+		...(!draft.job.task ? [ui('which task it runs')] : []),
+		...(!draft.job.inputs ? [ui('what the task needs')] : []),
+		...(!draft.job.schedule ? [ui('when it runs')] : []),
 	]
-	if (draft.job.task === NEW_TASK) missing.push(...task('the new task: '))
+	if (draft.job.task === NEW_TASK) missing.push(...task(true))
 	return missing
 }
 
@@ -475,26 +487,33 @@ export function draftFromJob(job: JobFile, team: boolean, editing?: string): Dra
 }
 
 /** The draft in plain words, for the card. */
-export function describeDraft(draft: Draft, taskTitle: (id: string) => string | undefined): string {
+export function describeDraft(
+	draft: Draft,
+	taskTitle: (id: string) => string | undefined,
+	ui: Translate = english,
+): string {
 	if (draft.kind === 'task') {
 		const { title, description } = draft.task
-		return [title, description].filter(Boolean).join(': ') || 'Filling in as we talk.'
+		return [title, description].filter(Boolean).join(': ') || ui('Filling in as we talk.')
 	}
 	const { job } = draft
 	const parts: string[] = []
 	if (job.schedule) {
 		try {
-			parts.push(describeSchedule(parseSchedule(job.schedule)))
+			parts.push(describeSchedule(parseSchedule(job.schedule), ui))
 		} catch {}
 	}
 	const task = job.task === NEW_TASK ? draft.task.title : job.task ? taskTitle(job.task) : undefined
-	if (task) parts.push(`runs ${task}`)
+	if (task) parts.push(ui('runs {task}', { task }))
 	const note = job.note || job.title
 	if (note) {
-		const where = job.forTeam || job.writeTo === 'team-notes' ? 'the team note' : 'the note'
-		parts.push(`writes to ${where} ${note}`)
+		parts.push(
+			job.forTeam || job.writeTo === 'team-notes'
+				? ui('writes to the team note {note}', { note })
+				: ui('writes to the note {note}', { note }),
+		)
 	}
-	return parts.length ? `${parts.join(', ')}.` : 'Filling in as we talk.'
+	return parts.length ? `${parts.join(', ')}.` : ui('Filling in as we talk.')
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

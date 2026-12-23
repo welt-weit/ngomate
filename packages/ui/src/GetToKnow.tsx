@@ -161,7 +161,10 @@ export function useGetToKnow(
 			const refused = files.filter((file) => !kept.includes(file))
 			setProblem(
 				refused.length
-					? `${refused.map((file) => file.name).join(', ')}: your AI-use policy treats this as more sensitive than a note, so it is not kept. Attach it to a chat when you need it.`
+					? t(
+							'{names}: your AI-use policy treats this as more sensitive than a note, so it is not kept. Attach it to a chat when you need it.',
+							{ names: refused.map((file) => file.name).join(', ') },
+						)
 					: null,
 			)
 			setItems((known) => [
@@ -203,7 +206,7 @@ export function useGetToKnow(
 					found.push(...(await proposeFacts(model.client, item, abort.signal)))
 				}
 				if (!found.length && !abort.signal.aborted) {
-					setNote('I could not pick out facts. What you showed me is still kept as notes.')
+					setNote(t('I could not pick out facts. What you showed me is still kept as notes.'))
 				}
 			}
 		} catch (err) {
@@ -399,7 +402,7 @@ export function GetToKnow({
 		if (step.at === 'review' || step.at === 'send') column.current?.scrollIntoView?.()
 	}, [step.at])
 	const t = wordsFor(language)
-	const voice = useReadAloud(language)
+	const voice = useReadAloud(language, t)
 	const { speak, stop } = voice
 	const card = step.at === 'closed' ? `closed ${known} ${dismissed}` : step.at
 	const question = step.at === 'asking' ? step.index : 0
@@ -439,7 +442,7 @@ export function GetToKnow({
 			>
 				<Icon path={ICONS.speaker} size={24} />
 			</Button>
-			{aloud && voice.problem && <p className="ngm-muted">{t(voice.problem)}</p>}
+			{aloud && voice.problem && <p className="ngm-muted">{voice.problem}</p>}
 		</>
 	)
 	// Points at the message box: that is where answers and things to show go.

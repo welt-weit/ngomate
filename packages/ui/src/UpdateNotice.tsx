@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { AvailableUpdate, NgomateHost } from './host.js'
 import { usePrimitives } from './primitives.js'
+import { useUi } from './words/context.js'
 
 const MAX_NOTES = 600
 
@@ -17,6 +18,10 @@ export function UpdateNotice({
 	checkRequest?: number
 }) {
 	const { Button } = usePrimitives()
+	const ui = useUi()
+	// Read inside the check, so a change of language does not ask the network again.
+	const said = useRef(ui)
+	said.current = ui
 	const [update, setUpdate] = useState<AvailableUpdate | null>(null)
 	const [state, setState] = useState<'ready' | 'installing' | 'failed' | 'later'>('ready')
 	const [progress, setProgress] = useState<number | null>(null)
@@ -24,6 +29,7 @@ export function UpdateNotice({
 
 	useEffect(() => {
 		let current = true
+		const ui = said.current
 		const asked = checkRequest > 0
 		setAnswer(null)
 		host.checkForUpdate?.().then(
@@ -31,11 +37,11 @@ export function UpdateNotice({
 				if (!current) return
 				setUpdate(found)
 				if (found) setState('ready')
-				else if (asked) setAnswer('You have the newest version.')
+				else if (asked) setAnswer(ui('You have the newest version.'))
 			},
 			// Offline, or the release cannot be read: said only when the person asked.
 			() => {
-				if (current && asked) setAnswer('Could not check for a newer version. Are you online?')
+				if (current && asked) setAnswer(ui('Could not check for a newer version. Are you online?'))
 			},
 		)
 		return () => {
@@ -48,7 +54,7 @@ export function UpdateNotice({
 			<output className="ngm-update">
 				<p>{answer}</p>
 				<Button variant="quiet" onClick={() => setAnswer(null)}>
-					OK
+					{ui('OK')}
 				</Button>
 			</output>
 		)
@@ -72,28 +78,28 @@ export function UpdateNotice({
 	}
 
 	return (
-		<section className="ngm-update" aria-label="Update">
+		<section className="ngm-update" aria-label={ui('Update')}>
 			<strong>
-				{host.appName} {update.version} is ready
+				{ui('{app} {version} is ready', { app: host.appName, version: update.version })}
 			</strong>
 			{notes && (
 				<details>
-					<summary>What's new</summary>
+					<summary>{ui("What's new")}</summary>
 					<p className="ngm-update-notes">{notes}</p>
 				</details>
 			)}
-			{state === 'failed' && <p>The update could not be installed. Try again later.</p>}
+			{state === 'failed' && <p>{ui('The update could not be installed. Try again later.')}</p>}
 			<div className="ngm-row">
 				<Button variant="primary" disabled={state === 'installing'} onClick={install}>
 					{state === 'installing'
 						? progress === null
-							? 'Installing…'
-							: `Installing… ${Math.round(progress * 100)}%`
-						: 'Install and restart'}
+							? ui('Installing…')
+							: ui('Installing… {percent}%', { percent: Math.round(progress * 100) })
+						: ui('Install and restart')}
 				</Button>
 				{state !== 'installing' && (
 					<Button variant="quiet" onClick={() => setState('later')}>
-						Later
+						{ui('Later')}
 					</Button>
 				)}
 			</div>

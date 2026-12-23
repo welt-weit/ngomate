@@ -88,9 +88,12 @@ export function feedEntries(body: string): { title: string; entries: FeedEntry[]
  * The words of a fetched page, without its code and menus. Mozilla's Readability finds the main article
  * when there is one, which leaves out menus, footers and cookie notices; otherwise everything but the code.
  */
-export function pageText(fetched: string): { title: string; text: string } {
+export function pageText(
+	fetched: string,
+	ui: Translate = english,
+): { title: string; text: string } {
 	if (fetched.startsWith('%PDF')) {
-		throw new Error('This link is a PDF. Download it and attach it here.')
+		throw new Error(ui('This link is a PDF. Download it and attach it here.'))
 	}
 	// A feed is read as its entries, not as the markup around them.
 	const feed = feedEntries(fetched)

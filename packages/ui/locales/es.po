@@ -62,6 +62,7 @@ msgstr "Editar el mensaje"
 msgid "More actions"
 msgstr "Más acciones"
 
+#: ../../core/src/tableWords.ts
 #: Chat.tsx
 #, fuzzy
 msgid "No answer"
@@ -174,7 +175,11 @@ msgstr "Guardar cambios"
 
 #: AddonsPanel.tsx
 #: Chat.tsx
+#: DraftCard.tsx
+#: JobDialog.tsx
+#: NgomateApp.tsx
 #: TableView.tsx
+#: TaskDialog.tsx
 #: TeamPanel.tsx
 #, fuzzy
 msgid "Cancel"
@@ -262,8 +267,11 @@ msgid "No room for another pane"
 msgstr "No hay sitio para otro panel"
 
 #: AddonsPanel.tsx
+#: JobDialog.tsx
+#: NgomateApp.tsx
 #: TabBar.tsx
 #: panels.tsx
+#: primitives.tsx
 #, fuzzy
 msgid "Close"
 msgstr "Cerrar"
@@ -341,22 +349,27 @@ msgstr "Chats"
 msgid "Tasks"
 msgstr "Tareas"
 
+#: WorkPanel.tsx
 #, fuzzy
 msgid "Jobs"
-msgstr "Trabajos"
+msgstr "Programados"
 
+#: WorkPanel.tsx
 #, fuzzy
 msgid "Today"
 msgstr "Hoy"
 
+#: WorkPanel.tsx
 #, fuzzy
 msgid "Yesterday"
 msgstr "Ayer"
 
+#: WorkPanel.tsx
 #, fuzzy
 msgid "Last 7 days"
 msgstr "Últimos 7 días"
 
+#: WorkPanel.tsx
 #, fuzzy
 msgid "Earlier"
 msgstr "Antes"
@@ -389,6 +402,7 @@ msgid "Delete"
 msgstr "Eliminar"
 
 #: NgomateApp.tsx
+#: WorkPanel.tsx
 #, fuzzy
 msgid "Edit"
 msgstr "Editar"
@@ -412,7 +426,7 @@ msgstr "Nueva tarea…"
 #: WorkPanel.tsx
 #, fuzzy
 msgid "New job…"
-msgstr "Nuevo trabajo…"
+msgstr "Nuevo trabajo programado…"
 
 #: useChat.ts
 #, fuzzy
@@ -506,7 +520,9 @@ msgstr "Un trabajo ejecuta una tarea lista según un horario, por ejemplo la nue
 msgid "You"
 msgstr "Tú"
 
+#: DraftCard.tsx
 #: NgomateApp.tsx
+#: WorkPanel.tsx
 #, fuzzy
 msgid "Change in chat"
 msgstr "Cambiar en el chat"
@@ -604,7 +620,7 @@ msgstr "Como trabajo programado"
 #: Chat.tsx
 #, fuzzy
 msgid "Make a task or job from this"
-msgstr "Convertir en tarea o trabajo"
+msgstr "Convertir en tarea o trabajo programado"
 
 #: AddonsPanel.tsx
 #: Chat.tsx
@@ -631,7 +647,7 @@ msgstr "Elegir un modelo"
 #: Chat.tsx
 #, fuzzy
 msgid "Keep this one on this computer"
-msgstr "Dejar esta en este ordenador"
+msgstr "Dejar esta en esta computadora"
 
 #: Chat.tsx
 #, fuzzy
@@ -763,145 +779,181 @@ msgstr "La política de uso de IA no dejó pasar algunas filas al modelo."
 msgid "Add a column: {question}"
 msgstr "Añadir una columna: {question}"
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "Link"
 msgstr "Enlace"
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "Answer"
 msgstr "Respuesta"
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "Source quote"
 msgstr "Cita de la fuente"
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "Result"
 msgstr "Resultado"
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "Found, with its source"
 msgstr "Encontrado, con su fuente"
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "Found, but the quote is not on the page. Check it"
 msgstr "Encontrado, pero la cita no está en la página. Revísalo"
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "The page does not say"
 msgstr "La página no lo dice"
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "No answer from the model"
 msgstr "El modelo no respondió"
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "Not read yet"
 msgstr "Aún sin leer"
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "Read"
 msgstr "Leída"
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "Not opened"
 msgstr "No abierta"
 
+#: ../../core/src/tableWords.ts
+#: WorkPanel.tsx
 #, fuzzy
 msgid "Failed"
 msgstr "Falló"
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "Not a page"
 msgstr "No es una página"
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "No words"
 msgstr "Sin texto"
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "{n} more links were not followed."
 msgstr "No se abrieron {n} enlaces más."
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "Page not read"
 msgstr "Página no leída"
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "Not found"
 msgstr "No encontrado"
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "{answer} (check: not in the source)"
 msgstr "{answer} (revisar: no está en la fuente)"
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "The page is not there any more."
 msgstr "La página ya no existe."
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "The site would not let this app read the page."
 msgstr "El sitio no deja que esta aplicación lea la página."
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "The site said too many requests. Try again later."
 msgstr "El sitio dice que hay demasiadas peticiones. Inténtalo más tarde."
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "The site answered with an error ({code})."
 msgstr "El sitio respondió con un error ({code})."
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "The site took too long to answer."
 msgstr "El sitio tardó demasiado en responder."
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "The page could not be reached."
 msgstr "No se pudo acceder a la página."
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "The PDF is too big to read here."
 msgstr "El PDF es demasiado grande para leerlo aquí."
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "The PDF could not be read. It may be a scan with no text."
 msgstr "No se pudo leer el PDF. Puede que sea un escaneo sin texto."
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "This is a PDF, which this app cannot read here."
 msgstr "Es un PDF, que esta aplicación no puede leer aquí."
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "This is not a web page that can be read."
 msgstr "No es una página web que se pueda leer."
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "The PDF has no text. It may be a scan."
 msgstr "El PDF no tiene texto. Puede que sea un escaneo."
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "The page has no words, even after its scripts ran."
 msgstr "La página no tiene texto, ni siquiera después de ejecutar sus scripts."
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "The page has no words. It may need JavaScript to show them."
 msgstr "La página no tiene texto. Puede que necesite JavaScript para mostrarlo."
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "That is not a web address."
 msgstr "No es una dirección web."
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "Only web addresses that start with http or https can be opened."
 msgstr "Solo se pueden abrir direcciones web que empiecen por http o https."
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "An address with a name and password in it is not opened."
 msgstr "No se abre una dirección que lleve nombre y contraseña."
 
+#: ../../core/src/tableWords.ts
 #, fuzzy
 msgid "An address on this computer or its network is not opened."
-msgstr "No se abre una dirección de este ordenador o de su red."
+msgstr "No se abre una dirección de esta computadora o de su red."
 
 #: useChat.ts
 #, fuzzy
@@ -911,7 +963,7 @@ msgstr "Solo se preguntó a las primeras {n} filas."
 #: Chat.tsx
 #, fuzzy
 msgid "Confirm before it leaves this computer"
-msgstr "Confirma antes de que salga de este ordenador"
+msgstr "Confirma antes de que salga de esta computadora"
 
 #: Chat.tsx
 #, fuzzy
@@ -936,7 +988,7 @@ msgstr "Tu política de uso de IA solo permite que salga sin nombres ni nada que
 #: Chat.tsx
 #, fuzzy
 msgid "Your AI-use policy lets it leave this computer only once you confirm."
-msgstr "Tu política de uso de IA solo permite que salga de este ordenador cuando confirmes."
+msgstr "Tu política de uso de IA solo permite que salga de esta computadora cuando confirmes."
 
 #: Chat.tsx
 #, fuzzy
@@ -1006,11 +1058,13 @@ msgid "Name: {name}"
 msgstr "Nombre: {name}"
 
 #: Chat.tsx
+#: WorkPanel.tsx
 #, fuzzy
 msgid "Allow"
 msgstr "Permitir"
 
 #: Chat.tsx
+#: WorkPanel.tsx
 #, fuzzy
 msgid "Don't allow"
 msgstr "No permitir"
@@ -1093,14 +1147,17 @@ msgstr "Un dato que dice quién es alguien salió como sustituto y se muestra aq
 msgid "{count} details that say who someone is went out as stand-ins, and are shown here again."
 msgstr "{count} datos que dicen quién es alguien salieron como sustitutos y se muestran aquí otra vez."
 
+#: useChat.ts
 #, fuzzy
 msgid "Stopped because its tool calls kept failing."
 msgstr "Se detuvo porque las llamadas a herramientas seguían fallando."
 
+#: useChat.ts
 #, fuzzy
 msgid "Stopped at the limit on tool calls for one request."
 msgstr "Se detuvo en el límite de llamadas a herramientas para una solicitud."
 
+#: useChat.ts
 #, fuzzy
 msgid "Stopped because the request took too many steps."
 msgstr "Se detuvo porque la solicitud necesitó demasiados pasos."
@@ -1200,26 +1257,32 @@ msgstr "Según tu propia política"
 msgid "it holds {class}"
 msgstr "contiene {class}"
 
+#: policyCheck.ts
 #, fuzzy
 msgid "public"
 msgstr "contenido público"
 
+#: policyCheck.ts
 #, fuzzy
 msgid "internal"
 msgstr "contenido interno"
 
+#: policyCheck.ts
 #, fuzzy
 msgid "confidential"
 msgstr "contenido confidencial"
 
+#: policyCheck.ts
 #, fuzzy
 msgid "personal data"
 msgstr "datos personales"
 
+#: policyCheck.ts
 #, fuzzy
 msgid "sensitive personal data"
 msgstr "datos personales sensibles"
 
+#: policyCheck.ts
 #, fuzzy
 msgid "secrets"
 msgstr "secretos"
@@ -1308,17 +1371,17 @@ msgstr "{under}, esta conversación no habría llamado a ninguna conexión: {hel
 #: policyCheck.ts
 #, fuzzy
 msgid "It was answered by {model} on this computer, which may answer less well than your model server."
-msgstr "La respondió {model} en este ordenador, que quizá responda peor que tu servidor del modelo."
+msgstr "La respondió {model} en esta computadora, que quizá responda peor que tu servidor del modelo."
 
 #: policyCheck.ts
 #, fuzzy
 msgid "Kept on this computer, as you chose: answered by {model} instead of your model server, which may answer less well, and no connector was called."
-msgstr "Se quedó en este ordenador, como elegiste: respondió {model} en lugar de tu servidor del modelo, que quizá responda peor, y no se llamó a ninguna conexión."
+msgstr "Se quedó en esta computadora, como elegiste: respondió {model} en lugar de tu servidor del modelo, que quizá responda peor, y no se llamó a ninguna conexión."
 
 #: policyCheck.ts
 #, fuzzy
 msgid "Kept on this computer, as you chose: no connector was called."
-msgstr "Se quedó en este ordenador, como elegiste: no se llamó a ninguna conexión."
+msgstr "Se quedó en esta computadora, como elegiste: no se llamó a ninguna conexión."
 
 #: Settings.tsx
 #, fuzzy
@@ -1328,7 +1391,7 @@ msgstr "Tu nombre, como lo ven tus equipos"
 #: Settings.tsx
 #, fuzzy
 msgid "Shown to a team as who set it up. It stays on this computer otherwise. NGOmate has no account: there is nothing else about you to set."
-msgstr "Se muestra a un equipo como quien lo configuró. Por lo demás, se queda en este ordenador. NGOmate no tiene cuenta: no hay nada más sobre ti que configurar."
+msgstr "Se muestra a un equipo como quien lo configuró. Por lo demás, se queda en esta computadora. NGOmate no tiene cuenta: no hay nada más sobre ti que configurar."
 
 #: AddonsPanel.tsx
 #: Settings.tsx
@@ -1337,6 +1400,7 @@ msgstr "Se muestra a un equipo como quien lo configuró. Por lo demás, se queda
 msgid "Save"
 msgstr "Guardar"
 
+#: DraftCard.tsx
 #: Settings.tsx
 #, fuzzy
 msgid "Saved"
@@ -1350,8 +1414,9 @@ msgstr "Acerca de {name}"
 #: Settings.tsx
 #, fuzzy
 msgid "An assistant that runs on your own computer, with your documents, your notes and the tools you connect."
-msgstr "Un asistente que funciona en tu propio ordenador, con tus documentos, tus notas y las herramientas que conectes."
+msgstr "Un asistente que funciona en tu propia computadora, con tus documentos, tus notas y las herramientas que conectes."
 
+#: ProfileMenu.tsx
 #: Settings.tsx
 #, fuzzy
 msgid "Check for updates"
@@ -1360,7 +1425,7 @@ msgstr "Buscar actualizaciones"
 #: ToolsPanel.tsx
 #, fuzzy
 msgid "What NGOmate adds on this computer. Each works without the internet once it is set up."
-msgstr "Lo que NGOmate añade en este ordenador. Cada herramienta funciona sin internet una vez configurada."
+msgstr "Lo que NGOmate añade en esta computadora. Cada herramienta funciona sin internet una vez configurada."
 
 #: ToolsPanel.tsx
 #, fuzzy
@@ -1395,7 +1460,7 @@ msgstr "Habla en lugar de escribir: pulsa el micrófono en el campo del mensaje,
 #: ToolsPanel.tsx
 #, fuzzy
 msgid "It is turned into text on this computer and then dropped. Nothing is recorded or sent anywhere."
-msgstr "Se convierte en texto en este ordenador y luego se descarta. No se graba ni se envía nada a ningún sitio."
+msgstr "Se convierte en texto en esta computadora y luego se descarta. No se graba ni se envía nada a ningún sitio."
 
 #: ToolsPanel.tsx
 #: panels.tsx
@@ -1406,7 +1471,7 @@ msgstr "En uso"
 #: ToolsPanel.tsx
 #, fuzzy
 msgid "Suits this computer"
-msgstr "Adecuado para este ordenador"
+msgstr "Adecuado para esta computadora"
 
 #, fuzzy
 msgid "Added by you."
@@ -1423,6 +1488,7 @@ msgid "{done} of {total}"
 msgstr "{done} de {total}"
 
 #: ToolsPanel.tsx
+#: WorkPanel.tsx
 #: panels.tsx
 #, fuzzy
 msgid "Pause"
@@ -1455,7 +1521,7 @@ msgstr "Descargar"
 #: ToolsPanel.tsx
 #, fuzzy
 msgid "Is your language heard badly? Add a speech model made for it: a Whisper model in whisper.cpp's format (a .bin file). It runs on this computer like the others. Only add files from someone you trust."
-msgstr "¿Se oye mal tu idioma? Añade un modelo de voz hecho para él: un modelo Whisper en el formato de whisper.cpp (un archivo .bin). Funciona en este ordenador como los demás. Añade solo archivos de alguien de confianza."
+msgstr "¿Se oye mal tu idioma? Añade un modelo de voz hecho para él: un modelo Whisper en el formato de whisper.cpp (un archivo .bin). Funciona en esta computadora como los demás. Añade solo archivos de alguien de confianza."
 
 #: ToolsPanel.tsx
 #, fuzzy
@@ -1469,19 +1535,19 @@ msgstr "Añadir tu propio modelo de voz"
 
 #, fuzzy
 msgid "Quickest, and fine for short, clear messages. For a computer with little memory."
-msgstr "El más rápido, y suficiente para mensajes cortos y claros. Para un ordenador con poca memoria."
+msgstr "El más rápido, y suficiente para mensajes cortos y claros. Para una computadora con poca memoria."
 
 #, fuzzy
 msgid "Good for most computers and most voices."
-msgstr "Bueno para la mayoría de los ordenadores y las voces."
+msgstr "Bueno para la mayoría de las computadoras y las voces."
 
 #, fuzzy
 msgid "Hears accents and noisy rooms better. Slower, for a newer computer."
-msgstr "Entiende mejor los acentos y los lugares ruidosos. Más lento, para un ordenador más nuevo."
+msgstr "Entiende mejor los acentos y los lugares ruidosos. Más lento, para una computadora más nueva."
 
 #, fuzzy
 msgid "The best of these for languages other than English. Slowest, for a newer computer."
-msgstr "El mejor de estos para idiomas distintos del inglés. El más lento, para un ordenador más nuevo."
+msgstr "El mejor de estos para idiomas distintos del inglés. El más lento, para una computadora más nueva."
 
 #: AddonsPanel.tsx
 #, fuzzy
@@ -1542,7 +1608,7 @@ msgstr "Comprobando la conexión…"
 #: AddonsPanel.tsx
 #, fuzzy
 msgid "A program on this computer. It starts when a message needs it."
-msgstr "Un programa en este ordenador. Se inicia cuando un mensaje lo necesita."
+msgstr "Un programa en esta computadora. Se inicia cuando un mensaje lo necesita."
 
 #: AddonsPanel.tsx
 #, fuzzy
@@ -1658,7 +1724,7 @@ msgstr "Reemplazar el token"
 #: AddonsPanel.tsx
 #, fuzzy
 msgid "Removing it deletes its token from this computer. To use it again, connect it again."
-msgstr "Quitarlo borra su token de este ordenador. Para volver a usarlo, conéctalo otra vez."
+msgstr "Quitarlo borra su token de esta computadora. Para volver a usarlo, conéctalo otra vez."
 
 #: AddonsPanel.tsx
 #, fuzzy
@@ -1688,7 +1754,7 @@ msgstr "Un servicio en la web"
 #: AddonsPanel.tsx
 #, fuzzy
 msgid "A program on this computer"
-msgstr "Un programa en este ordenador"
+msgstr "Un programa en esta computadora"
 
 #: AddonsPanel.tsx
 #, fuzzy
@@ -1708,7 +1774,7 @@ msgstr "El comando que lo inicia"
 #: AddonsPanel.tsx
 #, fuzzy
 msgid "This runs a program on your computer with your permissions, so only add one you trust. You will be asked to confirm the exact command first."
-msgstr "Esto ejecuta un programa en tu ordenador con tus permisos, así que añade solo uno de confianza. Primero se te pedirá confirmar el comando exacto."
+msgstr "Esto ejecuta un programa en tu computadora con tus permisos, así que añade solo uno de confianza. Primero se te pedirá confirmar el comando exacto."
 
 #: AddonsPanel.tsx
 #, fuzzy
@@ -1727,7 +1793,7 @@ msgstr "Del servicio al que te conectas."
 #: AddonsPanel.tsx
 #, fuzzy
 msgid "It is kept in this computer's keychain."
-msgstr "Se guarda en el llavero de este ordenador."
+msgstr "Se guarda en el llavero de esta computadora."
 
 #: AddonsPanel.tsx
 #, fuzzy
@@ -1767,7 +1833,7 @@ msgstr "Otra cosa"
 #: AddonsPanel.tsx
 #, fuzzy
 msgid "Any tool that speaks the Model Context Protocol, on the web or on this computer."
-msgstr "Cualquier herramienta que hable el Model Context Protocol, en la web o en este ordenador."
+msgstr "Cualquier herramienta que hable el Model Context Protocol, en la web o en esta computadora."
 
 #: AddonsPanel.tsx
 #, fuzzy
@@ -1898,7 +1964,7 @@ msgstr "¿En qué trabajamos?"
 #: Chat.tsx
 #, fuzzy
 msgid "Everything stays on this computer unless you add a connector. Attach a document or pick a ready-made task to start."
-msgstr "Todo se queda en este ordenador mientras no añadas una conexión. Adjunta un documento o elige una tarea ya preparada."
+msgstr "Todo se queda en esta computadora mientras no añadas una conexión. Adjunta un documento o elige una tarea ya preparada."
 
 #, fuzzy
 msgid "Get to know us"
@@ -1919,7 +1985,7 @@ msgstr "Tu comunidad, tus proyectos, lo que necesitas y lo que cuesta. Pega todo
 
 #, fuzzy
 msgid "A few minutes. Type or speak, in your own language, and skip anything. It stays on this computer."
-msgstr "Unos minutos. Escribe o habla en tu idioma y salta lo que quieras. Se queda en este ordenador."
+msgstr "Unos minutos. Escribe o habla en tu idioma y salta lo que quieras. Se queda en esta computadora."
 
 #, fuzzy
 msgid "Talk with me"
@@ -1951,7 +2017,7 @@ msgstr "Dejar de leer"
 
 #, fuzzy
 msgid "This computer has no voice installed that can read this aloud."
-msgstr "Este ordenador no tiene ninguna voz instalada que pueda leer esto."
+msgstr "Esta computadora no tiene ninguna voz instalada que pueda leer esto."
 
 #, fuzzy
 msgid "You can press: {buttons}."
@@ -2027,7 +2093,7 @@ msgstr "Nuestros proyectos"
 
 #, fuzzy
 msgid "What are you working on, and what have you already done?"
-msgstr "¿En qué están trabajando y qué han hecho ya?"
+msgstr "¿En qué estás trabajando y qué has hecho ya?"
 
 #, fuzzy
 msgid "What you have done is your best evidence."
@@ -2043,7 +2109,7 @@ msgstr "Lo que cuesta"
 
 #, fuzzy
 msgid "What gets in your way? What takes too long, or what are you stuck on?"
-msgstr "¿Qué se los impide? ¿Qué tarda demasiado o en qué están atascados?"
+msgstr "¿Qué se interpone en tu camino? ¿Qué tarda demasiado o en qué estás atascado?"
 
 #, fuzzy
 msgid "So I can help where it hurts."
@@ -2075,7 +2141,7 @@ msgstr "Financiadores y socios"
 
 #, fuzzy
 msgid "Who supports you or works with you, and who have you asked?"
-msgstr "¿Quién los apoya o trabaja con ustedes, y a quién han pedido?"
+msgstr "¿Quién te apoya o trabaja contigo, y a quién se lo has pedido?"
 
 #, fuzzy
 msgid "So you are not sent to ask the same people twice."
@@ -2152,7 +2218,7 @@ msgstr "Pega todo lo que me ayude a entender tu trabajo: notas, un enlace, una p
 
 #, fuzzy
 msgid "I keep it as notes and read it when it helps. A link is opened from this computer, so that site sees the visit."
-msgstr "Lo guardo como notas y lo leo cuando sirve. Un enlace se abre desde este ordenador, así que ese sitio ve la visita."
+msgstr "Lo guardo como notas y lo leo cuando sirve. Un enlace se abre desde esta computadora, así que ese sitio ve la visita."
 
 #, fuzzy
 msgid "What you showed me"
@@ -2166,6 +2232,7 @@ msgstr "{count} caracteres"
 msgid "{count} characters, the rest cut"
 msgstr "{count} caracteres, el resto recortado"
 
+#: WorkPanel.tsx
 #, fuzzy
 msgid "Done"
 msgstr "Listo"
@@ -2180,7 +2247,7 @@ msgstr "Leyendo lo que me mostraste"
 
 #, fuzzy
 msgid "{n} of {total}. This can take a few minutes on this computer."
-msgstr "{n} de {total}. Puede tardar unos minutos en este ordenador."
+msgstr "{n} de {total}. Puede tardar unos minutos en esta computadora."
 
 #, fuzzy
 msgid "That is enough"
@@ -2194,6 +2261,7 @@ msgstr "Aquí no se pueden abrir enlaces. Pega el texto."
 msgid "There was no text on this page. Paste it instead."
 msgstr "Esta página no tenía texto. Pégalo."
 
+#: material.ts
 #, fuzzy
 msgid "This link is a PDF. Download it and attach it here."
 msgstr "Este enlace es un PDF. Descárgalo y adjúntalo aquí."
@@ -2202,14 +2270,17 @@ msgstr "Este enlace es un PDF. Descárgalo y adjúntalo aquí."
 msgid "{names}: your AI-use policy treats this as more sensitive than a note, so it is not kept. Attach it to a chat when you need it."
 msgstr "{names}: vuestra política de uso de la IA lo considera más sensible que una nota, así que no se guarda. Adjúntalo a un chat cuando lo necesites."
 
+#: Chat.tsx
 #, fuzzy
 msgid "Choose a model under Model, and I can pick facts out of what you show me."
 msgstr "Elige un modelo en Modelo y podré sacar datos de lo que me muestres."
 
+#: Chat.tsx
 #, fuzzy
 msgid "This one stays on this computer, so the model server was not asked."
-msgstr "Esto se queda en este ordenador, así que no se consultó al servidor del modelo."
+msgstr "Esto se queda en esta computadora, así que no se consultó al servidor del modelo."
 
+#: Chat.tsx
 #, fuzzy
 msgid "Your AI-use policy does not let this go to the chosen model."
 msgstr "Vuestra política de uso de la IA no permite enviar esto al modelo elegido."
@@ -2394,7 +2465,7 @@ msgstr "Descargar {size}"
 #: Chat.tsx
 #, fuzzy
 msgid "To turn what you say into text on this computer, NGOmate needs a voice model: a one-time download of {size}. After that it works without the internet."
-msgstr "Para convertir en texto lo que dices en este ordenador, NGOmate necesita un modelo de voz: una sola descarga de {size}. Después funciona sin Internet."
+msgstr "Para convertir en texto lo que dices en esta computadora, NGOmate necesita un modelo de voz: una sola descarga de {size}. Después funciona sin Internet."
 
 #: Chat.tsx
 #, fuzzy
@@ -2427,7 +2498,7 @@ msgstr "Pulsa la flecha para traer lo que necesito para oírte: {size}, una sola
 
 #, fuzzy
 msgid "What you say stays on this computer."
-msgstr "Lo que dices se queda en este ordenador."
+msgstr "Lo que dices se queda en esta computadora."
 
 #, fuzzy
 msgid "I could not read it."
@@ -2469,6 +2540,7 @@ msgstr "¿En qué quieres que te ayude?"
 msgid "Writing it…"
 msgstr "Escribiéndola…"
 
+#: DraftCard.tsx
 #, fuzzy
 msgid "Make it"
 msgstr "Crearla"
@@ -2481,6 +2553,7 @@ msgstr "Seguir donde lo dejaste"
 msgid "Continue"
 msgstr "Continuar"
 
+#: DraftCard.tsx
 #, fuzzy
 msgid "Discard"
 msgstr "Descartar"
@@ -2749,6 +2822,7 @@ msgstr "sí"
 msgid "no"
 msgstr "no"
 
+#: WorkPanel.tsx
 #, fuzzy
 msgid "not known"
 msgstr "no se sabe"
@@ -2819,7 +2893,7 @@ msgstr "Cada condición se comprueba con estas palabras, así que nada se adivin
 
 #, fuzzy
 msgid "Is this true for you?"
-msgstr "¿Es cierto esto para ustedes?"
+msgstr "¿Es esto cierto para ti?"
 
 #, fuzzy
 msgid "A no that the call really says is the thing to know before you spend days writing."
@@ -2929,6 +3003,7 @@ msgstr "Qué contamos"
 msgid "How"
 msgstr "Cómo"
 
+#: JobDialog.tsx
 #, fuzzy
 msgid "How often"
 msgstr "Cada cuánto"
@@ -3161,7 +3236,7 @@ msgstr "Estándar"
 #: PolicyPanel.tsx
 #, fuzzy
 msgid "For most organisations. Personal data, and that of the people you serve, stays on this computer."
-msgstr "Para la mayoría de las organizaciones. Los datos personales, también los de las personas a las que atiendes, se quedan en este ordenador."
+msgstr "Para la mayoría de las organizaciones. Los datos personales, también los de las personas a las que atiendes, se quedan en esta computadora."
 
 #: PolicyPanel.tsx
 #, fuzzy
@@ -3172,7 +3247,7 @@ msgstr "Estricta"
 #: PolicyPanel.tsx
 #, fuzzy
 msgid "For work with people at risk. Everything above ordinary working material stays on this computer."
-msgstr "Para el trabajo con personas en riesgo. Todo lo que va más allá del material de trabajo corriente se queda en este ordenador."
+msgstr "Para el trabajo con personas en riesgo. Todo lo que va más allá del material de trabajo corriente se queda en esta computadora."
 
 #: PolicyPanel.tsx
 #, fuzzy
@@ -3222,12 +3297,12 @@ msgstr "No se pudo obtener la política escrita: {reason}"
 #: PolicyPanel.tsx
 #, fuzzy
 msgid "Rules for what may leave this computer, by how sensitive it is. What the policy keeps here is only read by the model on this computer, and connectors are held to the same rules. It keeps to what you label and does not read your text for you; whoever uses this app can change these settings."
-msgstr "Reglas sobre lo que puede salir de este ordenador, según lo sensible que sea. Lo que la política retiene aquí solo lo lee el modelo de este ordenador, y las conexiones se rigen por las mismas reglas. Se guía por lo que tú etiquetas y no lee tu texto por ti; quien use esta aplicación puede cambiar estos ajustes."
+msgstr "Reglas sobre lo que puede salir de esta computadora, según lo sensible que sea. Lo que la política retiene aquí solo lo lee el modelo de esta computadora, y las conexiones se rigen por las mismas reglas. Se guía por lo que tú etiquetas y no lee tu texto por ti; quien use esta aplicación puede cambiar estos ajustes."
 
 #: PolicyPanel.tsx
 #, fuzzy
 msgid "Set for this computer"
-msgstr "Definido para este ordenador"
+msgstr "Definido para esta computadora"
 
 #: PolicyPanel.tsx
 #, fuzzy
@@ -3237,12 +3312,12 @@ msgstr "Definido por tu organización"
 #: PolicyPanel.tsx
 #, fuzzy
 msgid "This computer keeps to a policy of its own set by your organisation. It is the least that applies here, whatever you choose below, and nothing in this app can change it."
-msgstr "Este ordenador sigue una política propia, definida por tu organización. Es lo mínimo que se aplica aquí, elijas lo que elijas abajo, y nada en esta aplicación puede cambiarla."
+msgstr "Esta computadora sigue una política propia, definida por tu organización. Es lo mínimo que se aplica aquí, elijas lo que elijas abajo, y nada en esta aplicación puede cambiarla."
 
 #: PolicyPanel.tsx
 #, fuzzy
 msgid "This computer keeps to a {template} policy set by your organisation. It is the least that applies here, whatever you choose below, and nothing in this app can change it."
-msgstr "Este ordenador sigue una política «{template}» definida por tu organización. Es lo mínimo que se aplica aquí, elijas lo que elijas abajo, y nada en esta aplicación puede cambiarla."
+msgstr "Esta computadora sigue una política «{template}» definida por tu organización. Es lo mínimo que se aplica aquí, elijas lo que elijas abajo, y nada en esta aplicación puede cambiarla."
 
 #: PolicyPanel.tsx
 #, fuzzy
@@ -3362,12 +3437,12 @@ msgstr "Solo observar: decir qué retendría"
 #: PolicyPanel.tsx
 #, fuzzy
 msgid "What it keeps here is answered by the model on this computer, with no connector; what it asks about waits for your yes; what it never uses is not sent. Each time, the answer says so underneath."
-msgstr "Lo que retiene aquí lo responde el modelo de este ordenador, sin conexión; lo que pregunta espera tu sí; lo que nunca usa no se envía. Cada vez, la respuesta lo indica debajo."
+msgstr "Lo que retiene aquí lo responde el modelo de esta computadora, sin conexión; lo que pregunta espera tu sí; lo que nunca usa no se envía. Cada vez, la respuesta lo indica debajo."
 
 #: PolicyPanel.tsx
 #, fuzzy
 msgid "Nothing is held back yet. An answer it would have kept on this computer says so underneath, and is listed below."
-msgstr "Todavía no se retiene nada. Una respuesta que habría guardado en este ordenador lo indica debajo y aparece en la lista de abajo."
+msgstr "Todavía no se retiene nada. Una respuesta que habría guardado en esta computadora lo indica debajo y aparece en la lista de abajo."
 
 #: PolicyPanel.tsx
 #, fuzzy
@@ -3412,12 +3487,12 @@ msgstr "Quitar la política del equipo"
 #: PolicyPanel.tsx
 #, fuzzy
 msgid "This month across one computer: {kept} kept on the computer, {asked} asked first, {stopped} not sent, {watched} noted under a policy that only watches. Counts only, never what a conversation said; in a small team, when a count was last added can still hint at who."
-msgstr "Este mes en un ordenador: {kept} guardados en el ordenador, {asked} consultados antes, {stopped} sin enviar, {watched} anotados bajo una política que solo observa. Solo cifras, nunca lo que dijo una conversación; en un equipo pequeño, el momento en que se sumó una cifra aún puede dar una pista de quién fue."
+msgstr "Este mes en una computadora: {kept} guardados en la computadora, {asked} consultados antes, {stopped} sin enviar, {watched} anotados bajo una política que solo observa. Solo cifras, nunca lo que dijo una conversación; en un equipo pequeño, el momento en que se sumó una cifra aún puede dar una pista de quién fue."
 
 #: PolicyPanel.tsx
 #, fuzzy
 msgid "This month across {computers} computers: {kept} kept on the computer, {asked} asked first, {stopped} not sent, {watched} noted under a policy that only watches. Counts only, never what a conversation said; in a small team, when a count was last added can still hint at who."
-msgstr "Este mes en {computers} ordenadores: {kept} guardados en el ordenador, {asked} consultados antes, {stopped} sin enviar, {watched} anotados bajo una política que solo observa. Solo cifras, nunca lo que dijo una conversación; en un equipo pequeño, el momento en que se sumó una cifra aún puede dar una pista de quién fue."
+msgstr "Este mes en {computers} computadoras: {kept} guardados en la computadora, {asked} consultados antes, {stopped} sin enviar, {watched} anotados bajo una política que solo observa. Solo cifras, nunca lo que dijo una conversación; en un equipo pequeño, el momento en que se sumó una cifra aún puede dar una pista de quién fue."
 
 #: PolicyPanel.tsx
 #, fuzzy
@@ -3442,7 +3517,7 @@ msgstr "A un servidor del modelo aprobado"
 #: PolicyPanel.tsx
 #, fuzzy
 msgid "To the model on this computer"
-msgstr "Al modelo de este ordenador"
+msgstr "Al modelo de esta computadora"
 
 #: PolicyPanel.tsx
 #, fuzzy
@@ -3537,7 +3612,7 @@ msgstr "Todavía nada."
 #: PolicyPanel.tsx
 #, fuzzy
 msgid "Kept on this computer only, without anything a conversation said. The newest first."
-msgstr "Se guarda solo en este ordenador, sin nada de lo que dijo una conversación. Lo más reciente primero."
+msgstr "Se guarda solo en esta computadora, sin nada de lo que dijo una conversación. Lo más reciente primero."
 
 #: PolicyPanel.tsx
 #, fuzzy
@@ -3587,12 +3662,12 @@ msgstr "preguntó antes"
 #: PolicyPanel.tsx
 #, fuzzy
 msgid "would have stayed on this computer"
-msgstr "se habría quedado en este ordenador"
+msgstr "se habría quedado en esta computadora"
 
 #: PolicyPanel.tsx
 #, fuzzy
 msgid "stayed on this computer"
-msgstr "se quedó en este ordenador"
+msgstr "se quedó en esta computadora"
 
 #: TeamPanel.tsx
 #, fuzzy
@@ -3622,7 +3697,7 @@ msgstr "Clave de acceso secreta"
 #: TeamPanel.tsx
 #, fuzzy
 msgid "Kept in this computer's keychain. If the team shares one key, everyone with it can read and change every team note, and nothing records who wrote what."
-msgstr "Se guarda en el llavero de este ordenador. Si el equipo comparte una sola clave, cualquiera que la tenga puede leer y cambiar todas las notas del equipo, y nada registra quién escribió qué."
+msgstr "Se guarda en el llavero de esta computadora. Si el equipo comparte una sola clave, cualquiera que la tenga puede leer y cambiar todas las notas del equipo, y nada registra quién escribió qué."
 
 #: TeamPanel.tsx
 #, fuzzy
@@ -3874,6 +3949,9 @@ msgstr "Todas las tareas y trabajos del equipo, en MB"
 msgid "Save limits"
 msgstr "Guardar los límites"
 
+#: DraftCard.tsx
+#: JobDialog.tsx
+#: TaskDialog.tsx
 #: TeamPanel.tsx
 #, fuzzy
 msgid "Name"
@@ -3995,6 +4073,7 @@ msgid "Switch to it"
 msgstr "Cambiar a él"
 
 #: TeamPanel.tsx
+#: UpdateNotice.tsx
 #, fuzzy
 msgid "OK"
 msgstr "OK"
@@ -4090,6 +4169,7 @@ msgstr "Tus equipos"
 msgid "The active team's notes and tasks are the ones the assistant uses. Switching changes nothing in any team, and your own notes stay the same."
 msgstr "El asistente usa las notas y tareas del equipo activo. Cambiar no modifica nada en ningún equipo, y tus propias notas siguen igual."
 
+#: ProfileMenu.tsx
 #: TeamPanel.tsx
 #, fuzzy
 msgid "A team not read yet"
@@ -4113,7 +4193,7 @@ msgstr "Salir"
 #: TeamPanel.tsx
 #, fuzzy
 msgid "Stops using this team on this computer. Its notes and tasks stay where they are, and your own notes stay with you."
-msgstr "Deja de usar este equipo en este ordenador. Sus notas y tareas se quedan donde están, y tus propias notas se quedan contigo."
+msgstr "Deja de usar este equipo en esta computadora. Sus notas y tareas se quedan donde están, y tus propias notas se quedan contigo."
 
 #: TeamPanel.tsx
 #, fuzzy
@@ -4123,7 +4203,7 @@ msgstr "Salir de este equipo"
 #: panels.tsx
 #, fuzzy
 msgid "This computer has {ram} GB of memory and {disk} of free disk. Models run here and nothing you type leaves this computer."
-msgstr "Este ordenador tiene {ram} GB de memoria y {disk} de espacio libre en disco. Los modelos funcionan aquí y nada de lo que escribes sale de este ordenador."
+msgstr "Esta computadora tiene {ram} GB de memoria y {disk} de espacio libre en disco. Los modelos funcionan aquí y nada de lo que escribes sale de esta computadora."
 
 #: panels.tsx
 #, fuzzy
@@ -4153,7 +4233,7 @@ msgstr "Ahora mismo solo hay {ram} GB de memoria libres. Cierra otros programas 
 #: panels.tsx
 #, fuzzy
 msgid "Recommended for this computer"
-msgstr "Recomendado para este ordenador"
+msgstr "Recomendado para esta computadora"
 
 #: panels.tsx
 #, fuzzy
@@ -4163,7 +4243,7 @@ msgstr "{vendor} · {license} · {size} · necesita {ram} GB de memoria"
 #: panels.tsx
 #, fuzzy
 msgid "This computer has less memory than this model needs. It may be very slow."
-msgstr "Este ordenador tiene menos memoria de la que necesita este modelo. Puede ir muy lento."
+msgstr "Esta computadora tiene menos memoria de la que necesita este modelo. Puede ir muy lento."
 
 #: panels.tsx
 #, fuzzy
@@ -4203,7 +4283,7 @@ msgstr "O usa un servidor del modelo que gestionas tú"
 #: panels.tsx
 #, fuzzy
 msgid "Anything that speaks the chat completions format, such as Ollama on this computer. If the address is not on this computer, what you type goes there."
-msgstr "Cualquier cosa que entienda el formato de chat completions, como Ollama en este ordenador. Si la dirección no está en este ordenador, lo que escribes se envía allí."
+msgstr "Cualquier cosa que entienda el formato de chat completions, como Ollama en esta computadora. Si la dirección no está en esta computadora, lo que escribes se envía allí."
 
 #: panels.tsx
 #, fuzzy
@@ -4230,6 +4310,7 @@ msgstr "Nombre del modelo"
 msgid "Key, if it needs one"
 msgstr "Clave, si hace falta una"
 
+#: UpdateNotice.tsx
 #: panels.tsx
 #, fuzzy
 msgid "Update"
@@ -4278,8 +4359,9 @@ msgstr "Mover a mis notas"
 #: panels.tsx
 #, fuzzy
 msgid "Notes the assistant reads at the start of a conversation. They are plain Markdown files on this computer, and it asks you before saving one."
-msgstr "Notas que el asistente lee al comenzar una conversación. Son archivos Markdown sencillos en este ordenador, y te pregunta antes de guardar una."
+msgstr "Notas que el asistente lee al comenzar una conversación. Son archivos Markdown sencillos en esta computadora, y te pregunta antes de guardar una."
 
+#: JobDialog.tsx
 #: panels.tsx
 #, fuzzy
 msgid "My notes"
@@ -4309,3 +4391,1567 @@ msgstr "Mover al equipo"
 #, fuzzy
 msgid "You already have a note with this name. Rename one first."
 msgstr "Ya tienes una nota con este nombre. Primero cambia el nombre de una."
+
+#: DraftCard.tsx
+#: JobDialog.tsx
+#: NgomateApp.tsx
+#, fuzzy
+msgid "Task"
+msgstr "Tarea"
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "Job"
+msgstr "Trabajo programado"
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "{kind} made in this chat"
+msgstr "{kind} creado en este chat"
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "Saved as {title}"
+msgstr "Guardado como {title}"
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "Open in Jobs"
+msgstr "Abrir en trabajos programados"
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "Open in Tasks"
+msgstr "Abrir en Tareas"
+
+#: DraftCard.tsx
+#: JobDialog.tsx
+#, fuzzy
+msgid "For"
+msgstr "Para"
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "Asks for"
+msgstr "Pide"
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "Uses"
+msgstr "Usa"
+
+#: DraftCard.tsx
+#: TaskDialog.tsx
+#, fuzzy
+msgid "Your connected tools too"
+msgstr "También tus herramientas conectadas"
+
+#: DraftCard.tsx
+#: TaskDialog.tsx
+#, fuzzy
+msgid "Only these tools: {tools}"
+msgstr "Solo estas herramientas: {tools}"
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "Gives the task"
+msgstr "Le da a la tarea"
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "Runs for"
+msgstr "Se ejecuta para"
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "The whole team"
+msgstr "Todo el equipo"
+
+#: DraftCard.tsx
+#: NgomateApp.tsx
+#, fuzzy
+msgid "New task"
+msgstr "Nueva tarea"
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "{kind} being made in this chat"
+msgstr "{kind} en creación en este chat"
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "Changes not saved yet"
+msgstr "Cambios aún sin guardar"
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "Draft, not saved yet"
+msgstr "Borrador, aún sin guardar"
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "What the assistant will do"
+msgstr "Lo que hará el asistente"
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "Still to say: {items}."
+msgstr "Falta decir: {items}."
+
+#: DraftCard.tsx
+#: JobDialog.tsx
+#: TaskDialog.tsx
+#, fuzzy
+msgid "Save the changes"
+msgstr "Guardar los cambios"
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "Open in the form"
+msgstr "Abrir en el formulario"
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "For example: every Monday morning, look for new funding for our water projects and put it in a note."
+msgstr "Por ejemplo: cada lunes por la mañana, busca nueva financiación para nuestros proyectos de agua y ponla en una nota."
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "For example: check a funder's web page and tell me what changed since last time."
+msgstr "Por ejemplo: revisa la página web de un financiador y dime qué ha cambiado desde la última vez."
+
+#: DraftCard.tsx
+#: JobDialog.tsx
+#, fuzzy
+msgid "New job"
+msgstr "Nuevo trabajo programado"
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "Fill it in myself"
+msgstr "Rellenarlo yo mismo"
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "Start"
+msgstr "Empezar"
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "Tell me what you want"
+msgstr "Dime lo que quieres"
+
+#: DraftCard.tsx
+#, fuzzy
+msgid "A chat opens where we make it together. You see it above the chat as it takes shape, and nothing is saved until you say so."
+msgstr "Se abre un chat donde lo hacemos juntos. Lo ves sobre el chat mientras toma forma, y no se guarda nada hasta que tú lo digas."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "A note name cannot start with a dot or hold two in a row."
+msgstr "El nombre de una nota no puede empezar con un punto ni contener dos seguidos."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "That note name is too long. Shorten it."
+msgstr "Ese nombre de nota es demasiado largo. Acórtalo."
+
+#: ../../core/src/tableWords.ts
+#: JobDialog.tsx
+#, fuzzy
+msgid "Monday"
+msgstr "lunes"
+
+#: ../../core/src/tableWords.ts
+#: JobDialog.tsx
+#, fuzzy
+msgid "Tuesday"
+msgstr "martes"
+
+#: ../../core/src/tableWords.ts
+#: JobDialog.tsx
+#, fuzzy
+msgid "Wednesday"
+msgstr "miércoles"
+
+#: ../../core/src/tableWords.ts
+#: JobDialog.tsx
+#, fuzzy
+msgid "Thursday"
+msgstr "jueves"
+
+#: ../../core/src/tableWords.ts
+#: JobDialog.tsx
+#, fuzzy
+msgid "Friday"
+msgstr "viernes"
+
+#: ../../core/src/tableWords.ts
+#: JobDialog.tsx
+#, fuzzy
+msgid "Saturday"
+msgstr "sábado"
+
+#: ../../core/src/tableWords.ts
+#: JobDialog.tsx
+#, fuzzy
+msgid "Sunday"
+msgstr "domingo"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "There are no ready-made tasks to run on a schedule."
+msgstr "No hay tareas predefinidas que se puedan ejecutar con una programación."
+
+#: JobDialog.tsx
+#: NgomateApp.tsx
+#, fuzzy
+msgid "Change {title}"
+msgstr "Cambiar {title}"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Change the job"
+msgstr "Cambiar el trabajo programado"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Make the job"
+msgstr "Crear el trabajo programado"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Pick the task this job runs."
+msgstr "Elige la tarea que ejecuta este trabajo programado."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "A job for the team cannot run one of your own tasks: the others' computers do not have it."
+msgstr "Un trabajo para el equipo no puede ejecutar una de tus propias tareas: las computadoras de los demás no la tienen."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Write what the task needs: {ask}."
+msgstr "Escribe lo que necesita la tarea: {ask}."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Give the day of the month as a number from 1 to 28."
+msgstr "Indica el día del mes como un número del 1 al 28."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Give the time as hours and minutes, such as 09:00."
+msgstr "Indica la hora en horas y minutos, por ejemplo 09:00."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Choose the folder the results go to."
+msgstr "Elige la carpeta a la que van los resultados."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Pick the connector tool and the field the result goes into."
+msgstr "Elige la herramienta de la conexión y el campo en el que va el resultado."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Fill in {fields}."
+msgstr "Rellena {fields}."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Pick the tool it sends with, and who it sends to."
+msgstr "Elige la herramienta con la que envía y a quién se lo envía."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "{task} (not here now: pick a task)"
+msgstr "{task} (ya no está: elige una tarea)"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "(your team)"
+msgstr "(tu equipo)"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "(yours)"
+msgstr "(tuya)"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Jobs for the whole team need its storage on S3 or WebDAV: a synced folder or a connector cannot make sure only one computer runs each date."
+msgstr "Los trabajos para todo el equipo necesitan que su almacenamiento esté en S3 o WebDAV: una carpeta sincronizada o una conexión no puede garantizar que solo una computadora ejecute cada fecha."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Just me, on this computer"
+msgstr "Solo yo, en esta computadora"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "The team, on whichever member's computer is on"
+msgstr "El equipo, en la computadora del miembro que esté encendido"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "What the task needs"
+msgstr "Lo que necesita la tarea"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Every day"
+msgstr "Cada día"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Every week"
+msgstr "Cada semana"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Every month"
+msgstr "Cada mes"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "On"
+msgstr "El"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "On day"
+msgstr "El día"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "At"
+msgstr "A las"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "{schedule} ({zone} time), on the first team member's computer that has this app open. Everyone in the team sees the job and its results."
+msgstr "{schedule} (hora de {zone}), en la computadora del primer miembro del equipo que tenga esta aplicación abierta. Todo el equipo ve el trabajo y sus resultados."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "{schedule}, while this app is open. A time missed while the computer was off runs once when it is back."
+msgstr "{schedule}, mientras esta aplicación esté abierta. Una hora que se pierda mientras la computadora estaba apagado se ejecuta una vez cuando vuelva a encenderse."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Write the result to"
+msgstr "Escribir el resultado en"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "The team's notes"
+msgstr "Las notas del equipo"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "The team's notes (that team is not open)"
+msgstr "Las notas del equipo (ese equipo no está abierto)"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "A new file in a folder"
+msgstr "Un archivo nuevo en una carpeta"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "A connector tool"
+msgstr "Una herramienta de una conexión"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "No folder chosen yet"
+msgstr "Aún no se ha elegido ninguna carpeta"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Choose another folder"
+msgstr "Elegir otra carpeta"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Choose a folder…"
+msgstr "Elegir una carpeta…"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Connector tool"
+msgstr "Herramienta de la conexión"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "File name"
+msgstr "Nombre del archivo"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Team note"
+msgstr "Nota del equipo"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Note"
+msgstr "Nota"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Each run writes a new file, never over one that is there."
+msgstr "Cada ejecución escribe un archivo nuevo y nunca sobrescribe uno existente."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Each run calls this tool once, with what you fill in here and the result."
+msgstr "Cada ejecución llama a esta herramienta una vez, con lo que rellenes aquí y el resultado."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Each run replaces that note."
+msgstr "Cada ejecución reemplaza esa nota."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Put {token} in the name to keep one per run."
+msgstr "Pon {token} en el nombre para conservar una por ejecución."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "If the assistant asks to change anything else, such as something in a connected service, nothing happens until you allow it."
+msgstr "Si el asistente pide cambiar algo más, por ejemplo algo en un servicio conectado, no ocurre nada hasta que lo permitas."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "When it wants to send something to people"
+msgstr "Cuando quiere enviar algo a personas"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Ask me before sending"
+msgstr "Preguntarme antes de enviar"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Send on its own, only to people I set here"
+msgstr "Enviar por su cuenta, solo a las personas que indico aquí"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "No connector offers a tool that sends to people, with a field that says who."
+msgstr "Ninguna conexión ofrece una herramienta que envíe a personas con un campo que indique a quién."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "It sends with"
+msgstr "Envía con"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "It sends on its own only with this tool, only to these, and only when the checks found nothing in that run. Anything else waits for you."
+msgstr "Solo envía por su cuenta con esta herramienta, solo a estas personas y solo cuando las comprobaciones no encontraron nada en esa ejecución. Todo lo demás espera a que tú decidas."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "This tool has no field that says who it sends to. Pick another, or let it ask."
+msgstr "Esta herramienta no tiene ningún campo que indique a quién envía. Elige otra o deja que pregunte."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Start NGOmate for this job when the app is closed"
+msgstr "Iniciar NGOmate para este trabajo cuando la aplicación esté cerrada"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "On this computer only. At the job's time NGOmate opens without a window, runs it, and closes again. The computer has to be on."
+msgstr "Solo en esta computadora. A la hora del trabajo, NGOmate se abre sin ventana, lo ejecuta y vuelve a cerrarse. La computadora tiene que estar encendido."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "The connectors' tools could not be read: {problem}"
+msgstr "No se pudieron leer las herramientas de las conexiones: {problem}"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Reading the connectors' tools…"
+msgstr "Leyendo las herramientas de las conexiones…"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "No connector offers a tool. Add one under Connectors first."
+msgstr "Ninguna conexión ofrece una herramienta. Primero añade una en Conexiones."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Pick a tool"
+msgstr "Elige una herramienta"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "The result goes into"
+msgstr "El resultado va en"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "Pick a field"
+msgstr "Elige un campo"
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "(if you like)"
+msgstr "(si quieres)"
+
+#: ProfileMenu.tsx
+#, fuzzy
+msgid "No model chosen yet"
+msgstr "Aún no has elegido un modelo"
+
+#: ProfileMenu.tsx
+#, fuzzy
+msgid "{model} · your model server"
+msgstr "{model} · tu servidor del modelo"
+
+#: ProfileMenu.tsx
+#, fuzzy
+msgid "{model} · on this computer"
+msgstr "{model} · en esta computadora"
+
+#: ProfileMenu.tsx
+#, fuzzy
+msgid "You and your team"
+msgstr "Tú y tu equipo"
+
+#: ProfileMenu.tsx
+#, fuzzy
+msgid "No name yet"
+msgstr "Aún sin nombre"
+
+#: ProfileMenu.tsx
+#, fuzzy
+msgid "Change your name"
+msgstr "Cambiar tu nombre"
+
+#: ProfileMenu.tsx
+#, fuzzy
+msgid "Add your name"
+msgstr "Añadir tu nombre"
+
+#: ProfileMenu.tsx
+#, fuzzy
+msgid "Team"
+msgstr "Equipo"
+
+#: ProfileMenu.tsx
+#, fuzzy
+msgid "No team, just me"
+msgstr "Sin equipo, solo yo"
+
+#: ProfileMenu.tsx
+#, fuzzy
+msgid "Join or set up another team…"
+msgstr "Unirte a otro equipo o crear uno…"
+
+#: ProfileMenu.tsx
+#, fuzzy
+msgid "Set up or join a team…"
+msgstr "Crear un equipo o unirte a uno…"
+
+#: ProfileMenu.tsx
+#, fuzzy
+msgid "Could not copy. Copy it under Settings, Teams."
+msgstr "No se pudo copiar. Cópialo en Ajustes, Equipos."
+
+#: ProfileMenu.tsx
+#, fuzzy
+msgid "Invite link copied"
+msgstr "Enlace de invitación copiado"
+
+#: ProfileMenu.tsx
+#, fuzzy
+msgid "Copy invite link"
+msgstr "Copiar enlace de invitación"
+
+#: TaskDialog.tsx
+#, fuzzy
+msgid "Make the task"
+msgstr "Crear la tarea"
+
+#: TaskDialog.tsx
+#, fuzzy
+msgid "Give the task a name."
+msgstr "Ponle un nombre a la tarea."
+
+#: TaskDialog.tsx
+#, fuzzy
+msgid "Say in a line what the task is for."
+msgstr "Di en una línea para qué sirve la tarea."
+
+#: TaskDialog.tsx
+#, fuzzy
+msgid "Say what the task asks for before it starts."
+msgstr "Di qué pide la tarea antes de empezar."
+
+#: TaskDialog.tsx
+#, fuzzy
+msgid "Write what the assistant should do."
+msgstr "Escribe lo que debe hacer el asistente."
+
+#: TaskDialog.tsx
+#, fuzzy
+msgid "What it is for"
+msgstr "Para qué sirve"
+
+#: TaskDialog.tsx
+#, fuzzy
+msgid "Checks funder pages for anything new"
+msgstr "Revisa las páginas de financiadores en busca de novedades"
+
+#: TaskDialog.tsx
+#, fuzzy
+msgid "What it asks you for before it starts"
+msgstr "Lo que te pide antes de empezar"
+
+#: TaskDialog.tsx
+#, fuzzy
+msgid "The funders and their web pages"
+msgstr "Los financiadores y sus páginas web"
+
+#: TaskDialog.tsx
+#, fuzzy
+msgid "What the assistant should do"
+msgstr "Lo que debe hacer el asistente"
+
+#: TaskDialog.tsx
+#, fuzzy
+msgid "It may use"
+msgstr "Puede usar"
+
+#: TaskDialog.tsx
+#, fuzzy
+msgid "Only what you give it"
+msgstr "Solo lo que tú le des"
+
+#: TaskDialog.tsx
+#, fuzzy
+msgid "Keep it for"
+msgstr "Guardarla para"
+
+#: TaskDialog.tsx
+#, fuzzy
+msgid "Just me"
+msgstr "Solo yo"
+
+#: TaskDialog.tsx
+#, fuzzy
+msgid "The team"
+msgstr "El equipo"
+
+#: TaskDialog.tsx
+#, fuzzy
+msgid "Everyone in the team sees it and can change it. After a change, each member reads it before it runs."
+msgstr "Todo el equipo la ve y puede cambiarla. Tras un cambio, cada miembro la lee antes de que se ejecute."
+
+#: UpdateNotice.tsx
+#, fuzzy
+msgid "You have the newest version."
+msgstr "Tienes la versión más reciente."
+
+#: UpdateNotice.tsx
+#, fuzzy
+msgid "Could not check for a newer version. Are you online?"
+msgstr "No se pudo buscar una versión más reciente. ¿Estás en línea?"
+
+#: UpdateNotice.tsx
+#, fuzzy
+msgid "{app} {version} is ready"
+msgstr "{app} {version} está lista"
+
+#: UpdateNotice.tsx
+#, fuzzy
+msgid "What's new"
+msgstr "Novedades"
+
+#: UpdateNotice.tsx
+#, fuzzy
+msgid "The update could not be installed. Try again later."
+msgstr "No se pudo instalar la actualización. Inténtalo de nuevo más tarde."
+
+#: UpdateNotice.tsx
+#, fuzzy
+msgid "Installing…"
+msgstr "Instalando…"
+
+#: UpdateNotice.tsx
+#, fuzzy
+msgid "Installing… {percent}%"
+msgstr "Instalando… {percent} %"
+
+#: UpdateNotice.tsx
+#, fuzzy
+msgid "Install and restart"
+msgstr "Instalar y reiniciar"
+
+#: UpdateNotice.tsx
+#, fuzzy
+msgid "Later"
+msgstr "Más tarde"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Waiting for {name}"
+msgstr "Esperando a {name}"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "another member"
+msgstr "otro miembro"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Check it"
+msgstr "Revísalo"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Needs you"
+msgstr "Te necesita"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "On hold"
+msgstr "En espera"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "({zone} time)"
+msgstr "(hora de {zone})"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Written to the file {name}"
+msgstr "Escrito en el archivo {name}"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Sent to {name}"
+msgstr "Enviado a {name}"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Written to the team note {name}"
+msgstr "Escrito en la nota del equipo {name}"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Written to the note {name}"
+msgstr "Escrito en la nota {name}"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Writes a new file each run to {folder}."
+msgstr "Escribe un archivo nuevo en cada ejecución en {folder}."
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Writes its result with {name}."
+msgstr "Escribe su resultado con {name}."
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Sends on its own with {tool} to {to}."
+msgstr "Envía por sí solo con {tool} a {to}."
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "{title} (team)"
+msgstr "{title} (equipo)"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "This job's file cannot be used: {problem} Delete it to remove it."
+msgstr "El archivo de este trabajo programado no se puede usar: {problem} Elimínalo para quitarlo."
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Running now…"
+msgstr "Ejecutándose ahora…"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Running on {name}'s computer…"
+msgstr "Se ejecuta en la computadora de {name}…"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Paused. {schedule}."
+msgstr "En pausa. {schedule}."
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Could not run: {problem} Tries again {time}."
+msgstr "No se pudo ejecutar: {problem} Reintenta {time}."
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "{schedule}. Next: {time}."
+msgstr "{schedule}. Próxima: {time}."
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Open its latest result"
+msgstr "Abrir su último resultado"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Open the notes it writes"
+msgstr "Abrir las notas que escribe"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "No result yet"
+msgstr "Aún sin resultado"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Run now (another job is running)"
+msgstr "Ejecutar ahora (otro trabajo programado está en curso)"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Running now"
+msgstr "Ejecutándose ahora"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Running on {name}'s computer"
+msgstr "Se ejecuta en la computadora de {name}"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Run now"
+msgstr "Ejecutar ahora"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Resume"
+msgstr "Reanudar"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Delete for the whole team…"
+msgstr "Eliminar para todo el equipo…"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Read the changed task"
+msgstr "Leer la tarea modificada"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Wanted to send: {change}"
+msgstr "Quería enviar: {change}"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Asked to change: {change}"
+msgstr "Pidió cambiar: {change}"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Allow {tool}"
+msgstr "Permitir {tool}"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Don't allow {tool}"
+msgstr "No permitir {tool}"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Asked to change: {change}. Waiting for {name}."
+msgstr "Pidió cambiar: {change}. Esperando a {name}."
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "the member who ran it"
+msgstr "el miembro que lo ejecutó"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "new"
+msgstr "nuevo"
+
+#: WorkPanel.tsx
+#, fuzzy
+msgid "Written to {name}"
+msgstr "Escrito en {name}"
+
+#: useChat.ts
+#, fuzzy
+msgid "{title} needs a connected tool. Add one under Connectors, such as a search service or Action Network Worldwide."
+msgstr "{title} necesita una herramienta conectada. Añade una en Conexiones, como un servicio de búsqueda o Action Network Worldwide."
+
+#: JobDialog.tsx
+#, fuzzy
+msgid "The note name (the job's name, if no note is given) cannot hold any of / \\ : * ? \" < > |."
+msgstr "El nombre de la nota (el nombre del trabajo, si no se indica una nota) no puede contener ninguno de estos caracteres: / \\ : * ? \" < > |."
+
+#: Chat.tsx
+#, fuzzy
+msgid "No words shown, done after {total}"
+msgstr "Sin palabras mostradas, terminado tras {total}"
+
+#: Chat.tsx
+#, fuzzy
+msgid "First words after {first}, done after {total}"
+msgstr "Primeras palabras tras {first}, terminado tras {total}"
+
+#: Chat.tsx
+#, fuzzy
+msgid "Model ready after {time}"
+msgstr "Modelo listo tras {time}"
+
+#: Chat.tsx
+#, fuzzy
+msgid "Knowledge search: {time}"
+msgstr "Búsqueda de conocimiento: {time}"
+
+#: Chat.tsx
+#, fuzzy
+msgid "The app was out of sight for {time}"
+msgstr "La app estuvo fuera de vista durante {time}"
+
+#: Chat.tsx
+#, fuzzy
+msgid "Tools: {time}"
+msgstr "Herramientas: {time}"
+
+#: Chat.tsx
+#, fuzzy
+msgid "{tool}: {time}"
+msgstr "{tool}: {time}"
+
+#: Chat.tsx
+#, fuzzy
+msgid "{tool}: {time}, {network} of it on the network"
+msgstr "{tool}: {time}, de los cuales {network} en la red"
+
+#: Chat.tsx
+#, fuzzy
+msgid "read {tokens} tokens ({reused} reused)"
+msgstr "leyó {tokens} tokens ({reused} reutilizados)"
+
+#: Chat.tsx
+#, fuzzy
+msgid "read {tokens} tokens ({reused} reused) in {time}"
+msgstr "leyó {tokens} tokens ({reused} reutilizados) en {time}"
+
+#: Chat.tsx
+#, fuzzy
+msgid "read {tokens} tokens"
+msgstr "leyó {tokens} tokens"
+
+#: Chat.tsx
+#, fuzzy
+msgid "read {tokens} tokens in {time}"
+msgstr "leyó {tokens} tokens en {time}"
+
+#: Chat.tsx
+#, fuzzy
+msgid "wrote {rate} tokens/s"
+msgstr "escribió {rate} tokens/s"
+
+#: Chat.tsx
+#, fuzzy
+msgid "Model call {n}: {parts}"
+msgstr "Llamada al modelo {n}: {parts}"
+
+#, fuzzy
+msgid "Make a job from this conversation."
+msgstr "Crea un trabajo programado a partir de esta conversación."
+
+#, fuzzy
+msgid "Make a task from this conversation."
+msgstr "Crea una tarea a partir de esta conversación."
+
+#: Chat.tsx
+#, fuzzy
+msgid "{name}: a folder cannot be attached, only files."
+msgstr "{name}: no se puede adjuntar una carpeta, solo archivos."
+
+#: Chat.tsx
+#, fuzzy
+msgid "This file is too large to read."
+msgstr "Este archivo es demasiado grande para leerlo."
+
+#: Chat.tsx
+#, fuzzy
+msgid "This message holds an email address and a phone number, which may say who someone is."
+msgstr "Este mensaje contiene una dirección de correo y un número de teléfono, que pueden revelar quién es una persona."
+
+#: Chat.tsx
+#, fuzzy
+msgid "This message holds an email address, which may say who someone is."
+msgstr "Este mensaje contiene una dirección de correo, que puede revelar quién es una persona."
+
+#: Chat.tsx
+#, fuzzy
+msgid "This message holds a phone number, which may say who someone is."
+msgstr "Este mensaje contiene un número de teléfono, que puede revelar quién es una persona."
+
+#: Chat.tsx
+#, fuzzy
+msgid "Your AI-use policy treats personal data differently, but this conversation does not count as personal."
+msgstr "Tu política de uso de la IA trata los datos personales de otra forma, pero esta conversación no cuenta como personal."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "Use"
+msgstr "Usar"
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "Choose a model first, under Model."
+msgstr "Elige primero un modelo, en Modelo."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "This app cannot run a local model. Choose a model server under Model."
+msgstr "Esta aplicación no puede ejecutar un modelo local. Elige un servidor del modelo en Modelo."
+
+#, fuzzy
+msgid "Someone"
+msgstr "Alguien"
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "This chat could not be read."
+msgstr "No se pudo leer este chat."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "No team is open now, so the task cannot be saved for it."
+msgstr "Ahora no hay ningún equipo abierto, así que la tarea no se puede guardar para él."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "This task is not in the open team any more. Open that team, or make it again as a new task."
+msgstr "Esta tarea ya no está en el equipo abierto. Abre ese equipo o créala de nuevo como una tarea nueva."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "Someone in the team changed this task meanwhile. Open it again and redo the change."
+msgstr "Alguien del equipo ha cambiado esta tarea mientras tanto. Ábrela de nuevo y repite el cambio."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "Someone in the team has just made a task of that name. Give this one another name."
+msgstr "Alguien del equipo acaba de crear una tarea con ese nombre. Dale otro nombre a esta."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "This task is not there any more."
+msgstr "Esta tarea ya no existe."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "This job is not there any more."
+msgstr "Este trabajo programado ya no existe."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "Say what the task needs."
+msgstr "Indica lo que necesita la tarea."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "The task this job runs is not there. Pick another."
+msgstr "La tarea que ejecuta este trabajo programado no existe. Elige otra."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "A job for the team cannot run one of your own tasks: the others' computers do not have it. Save the task for the team first."
+msgstr "Un trabajo programado para el equipo no puede ejecutar una de tus propias tareas: las computadoras de los demás no la tienen. Guarda primero la tarea para el equipo."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "the task"
+msgstr "la tarea"
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "The task for this job"
+msgstr "La tarea para este trabajo programado"
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "Changing {title}"
+msgstr "Cambiar {title}"
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "Copy of {title}"
+msgstr "Copia de {title}"
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "{title} (copy)"
+msgstr "{title} (copia)"
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "Someone in the team changed the team settings meanwhile. Try again."
+msgstr "Alguien del equipo ha cambiado los ajustes del equipo mientras tanto. Inténtalo de nuevo."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "Run it"
+msgstr "Ejecutarla"
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "Someone in your team changed this task since you last ran it."
+msgstr "Alguien de tu equipo ha cambiado esta tarea desde la última vez que la ejecutaste."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "This task comes from your team. Anyone in the team can change it."
+msgstr "Esta tarea viene de tu equipo. Cualquiera del equipo puede cambiarla."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "Read what it tells the assistant to do before running it."
+msgstr "Lee lo que le indica hacer al asistente antes de ejecutarla."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "Not saved"
+msgstr "No guardado"
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "Delete it"
+msgstr "Eliminarla"
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "Delete {title}?"
+msgstr "¿Eliminar {title}?"
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "this task"
+msgstr "esta tarea"
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "{jobs} runs this task. Delete or change that job first."
+msgstr "{jobs} ejecuta esta tarea. Elimina o cambia primero ese trabajo programado."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "{jobs} run this task. Delete or change those jobs first."
+msgstr "{jobs} ejecutan esta tarea. Elimina o cambia primero esos trabajos programados."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "It is deleted from this computer and cannot be brought back. Chats that used it stay."
+msgstr "Se elimina de esta computadora y no se puede recuperar. Los chats que la usaron se conservan."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "Run the job with it"
+msgstr "Ejecutar el trabajo programado con ella"
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "Someone in your team changed the task the job \"{job}\" runs. Read what it tells the assistant to do before the job runs it."
+msgstr "Alguien de tu equipo ha cambiado la tarea que ejecuta el trabajo programado «{job}». Lee lo que le indica hacer al asistente antes de que el trabajo la ejecute."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "Someone in your team changed the task this job runs. Read what it tells the assistant to do before the job runs it."
+msgstr "Alguien de tu equipo ha cambiado la tarea que ejecuta este trabajo programado. Lee lo que le indica hacer al asistente antes de que el trabajo la ejecute."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "The task is not in this team any more."
+msgstr "La tarea ya no está en este equipo."
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "this job"
+msgstr "este trabajo programado"
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "Delete it for the team"
+msgstr "Eliminarlo para el equipo"
+
+#: NgomateApp.tsx
+#, fuzzy
+msgid "It is deleted for everyone in the team, with the list of its runs and the chats of the runs this computer made, and cannot be brought back. The notes it wrote stay."
+msgstr "Se elimina para todo el equipo, con la lista de sus ejecuciones y los chats de las ejecuciones que hizo esta computadora, y no se puede recuperar. Las notas que escribió se conservan."
+
+#: TableView.tsx
+#, fuzzy
+msgid "It could not be read."
+msgstr "No se pudo leer."
+
+#: TableView.tsx
+#, fuzzy
+msgid "That did not work."
+msgstr "Eso no funcionó."
+
+#: drafts.ts
+#, fuzzy
+msgid "the new task: a name"
+msgstr "la nueva tarea: un nombre"
+
+#: drafts.ts
+#, fuzzy
+msgid "the new task: what it is for"
+msgstr "la nueva tarea: para qué sirve"
+
+#: drafts.ts
+#, fuzzy
+msgid "the new task: what it asks for"
+msgstr "la nueva tarea: qué pide"
+
+#: drafts.ts
+#, fuzzy
+msgid "the new task: what it should do"
+msgstr "la nueva tarea: qué debe hacer"
+
+#: drafts.ts
+#, fuzzy
+msgid "a name"
+msgstr "un nombre"
+
+#: drafts.ts
+#, fuzzy
+msgid "what it is for"
+msgstr "para qué sirve"
+
+#: drafts.ts
+#, fuzzy
+msgid "what it asks for"
+msgstr "qué pide"
+
+#: drafts.ts
+#, fuzzy
+msgid "what it should do"
+msgstr "qué debe hacer"
+
+#: drafts.ts
+#, fuzzy
+msgid "which task it runs"
+msgstr "qué tarea ejecuta"
+
+#: drafts.ts
+#, fuzzy
+msgid "what the task needs"
+msgstr "qué necesita la tarea"
+
+#: drafts.ts
+#, fuzzy
+msgid "when it runs"
+msgstr "cuándo se ejecuta"
+
+#: drafts.ts
+#, fuzzy
+msgid "Filling in as we talk."
+msgstr "Se va rellenando mientras hablamos."
+
+#: drafts.ts
+#, fuzzy
+msgid "runs {task}"
+msgstr "ejecuta {task}"
+
+#: drafts.ts
+#, fuzzy
+msgid "writes to the team note {note}"
+msgstr "escribe en la nota del equipo {note}"
+
+#: drafts.ts
+#, fuzzy
+msgid "writes to the note {note}"
+msgstr "escribe en la nota {note}"
+
+#: policyCheck.ts
+#, fuzzy
+msgid "Not sent: your AI-use policy never uses {words}, and this conversation holds it."
+msgstr "No enviado: tu política de uso de la IA nunca usa {words} y esta conversación los contiene."
+
+#: policyCheck.ts
+#, fuzzy
+msgid "Not sent: your AI-use policy never lets {words} leave this computer, and this conversation holds it."
+msgstr "No enviado: tu política de uso de la IA nunca deja que {words} salgan de esta computadora y esta conversación los contiene."
+
+#: policyCheck.ts
+#, fuzzy
+msgid "Not called: this conversation holds data your AI-use policy keeps on this computer. Answer from what you have."
+msgstr "No llamado: esta conversación contiene datos que tu política de uso de la IA mantiene en esta computadora. Responde con lo que tienes."
+
+#: policyCheck.ts
+#, fuzzy
+msgid "Kept on this computer, as you chose: no connector is called."
+msgstr "Se queda en esta computadora, como elegiste: no se llama a ninguna conexión."
+
+#: policyCheck.ts
+#, fuzzy
+msgid "Kept on this computer, as you chose: the model on this computer answers and no connector is called."
+msgstr "Se queda en esta computadora, como elegiste: responde el modelo de esta computadora y no se llama a ninguna conexión."
+
+#: policyCheck.ts
+#, fuzzy
+msgid "Watch only: your policy would not send this, as it holds {words}."
+msgstr "Solo observación: tu política no enviaría esto, porque contiene {words}."
+
+#: policyCheck.ts
+#, fuzzy
+msgid "Will not be sent: this conversation holds {words}."
+msgstr "No se enviará: esta conversación contiene {words}."
+
+#: policyCheck.ts
+#, fuzzy
+msgid "Watch only: you would be asked to take out who it is about before it goes to the model server, as it holds {words}."
+msgstr "Solo observación: se te pediría quitar a quién se refiere antes de que llegue al servidor del modelo, porque contiene {words}."
+
+#: policyCheck.ts
+#, fuzzy
+msgid "Watch only: you would be asked to take out who it is about before it goes to a connector, as it holds {words}."
+msgstr "Solo observación: se te pediría quitar a quién se refiere antes de que llegue a una conexión, porque contiene {words}."
+
+#: policyCheck.ts
+#, fuzzy
+msgid "Watch only: you would be asked before it goes to the model server, as it holds {words}."
+msgstr "Solo observación: se te preguntaría antes de que llegue al servidor del modelo, porque contiene {words}."
+
+#: policyCheck.ts
+#, fuzzy
+msgid "Watch only: you would be asked before it goes to a connector, as it holds {words}."
+msgstr "Solo observación: se te preguntaría antes de que llegue a una conexión, porque contiene {words}."
+
+#: policyCheck.ts
+#, fuzzy
+msgid "You will be asked to take out who it is about before it goes to the model server: it holds {words}."
+msgstr "Se te pedirá quitar a quién se refiere antes de que llegue al servidor del modelo: contiene {words}."
+
+#: policyCheck.ts
+#, fuzzy
+msgid "You will be asked to take out who it is about before it goes to a connector: it holds {words}."
+msgstr "Se te pedirá quitar a quién se refiere antes de que llegue a una conexión: contiene {words}."
+
+#: policyCheck.ts
+#, fuzzy
+msgid "You will be asked before it goes to the model server: it holds {words}."
+msgstr "Se te preguntará antes de que llegue al servidor del modelo: contiene {words}."
+
+#: policyCheck.ts
+#, fuzzy
+msgid "You will be asked before it goes to a connector: it holds {words}."
+msgstr "Se te preguntará antes de que llegue a una conexión: contiene {words}."
+
+#: policyCheck.ts
+#, fuzzy
+msgid "Watch only: this would stay on this computer, as it holds {words}."
+msgstr "Solo observación: esto se quedaría en esta computadora, porque contiene {words}."
+
+#: policyCheck.ts
+#, fuzzy
+msgid "Stays on this computer: it holds {words}, so the local model answers and no connector is called."
+msgstr "Se queda en esta computadora: contiene {words}, así que responde el modelo local y no se llama a ninguna conexión."
+
+#: policyCheck.ts
+#, fuzzy
+msgid "Watch only: this would call no connector, as it holds {words}."
+msgstr "Solo observación: esto no llamaría a ninguna conexión, porque contiene {words}."
+
+#: policyCheck.ts
+#, fuzzy
+msgid "Calls no connector: it holds {words}."
+msgstr "No llama a ninguna conexión: contiene {words}."
+
+#: runJob.ts
+#, fuzzy
+msgid "This job uses a team that is not open now. Open that team for it to run."
+msgstr "Este trabajo programado usa un equipo que no está abierto ahora. Abre ese equipo para que se ejecute."
+
+#: runJob.ts
+#, fuzzy
+msgid "A reminder to do a skill goes to a note or a file of your own. Make the job again with one of those."
+msgstr "Un recordatorio para hacer una habilidad va a una nota o a un archivo tuyo. Vuelve a crear el trabajo programado con uno de ellos."
+
+#: runJob.ts
+#, fuzzy
+msgid "This app cannot write files to a folder. Make the job again with a note."
+msgstr "Esta aplicación no puede escribir archivos en una carpeta. Vuelve a crear el trabajo programado con una nota."
+
+#: runJob.ts
+#, fuzzy
+msgid "Someone in your team changed the task this job runs. Read it, then run the job again."
+msgstr "Alguien de tu equipo cambió la tarea que ejecuta este trabajo programado. Léela y vuelve a ejecutar el trabajo."
+
+#: runJob.ts
+#, fuzzy
+msgid "A team job writes to the team's notes or a team connector. Make it again with one of those."
+msgstr "Un trabajo programado de equipo escribe en las notas del equipo o en una conexión del equipo. Vuelve a crearlo con uno de ellos."
+
+#: runJob.ts
+#, fuzzy
+msgid "This job writes to the team's notes, and no team is open."
+msgstr "Este trabajo programado escribe en las notas del equipo, y no hay ningún equipo abierto."
+
+#: runJob.ts
+#, fuzzy
+msgid "Your AI-use policy kept this run from going ahead."
+msgstr "Tu política de uso de IA impidió que esta ejecución siguiera adelante."
+
+#: runJob.ts
+#, fuzzy
+msgid "The model gave no answer."
+msgstr "El modelo no dio ninguna respuesta."
+
+#: runJob.ts
+#, fuzzy
+msgid "Your AI-use policy keeps what this run read on this computer, and the team's notes are kept by a connector, so its result was not written there."
+msgstr "Tu política de uso de IA mantiene en esta computadora lo que leyó esta ejecución, y las notas del equipo las guarda una conexión, así que su resultado no se escribió allí."
+
+#: runJob.ts
+#, fuzzy
+msgid "Your AI-use policy keeps what this run read on this computer, so it waits for you instead of going on its own."
+msgstr "Tu política de uso de IA mantiene en esta computadora lo que leyó esta ejecución, así que espera a que tú lo decidas en lugar de salir por sí solo."
+
+#: runJob.ts
+#, fuzzy
+msgid "The checks found something in this run, so it waits for you instead of going on its own."
+msgstr "Las comprobaciones encontraron algo en esta ejecución, así que espera a que tú lo decidas en lugar de salir por sí solo."
+
+#: runJob.ts
+#, fuzzy
+msgid "It took longer than 30 minutes and was stopped."
+msgstr "Tardó más de 30 minutos y se detuvo."
+
+#: useChat.ts
+#, fuzzy
+msgid "No connector offers {tool} now."
+msgstr "Ninguna conexión ofrece {tool} ahora."
+
+#: useChat.ts
+#, fuzzy
+msgid "{tool} did not work."
+msgstr "{tool} no funcionó."
+
+#: useChat.ts
+#, fuzzy
+msgid "Not sent: your AI-use policy asks you first, and this was not confirmed. Send it again to be asked."
+msgstr "No enviado: tu política de uso de la IA te pregunta primero y no se confirmó. Envíalo de nuevo para que te pregunte."
+
+#: useChat.ts
+#, fuzzy
+msgid "Not sent: you chose to keep this conversation on this computer, and no model is downloaded here. Download one under Model."
+msgstr "No enviado: elegiste mantener esta conversación en esta computadora y aquí no hay ningún modelo descargado. Descarga uno en Modelo."
+
+#: useChat.ts
+#, fuzzy
+msgid "Not sent: your AI-use policy keeps this conversation on this computer, and no model is downloaded here. Download one under Model."
+msgstr "No enviado: tu política de uso de la IA mantiene esta conversación en esta computadora y aquí no hay ningún modelo descargado. Descarga uno en Modelo."
+
+#: useChat.ts
+#, fuzzy
+msgid "Not sent: your AI-use policy keeps this conversation on this computer, and this app cannot run a model here."
+msgstr "No enviado: tu política de uso de la IA mantiene esta conversación en esta computadora y esta app no puede ejecutar un modelo aquí."
+
+#: useChat.ts
+#, fuzzy
+msgid "The model did not answer."
+msgstr "El modelo no respondió."
+
+#: useVoice.ts
+#, fuzzy
+msgid "This window cannot use a microphone."
+msgstr "Esta ventana no puede usar un micrófono."
+
+#: useVoice.ts
+#, fuzzy
+msgid "NGOmate may not use the microphone. Allow it under System Settings, Privacy & Security, Microphone."
+msgstr "NGOmate no puede usar el micrófono. Permítelo en Ajustes del Sistema, Privacidad y seguridad, Micrófono."
+
+#: useVoice.ts
+#, fuzzy
+msgid "No microphone was found."
+msgstr "No se encontró ningún micrófono."
+
+#: useVoice.ts
+#, fuzzy
+msgid "The voice model is not downloaded yet."
+msgstr "El modelo de voz todavía no está descargado."
+
+#: useVoice.ts
+#, fuzzy
+msgid "Nothing was heard. Speak a little closer to the microphone."
+msgstr "No se oyó nada. Habla un poco más cerca del micrófono."
+
+#: useVoice.ts
+#, fuzzy
+msgid "No voice model is offered for this computer."
+msgstr "No hay ningún modelo de voz disponible para esta computadora."
+
+#: ../../core/src/tableWords.ts
+#, fuzzy
+msgid "Every day at {time}"
+msgstr "Todos los días a las {time}"
+
+#: ../../core/src/tableWords.ts
+#, fuzzy
+msgid "Every {day} at {time}"
+msgstr "Cada {day} a las {time}"
+
+#: ../../core/src/tableWords.ts
+#, fuzzy
+msgid "On day {day} of every month at {time}"
+msgstr "El día {day} de cada mes a las {time}"
+
+#: runJob.ts
+#, fuzzy
+msgid "The skill \"{name}\" is not there any more. If it is gone for good, delete this job and make it again."
+msgstr "La habilidad «{name}» ya no está. Si ha desaparecido para siempre, elimina este trabajo programado y créalo de nuevo."
+
+#: runJob.ts
+#, fuzzy
+msgid "The task \"{name}\" is not there. If it is gone for good, delete this job and make it again."
+msgstr "La tarea «{name}» no está. Si ha desaparecido para siempre, elimina este trabajo programado y créalo de nuevo."
+
+#: runJob.ts
+#, fuzzy
+msgid "The reminder could not be written to \"{name}\": {problem}"
+msgstr "No se pudo escribir el recordatorio en «{name}»: {problem}"
+
+#: runJob.ts
+#, fuzzy
+msgid "Your AI-use policy keeps what this run read on this computer, so its result was not written to {name}. Make the job write to a note or a file."
+msgstr "Tu política de uso de la IA mantiene en esta computadora lo que leyó esta ejecución, así que su resultado no se escribió en {name}. Haz que el trabajo programado escriba en una nota o en un archivo."
+
+#: runJob.ts
+#, fuzzy
+msgid "The result could not be written to the {where} \"{name}\": {problem}"
+msgstr "No se pudo escribir el resultado ({where} «{name}»): {problem}"
+
+#: runJob.ts
+#, fuzzy
+msgid "file"
+msgstr "archivo"
+
+#: runJob.ts
+#, fuzzy
+msgid "tool"
+msgstr "herramienta"
+
+#: runJob.ts
+#, fuzzy
+msgid "note"
+msgstr "nota"

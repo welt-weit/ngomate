@@ -67,6 +67,21 @@ describe('the language files', () => {
 		expect(sentencesInCode().has(`policy${CONTEXT}Open`)).toBe(true)
 	})
 
+	it('refuse plural forms, which are not used here, rather than lose them', () => {
+		expect(() =>
+			parsePo('msgid "{count} tool"\nmsgid_plural "{count} tools"\nmsgstr[0] "a"\nmsgstr[1] "b"'),
+		).toThrow(/plural/)
+	})
+
+	it('keep a carriage return and the context of the entry they belong to', () => {
+		const [first, second] = parsePo(
+			'msgctxt "policy"\nmsgid "Open"\nmsgstr "Offen"\nmsgid "a\\rb"\nmsgstr "x"',
+		)
+		expect(first?.msgctxt).toBe('policy')
+		expect(second?.msgctxt).toBeUndefined()
+		expect(second?.msgid).toBe('a\rb')
+	})
+
 	it('are complete, keep every placeholder, and match the table the app reads', () => {
 		const { problems } = check()
 		expect(problems).toEqual([])

@@ -20,6 +20,24 @@ import { type Translate, english, inContext } from './words/index.js'
  * Whether the model runs on this computer: the bundled one, or a model server on this computer (Ollama, a
  * llama.cpp server started by hand). Anything else is somewhere the conversation leaves to.
  */
+/** A kind of data in the middle of a sentence. Each is written out so a translator is asked for it. */
+export function classWord(dataClass: DataClass, ui: Translate = english): string {
+	switch (dataClass) {
+		case 'public':
+			return ui('public')
+		case 'internal':
+			return ui('internal')
+		case 'confidential':
+			return ui('confidential')
+		case 'personal':
+			return ui('personal data')
+		case 'sensitive_personal':
+			return ui('sensitive personal data')
+		default:
+			return ui('secrets')
+	}
+}
+
 export function onThisComputer(model: ModelChoice | null | undefined): boolean {
 	if (!model || model.kind === 'local') return true
 	try {
@@ -102,7 +120,7 @@ export function policyNoticeText(notice: PolicyNotice, ui: Translate = english):
 					name: ui(inContext('policy', `${template[0]?.toUpperCase()}${template.slice(1)}`)),
 				})
 			: ui('Under your own policy')
-	const held = ui('it holds {class}', { class: ui(CLASS_WORDS[notice.dataClass].toLowerCase()) })
+	const held = ui('it holds {class}', { class: classWord(notice.dataClass, ui) })
 	const would = notice.observed
 	const model = notice.where.includes('model')
 	const connector = notice.where.includes('connector')
@@ -265,14 +283,20 @@ export function planLeaving(
 		/** The person chose to keep this conversation here: nothing leaves, so nothing is asked. */
 		keepHere?: boolean
 	},
+	ui: Translate = english,
 ): LeavingPlan {
 	const kept: LeavingPlan = { useLocalModel: !options.modelLocal, connectors: 'none' }
 	if (!policy || policy.rules?.mode !== 'enforce') return options.keepHere ? kept : goAhead
 	const top = mostSensitive(held)
-	const words = CLASS_WORDS[top].toLowerCase()
+	const words = classWord(top, ui)
 	if (decide(policy, top, 'desktop_local') === 'block')
 		return {
-			refuse: `Not sent: your AI-use policy never uses ${words}, and this conversation holds it.`,
+			refuse: ui(
+				'Not sent: your AI-use policy never uses {words}, and this conversation holds it.',
+				{
+					words,
+				},
+			),
 			connectors: 'none',
 		}
 	if (options.keepHere) return kept
@@ -287,7 +311,10 @@ export function planLeaving(
 	// The model on this computer is not leaving: a blocked remote cell only keeps connectors away.
 	if (model === 'block' && !options.modelLocal)
 		return {
-			refuse: `Not sent: your AI-use policy never lets ${words} leave this computer, and this conversation holds it.`,
+			refuse: ui(
+				'Not sent: your AI-use policy never lets {words} leave this computer, and this conversation holds it.',
+				{ words },
+			),
 			connectors: 'none',
 		}
 	if (asksFirst(model) || asksFirst(connector)) {
@@ -377,8 +404,11 @@ export function mayCallConnector(
 }
 
 /** The words a tool call gets back when the policy keeps it from a connector. */
-export const CONNECTOR_REFUSED =
-	'Not called: this conversation holds data your AI-use policy keeps on this computer. Answer from what you have.'
+export function connectorRefused(ui: Translate = english): string {
+	return ui(
+		'Not called: this conversation holds data your AI-use policy keeps on this computer. Answer from what you have.',
+	)
+}
 
 /**
  * The line above the message box: where this conversation will go and why, before anything is sent.
@@ -388,37 +418,72 @@ export function composerStatus(
 	policy: PolicyFile | undefined,
 	held: DataClass[],
 	options: { modelLocal: boolean; modelApproved?: boolean; reviewed?: boolean; keepHere?: boolean },
+	ui: Translate = english,
 ): string | null {
 	const watching = policy?.rules?.mode !== 'enforce'
-	const plan = planLeaving(policy && { ...policy, rules: { mode: 'enforce' } }, held, options)
-	const words = CLASS_WORDS[mostSensitive(held)].toLowerCase()
-	const where = options.modelLocal ? 'a connector' : 'the model server'
+	const plan = planLeaving(policy && { ...policy, rules: { mode: 'enforce' } }, held, options, ui)
+	const words = classWord(mostSensitive(held), ui)
 	if (options.keepHere && !(plan.refuse && !watching))
 		return options.modelLocal
-			? 'Kept on this computer, as you chose: no connector is called.'
-			: 'Kept on this computer, as you chose: the model on this computer answers and no connector is called.'
+			? ui('Kept on this computer, as you chose: no connector is called.')
+			: ui(
+					'Kept on this computer, as you chose: the model on this computer answers and no connector is called.',
+				)
 	if (!policy) return null
 	if (plan.refuse)
 		return watching
-			? `Watch only: your policy would not send this, as it holds ${words}.`
-			: `Will not be sent: this conversation holds ${words}.`
+			? ui('Watch only: your policy would not send this, as it holds {words}.', { words })
+			: ui('Will not be sent: this conversation holds {words}.', { words })
 	if (plan.review) {
-		const asked =
-			plan.review.action === 'redact'
-				? `asked to take out who it is about before it goes to ${where}`
-				: `asked before it goes to ${where}`
-		return watching
-			? `Watch only: you would be ${asked}, as it holds ${words}.`
-			: `You will be ${asked}: it holds ${words}.`
+		const redact = plan.review.action === 'redact'
+		const toModel = !options.modelLocal
+		if (watching) {
+			if (redact)
+				return toModel
+					? ui(
+							'Watch only: you would be asked to take out who it is about before it goes to the model server, as it holds {words}.',
+							{ words },
+						)
+					: ui(
+							'Watch only: you would be asked to take out who it is about before it goes to a connector, as it holds {words}.',
+							{ words },
+						)
+			return toModel
+				? ui(
+						'Watch only: you would be asked before it goes to the model server, as it holds {words}.',
+						{
+							words,
+						},
+					)
+				: ui('Watch only: you would be asked before it goes to a connector, as it holds {words}.', {
+						words,
+					})
+		}
+		if (redact)
+			return toModel
+				? ui(
+						'You will be asked to take out who it is about before it goes to the model server: it holds {words}.',
+						{ words },
+					)
+				: ui(
+						'You will be asked to take out who it is about before it goes to a connector: it holds {words}.',
+						{ words },
+					)
+		return toModel
+			? ui('You will be asked before it goes to the model server: it holds {words}.', { words })
+			: ui('You will be asked before it goes to a connector: it holds {words}.', { words })
 	}
 	if (plan.useLocalModel)
 		return watching
-			? `Watch only: this would stay on this computer, as it holds ${words}.`
-			: `Stays on this computer: it holds ${words}, so the local model answers and no connector is called.`
+			? ui('Watch only: this would stay on this computer, as it holds {words}.', { words })
+			: ui(
+					'Stays on this computer: it holds {words}, so the local model answers and no connector is called.',
+					{ words },
+				)
 	if (plan.connectors === 'none')
 		return watching
-			? `Watch only: this would call no connector, as it holds ${words}.`
-			: `Calls no connector: it holds ${words}.`
+			? ui('Watch only: this would call no connector, as it holds {words}.', { words })
+			: ui('Calls no connector: it holds {words}.', { words })
 	return null
 }
 

@@ -18,7 +18,7 @@ import {
 } from '@ngomate/core'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { NgomateHost } from './host.js'
-import { type JobRunDeps, forTeamRun, runJob } from './runJob.js'
+import { type JobRunDeps, forTeamRun, runJob, runReasons } from './runJob.js'
 import { makeChange } from './useChat.js'
 
 /** How often due jobs are looked for while the app is open; also right after the computer wakes. */
@@ -408,7 +408,7 @@ export function useJobs(
 					dueAt: runDueAt(before, ranAt).toISOString(),
 					ranAt: ranAt.toISOString(),
 					outcome: 'failed',
-					reason: 'It took longer than 30 minutes and was stopped.',
+					reason: runReasons().tookTooLong,
 					seen: false,
 					...(team ? { by: nameRef.current } : {}),
 				}

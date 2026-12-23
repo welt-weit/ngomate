@@ -902,7 +902,7 @@ export function SkillCard({
 	const { skill, run, step, t } = runner
 	const { draft: text, setDraft: setText } = runner
 	const column = useRef<HTMLElement>(null)
-	const reader = useReadAloud(runner.language)
+	const reader = useReadAloud(runner.language, t)
 	const [row, setRow] = useState<Record<string, string>>({})
 	const [rows, setRows] = useState<Record<string, string>[]>([])
 	const itemBox = useRef<HTMLInputElement>(null)

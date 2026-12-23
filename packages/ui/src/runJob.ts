@@ -19,6 +19,41 @@ import { effectivePolicy, mayCallConnector, ownPolicy } from './policyCheck.js'
 import { isSkillTask } from './skillTasks.js'
 import { type ChatDeps, answerRequest, makeChange, newConversation } from './useChat.js'
 import type { TeamTask } from './useTeam.js'
+import { type Translate, english } from './words/index.js'
+
+/**
+ * Why a run did not go ahead, in English as it is recorded: a run record reads the same in every
+ * language. The screen shows each one through `ui(reason)`; the sentences are named here so they are
+ * found for translation.
+ */
+export function runReasons(ui: Translate = english) {
+	return {
+		teamNotOpen: ui('This job uses a team that is not open now. Open that team for it to run.'),
+		skillReminderPlace: ui(
+			'A reminder to do a skill goes to a note or a file of your own. Make the job again with one of those.',
+		),
+		noFiles: ui('This app cannot write files to a folder. Make the job again with a note.'),
+		taskChanged: ui(
+			'Someone in your team changed the task this job runs. Read it, then run the job again.',
+		),
+		teamPlace: ui(
+			"A team job writes to the team's notes or a team connector. Make it again with one of those.",
+		),
+		noTeamNotes: ui("This job writes to the team's notes, and no team is open."),
+		policyKept: ui('Your AI-use policy kept this run from going ahead.'),
+		noAnswer: ui('The model gave no answer.'),
+		policyKeptTeamNotes: ui(
+			"Your AI-use policy keeps what this run read on this computer, and the team's notes are kept by a connector, so its result was not written there.",
+		),
+		policyKeptOwnWait: ui(
+			'Your AI-use policy keeps what this run read on this computer, so it waits for you instead of going on its own.',
+		),
+		checksFoundWait: ui(
+			'The checks found something in this run, so it waits for you instead of going on its own.',
+		),
+		tookTooLong: ui('It took longer than 30 minutes and was stopped.'),
+	}
+}
 
 /** A job's runs are kept as conversations named after it, listed under the job rather than the chats. */
 export const jobRunPrefix = (jobId: string) => `job-${jobId}-`
@@ -164,6 +199,7 @@ async function remindOfSkill(
 	ranAt: Date,
 	dueAt: Date,
 ): Promise<JobState> {
+	const reasons = runReasons()
 	const task = deps.tasks.find((each) => each.id === job.task)
 	if (!task)
 		return afterFailure(
@@ -184,8 +220,7 @@ async function remindOfSkill(
 			{
 				...run,
 				outcome: 'held',
-				reason:
-					'A reminder to do a skill goes to a note or a file of your own. Make the job again with one of those.',
+				reason: reasons.skillReminderPlace,
 			},
 			ranAt,
 		)
@@ -196,7 +231,7 @@ async function remindOfSkill(
 			{
 				...run,
 				outcome: 'held',
-				reason: 'This app cannot write files to a folder. Make the job again with a note.',
+				reason: reasons.noFiles,
 			},
 			ranAt,
 		)
@@ -243,6 +278,7 @@ export async function runJob(
 	now: () => Date = () => new Date(),
 ): Promise<JobState> {
 	const ranAt = now()
+	const reasons = runReasons()
 	// Run now, before its date: the run is for today, so {date} names today rather than the next date.
 	const dueAt = runDueAt(state, ranAt)
 	const run: JobRun = {
@@ -265,7 +301,7 @@ export async function runJob(
 	// A job of this person's own that uses a team's notes or task, while another team or none is open:
 	// it would write to the wrong team, or run another team's task of the same name.
 	if (deps.by === undefined && job.team !== undefined && job.team !== deps.teamId)
-		return held('This job uses a team that is not open now. Open that team for it to run.')
+		return held(reasons.teamNotOpen)
 	if (isSkillTask(job.task)) return remindOfSkill(deps, job, state, run, ranAt, dueAt)
 	const teamTask = deps.teamTasks.find((item) => item.task.id === job.task)
 	const task = deps.tasks.find((each) => each.id === job.task) ?? teamTask?.task
@@ -279,10 +315,7 @@ export async function runJob(
 	if (teamTask && !deps.tasks.some((each) => each.id === job.task)) {
 		// A task whose storage gives no version cannot be told changed, so it is not held for that.
 		if (teamTask.version !== null && teamTask.version !== state.taskVersion)
-			return held(
-				'Someone in your team changed the task this job runs. Read it, then run the job again.',
-				'task',
-			)
+			return held(reasons.taskChanged, 'task')
 	}
 	// A team job runs on whichever member's computer is on, so its result goes where every member sees it:
 	// the team's notes, or a connector tool the team suggests. Never a note or a folder on one computer.
@@ -291,14 +324,10 @@ export async function runJob(
 		job.destination.kind !== 'team-note' &&
 		job.destination.kind !== 'tool'
 	)
-		return held(
-			"A team job writes to the team's notes or a team connector. Make it again with one of those.",
-		)
-	if (job.destination.kind === 'file' && !deps.chat.host.files)
-		return held('This app cannot write files to a folder. Make the job again with a note.')
+		return held(reasons.teamPlace)
+	if (job.destination.kind === 'file' && !deps.chat.host.files) return held(reasons.noFiles)
 	const notes = deps.chat.team?.notes
-	if (job.destination.kind === 'team-note' && !notes)
-		return held("This job writes to the team's notes, and no team is open.")
+	if (job.destination.kind === 'team-note' && !notes) return held(reasons.noTeamNotes)
 
 	const conversation = {
 		...newConversation(`${jobRunPrefix(job.id)}${makeId('run')}`),
@@ -349,9 +378,8 @@ export async function runJob(
 	// Stopped because the app closed or the team changed: not a try, so the job runs again as it was.
 	if (signal.aborted) return state
 	// Not a failure to try again: the AI-use policy kept it, or wanted someone to confirm.
-	if (result.refused)
-		return held(result.error ?? 'Your AI-use policy kept this run from going ahead.')
-	if (!result.answer) return failed(result.error ?? 'The model gave no answer.', conversationId)
+	if (result.refused) return held(result.error ?? reasons.policyKept)
+	if (!result.answer) return failed(result.error ?? reasons.noAnswer, conversationId)
 
 	// The AI-use policy: what this run read decides whether its result and messages may leave.
 	const policy = effectivePolicy(
@@ -375,7 +403,7 @@ export async function runJob(
 				reason:
 					job.destination.kind === 'tool'
 						? `Your AI-use policy keeps what this run read on this computer, so its result was not written to ${job.destination.name}. Make the job write to a note or a file.`
-						: "Your AI-use policy keeps what this run read on this computer, and the team's notes are kept by a connector, so its result was not written there.",
+						: reasons.policyKeptTeamNotes,
 				conversationId,
 			},
 			ranAt,
@@ -385,12 +413,8 @@ export async function runJob(
 	// A message for the fixed recipients goes on its own only when the checks found nothing: otherwise
 	// the person reads the result first, as for any change.
 	for (const change of changes) {
-		if (change.auto && keptHere)
-			change.held =
-				'Your AI-use policy keeps what this run read on this computer, so it waits for you instead of going on its own.'
-		else if (change.auto && checks.length)
-			change.held =
-				'The checks found something in this run, so it waits for you instead of going on its own.'
+		if (change.auto && keptHere) change.held = reasons.policyKeptOwnWait
+		else if (change.auto && checks.length) change.held = reasons.checksFoundWait
 	}
 	const sending = changes.filter((change) => change.auto && !change.held)
 	const wants = changes.filter((change) => !sending.includes(change)).map(describeChange)
@@ -452,4 +476,54 @@ export async function runJob(
 		{ ...run, outcome, conversationId, note, ...(changes.length ? { changes } : {}) },
 		ranAt,
 	)
+}
+
+/**
+ * A recorded reason said in the person's language. A record keeps its English, so it reads the same on
+ * every computer; the ones with a name or a problem in them are recognised here by their shape.
+ */
+export function sayReason(reason: string, ui: Translate = english): string {
+	const skill =
+		/^The skill "(.*)" is not there any more\. If it is gone for good, delete this job and make it again\.$/s.exec(
+			reason,
+		)
+	if (skill)
+		return ui(
+			'The skill "{name}" is not there any more. If it is gone for good, delete this job and make it again.',
+			{ name: skill[1] ?? '' },
+		)
+	const task =
+		/^The task "(.*)" is not there\. If it is gone for good, delete this job and make it again\.$/s.exec(
+			reason,
+		)
+	if (task)
+		return ui(
+			'The task "{name}" is not there. If it is gone for good, delete this job and make it again.',
+			{ name: task[1] ?? '' },
+		)
+	const reminder = /^The reminder could not be written to "(.*?)": (.*)$/s.exec(reason)
+	if (reminder)
+		return ui('The reminder could not be written to "{name}": {problem}', {
+			name: reminder[1] ?? '',
+			problem: reminder[2] ?? '',
+		})
+	const kept =
+		/^Your AI-use policy keeps what this run read on this computer, so its result was not written to (.*)\. Make the job write to a note or a file\.$/s.exec(
+			reason,
+		)
+	if (kept)
+		return ui(
+			'Your AI-use policy keeps what this run read on this computer, so its result was not written to {name}. Make the job write to a note or a file.',
+			{ name: kept[1] ?? '' },
+		)
+	const written = /^The result could not be written to the (note|file|tool) "(.*?)": (.*)$/s.exec(
+		reason,
+	)
+	if (written)
+		return ui('The result could not be written to the {where} "{name}": {problem}', {
+			where: written[1] === 'file' ? ui('file') : written[1] === 'tool' ? ui('tool') : ui('note'),
+			name: written[2] ?? '',
+			problem: written[3] ?? '',
+		})
+	return ui(reason)
 }

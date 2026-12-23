@@ -68,7 +68,7 @@ import {
 } from './useChat.js'
 import { WAVE_BARS, useVoice } from './useVoice.js'
 import { useUi } from './words/context.js'
-import { english, welcomeLanguage, wordsFor } from './words/index.js'
+import { type Translate, english, welcomeLanguage, wordsFor } from './words/index.js'
 
 /** The most words, in characters, that still read as a question about the links beside them. */
 const QUESTION_MAX = 300
@@ -309,28 +309,57 @@ const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`
 const count = (n: number) => n.toLocaleString('en')
 
 /** Where the wait for an answer went, one line per step, shown when pointing at its time. */
-export function describeTiming(timing: AnswerTiming): string {
+export function describeTiming(timing: AnswerTiming, ui: Translate = english): string {
 	const lines = [
 		timing.firstWordMs === null
-			? `No words shown, done after ${seconds(timing.totalMs)}`
-			: `First words after ${seconds(timing.firstWordMs)}, done after ${seconds(timing.totalMs)}`,
-		`Model ready after ${seconds(timing.startMs)}`,
+			? ui('No words shown, done after {total}', { total: seconds(timing.totalMs) })
+			: ui('First words after {first}, done after {total}', {
+					first: seconds(timing.firstWordMs),
+					total: seconds(timing.totalMs),
+				}),
+		ui('Model ready after {time}', { time: seconds(timing.startMs) }),
 	]
-	if (timing.knowledgeMs !== null) lines.push(`Knowledge search: ${seconds(timing.knowledgeMs)}`)
-	if (timing.hiddenMs) lines.push(`The app was out of sight for ${seconds(timing.hiddenMs)}`)
-	if (timing.toolMs > 0) lines.push(`Tools: ${seconds(timing.toolMs)}`)
+	if (timing.knowledgeMs !== null)
+		lines.push(ui('Knowledge search: {time}', { time: seconds(timing.knowledgeMs) }))
+	if (timing.hiddenMs)
+		lines.push(ui('The app was out of sight for {time}', { time: seconds(timing.hiddenMs) }))
+	if (timing.toolMs > 0) lines.push(ui('Tools: {time}', { time: seconds(timing.toolMs) }))
 	for (const call of timing.toolCalls ?? []) {
-		const network = call.httpMs === null ? '' : `, ${seconds(call.httpMs)} of it on the network`
-		lines.push(`  ${call.tool}: ${seconds(call.ms)}${network}`)
+		lines.push(
+			`  ${
+				call.httpMs === null
+					? ui('{tool}: {time}', { tool: call.tool, time: seconds(call.ms) })
+					: ui('{tool}: {time}, {network} of it on the network', {
+							tool: call.tool,
+							time: seconds(call.ms),
+							network: seconds(call.httpMs),
+						})
+			}`,
+		)
 	}
 	timing.modelCalls.forEach((call, index) => {
+		const tokens = count(call.promptRead ?? 0)
+		const reused = count(call.promptReused ?? 0)
+		const time = seconds(call.promptMs ?? 0)
 		const read =
 			call.promptRead === null
 				? null
-				: `read ${count(call.promptRead)} tokens${call.promptReused ? ` (${count(call.promptReused)} reused)` : ''}${call.promptMs === null ? '' : ` in ${seconds(call.promptMs)}`}`
-		const wrote = call.tokensPerSecond === null ? null : `wrote ${call.tokensPerSecond} tokens/s`
+				: call.promptReused
+					? call.promptMs === null
+						? ui('read {tokens} tokens ({reused} reused)', { tokens, reused })
+						: ui('read {tokens} tokens ({reused} reused) in {time}', { tokens, reused, time })
+					: call.promptMs === null
+						? ui('read {tokens} tokens', { tokens })
+						: ui('read {tokens} tokens in {time}', { tokens, time })
+		const wrote =
+			call.tokensPerSecond === null
+				? null
+				: ui('wrote {rate} tokens/s', { rate: call.tokensPerSecond })
 		lines.push(
-			`Model call ${index + 1}: ${[seconds(call.totalMs), read, wrote].filter(Boolean).join(', ')}`,
+			ui('Model call {n}: {parts}', {
+				n: index + 1,
+				parts: [seconds(call.totalMs), read, wrote].filter(Boolean).join(', '),
+			}),
 		)
 	})
 	return lines.join('\n')
@@ -592,7 +621,7 @@ const MessageView = memo(function MessageView({
 			{notice && <Notice notice={notice} />}
 			<MessageMeta
 				time={time}
-				timeTitle={notice?.timing ? describeTiming(notice.timing) : undefined}
+				timeTitle={notice?.timing ? describeTiming(notice.timing, ui) : undefined}
 				actions={actions}
 				items={[
 					{
@@ -751,6 +780,7 @@ export function Chat({
 			else setText((typed) => (typed.trim() ? `${typed.trimEnd()} ${heard}` : heard))
 		},
 		deps.settings.language,
+		ui,
 	)
 	// The empty screen and what happens on it are in the person's language; the rest is English.
 	const language = welcomeLanguage(deps.settings.language)
@@ -780,6 +810,7 @@ export function Chat({
 		setMakeFrom(false)
 		making.onDraft(conversationId, kind)
 		void chat.send(
+			// Said in English whatever the language: it is kept in the conversation and read by the model.
 			kind === 'job' ? 'Make a job from this conversation.' : 'Make a task from this conversation.',
 			{ making: making.context },
 			{ ...chat.conversation, draft: emptyDraft(kind) },
@@ -871,12 +902,17 @@ export function Chat({
 	const keepHere = Boolean(chat.conversation.keepHere)
 	// Only worth offering when something could leave: a model server, or a connector switched on.
 	const canLeave = !modelLocal || deps.settings.addons.some((addon) => addon.enabled)
-	const status = composerStatus(policy, held, {
-		modelLocal,
-		modelApproved: modelApproved(policy, deps.settings.model),
-		reviewed: reviewCovers(chat.conversation.reviewedFor, held, !modelLocal),
-		keepHere,
-	})
+	const status = composerStatus(
+		policy,
+		held,
+		{
+			modelLocal,
+			modelApproved: modelApproved(policy, deps.settings.model),
+			reviewed: reviewCovers(chat.conversation.reviewedFor, held, !modelLocal),
+			keepHere,
+		},
+		ui,
+	)
 	const personalFound =
 		policy &&
 		!held.some((each) => DATA_CLASSES.indexOf(each) >= DATA_CLASSES.indexOf('personal')) &&
@@ -888,10 +924,12 @@ export function Chat({
 	// Who reads what was shown: the chosen model, only where the AI-use policy lets that text go.
 	const factReader = async (items: { text: string }[]) => {
 		if (!deps.settings.model) {
-			return { why: 'Choose a model under Model, and I can pick facts out of what you show me.' }
+			return {
+				why: ui('Choose a model under Model, and I can pick facts out of what you show me.'),
+			}
 		}
 		if (keepHere && !modelLocal) {
-			return { why: 'This one stays on this computer, so the model server was not asked.' }
+			return { why: ui('This one stays on this computer, so the model server was not asked.') }
 		}
 		if (policy) {
 			const classes: DataClass[] = [labelled(deps.settings.labels?.notes)]
@@ -907,7 +945,7 @@ export function Chat({
 				return modelLocal ? action === 'block' : action !== 'allow'
 			})
 			if (refused) {
-				return { why: 'Your AI-use policy does not let this go to the chosen model.' }
+				return { why: ui('Your AI-use policy does not let this go to the chosen model.') }
 			}
 		}
 		const { client } = await deps.getModel()
@@ -1030,11 +1068,13 @@ export function Chat({
 		const read = deps.host.readDroppedDocument
 		if (!read) return
 		setFileProblem(null)
-		const problems = folders.map((name) => `${name}: a folder cannot be attached, only files.`)
+		const problems = folders.map((name) =>
+			ui('{name}: a folder cannot be attached, only files.', { name }),
+		)
 		for (const file of files) {
 			setReading(file.name)
 			try {
-				if (file.size > MAX_DROPPED_BYTES) throw new Error('This file is too large to read.')
+				if (file.size > MAX_DROPPED_BYTES) throw new Error(ui('This file is too large to read.'))
 				addDocument(await read(file))
 			} catch (err) {
 				// One file that cannot be read is named, and the others are still attached.
@@ -1401,9 +1441,16 @@ export function Chat({
 				{personalFound.length > 0 && (
 					<output className="ngm-chip-line ngm-policy-warning">
 						<span>
-							This message holds {personalFound.join(' and ')}, which may say who someone is. Your
-							AI-use policy treats personal data differently, but this conversation does not count
-							as personal.
+							{personalFound.length > 1
+								? ui(
+										'This message holds an email address and a phone number, which may say who someone is.',
+									)
+								: personalFound[0] === 'an email address'
+									? ui('This message holds an email address, which may say who someone is.')
+									: ui('This message holds a phone number, which may say who someone is.')}{' '}
+							{ui(
+								'Your AI-use policy treats personal data differently, but this conversation does not count as personal.',
+							)}
 						</span>
 						<Button disabled={chat.busy} onClick={() => void chat.setCountsAs('personal')}>
 							{ui('Count it as personal')}

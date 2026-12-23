@@ -4,12 +4,12 @@ import { type Translate, english } from './words/index.js'
 /** Only a voice installed on the computer: some browsers offer voices that send the words away. */
 function localVoice(language: string): SpeechSynthesisVoice | undefined {
 	const voices = window.speechSynthesis.getVoices().filter((voice) => voice.localService)
-	const same = voices.filter((voice) => voice.lang.toLowerCase().startsWith(language))
+	const same = voices.filter((voice) => voice.lang.toLowerCase().startsWith(language.toLowerCase()))
 	return same.find((voice) => voice.default) ?? same[0]
 }
 
 /** Reads text out with the computer's own voice, for people who do not read. */
-export function useReadAloud(language = 'en') {
+export function useReadAloud(language = 'en', t: Translate = english) {
 	const available = typeof window !== 'undefined' && 'speechSynthesis' in window
 	const [problem, setProblem] = useState<string | null>(null)
 
@@ -23,7 +23,7 @@ export function useReadAloud(language = 'en') {
 			window.speechSynthesis.cancel()
 			const voice = localVoice(language)
 			if (!voice) {
-				setProblem('This computer has no voice installed that can read this aloud.')
+				setProblem(t('This computer has no voice installed that can read this aloud.'))
 				return
 			}
 			setProblem(null)
@@ -33,7 +33,7 @@ export function useReadAloud(language = 'en') {
 			words.rate = 0.9
 			window.speechSynthesis.speak(words)
 		},
-		[available, language],
+		[available, language, t],
 	)
 
 	useEffect(() => stop, [stop])

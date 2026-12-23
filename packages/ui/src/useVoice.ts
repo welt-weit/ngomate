@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { DownloadProgress, ModelEntry, NgomateHost, Recording, VoiceInfo } from './host.js'
+import { type Translate, english } from './words/index.js'
 
 /** Whisper reads speech at this rate, in one channel. */
 const SAMPLE_RATE = 16_000
@@ -25,16 +26,20 @@ async function toWhisperSamples(audio: ArrayBuffer): Promise<Float32Array> {
 }
 
 /** Recording in the window itself, as a browser does it. The sound is only kept until it is text. */
-export const webRecorder: Recorder = async () => {
-	if (!navigator.mediaDevices?.getUserMedia) throw new Error('This window cannot use a microphone.')
+export const webRecorder = async (ui: Translate = english): Promise<Recording> => {
+	if (!navigator.mediaDevices?.getUserMedia) {
+		throw new Error(ui('This window cannot use a microphone.'))
+	}
 	let stream: MediaStream
 	try {
 		stream = await navigator.mediaDevices.getUserMedia({ audio: true })
 	} catch (err) {
 		throw new Error(
 			err instanceof DOMException && err.name === 'NotAllowedError'
-				? 'NGOmate may not use the microphone. Allow it under System Settings, Privacy & Security, Microphone.'
-				: 'No microphone was found.',
+				? ui(
+						'NGOmate may not use the microphone. Allow it under System Settings, Privacy & Security, Microphone.',
+					)
+				: ui('No microphone was found.'),
 		)
 	}
 	// How loud it is now, read from the stream as it records: nothing is kept from it.
@@ -102,9 +107,12 @@ export function useVoice(
 	chosen: string | undefined,
 	onText: (text: string) => void,
 	language?: string,
+	ui: Translate = english,
 ) {
 	const voice = host.voice
-	const recorder: Recorder = voice?.record ? () => (voice.record as Recorder)() : webRecorder
+	const recorder: Recorder = voice?.record
+		? () => (voice.record as Recorder)()
+		: () => webRecorder(ui)
 	const [status, setStatus] = useState<VoiceStatus>({ kind: 'idle' })
 	const [problem, setProblem] = useState<string | null>(null)
 	// Asked before the first download: a model the person has not agreed to fetch yet.
@@ -135,23 +143,23 @@ export function useVoice(
 			const samples = await current.stop()
 			const info = await voice.info()
 			const model = voiceModel(info, chosen)
-			if (!model?.installed) throw new Error('The voice model is not downloaded yet.')
+			if (!model?.installed) throw new Error(ui('The voice model is not downloaded yet.'))
 			const text = await voice.transcribe(model.id, samples, language)
 			if (text) onTextRef.current(text)
-			else setProblem('Nothing was heard. Speak a little closer to the microphone.')
+			else setProblem(ui('Nothing was heard. Speak a little closer to the microphone.'))
 		} catch (err) {
-			setProblem(err instanceof Error ? err.message : String(err))
+			setProblem(ui(err instanceof Error ? err.message : String(err)))
 		} finally {
 			setStatus({ kind: 'idle' })
 		}
-	}, [voice, chosen, language])
+	}, [voice, chosen, language, ui])
 
 	const listen = useCallback(async () => {
 		if (!voice) return
 		setProblem(null)
 		try {
 			const model = voiceModel(await voice.info(), chosen)
-			if (!model) throw new Error('No voice model is offered for this computer.')
+			if (!model) throw new Error(ui('No voice model is offered for this computer.'))
 			if (!model.installed) {
 				setNeedsSetup(model)
 				return
@@ -167,9 +175,9 @@ export function useVoice(
 		} catch (err) {
 			recording.current = null
 			setStatus({ kind: 'idle' })
-			setProblem(err instanceof Error ? err.message : String(err))
+			setProblem(ui(err instanceof Error ? err.message : String(err)))
 		}
-	}, [voice, chosen, recorder, finish])
+	}, [voice, chosen, recorder, finish, ui])
 
 	/** Fetches the voice model the person agreed to; they press the microphone again once it is ready. */
 	const setUp = useCallback(
@@ -181,12 +189,12 @@ export function useVoice(
 			try {
 				await voice.download(model.id, (progress) => setStatus({ kind: 'getting-ready', progress }))
 			} catch (err) {
-				setProblem(err instanceof Error ? err.message : String(err))
+				setProblem(ui(err instanceof Error ? err.message : String(err)))
 			} finally {
 				setStatus({ kind: 'idle' })
 			}
 		},
-		[voice],
+		[voice, ui],
 	)
 
 	// While listening, twenty readings a second; the wave keeps the last WAVE_BARS.

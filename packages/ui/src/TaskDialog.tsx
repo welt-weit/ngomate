@@ -2,6 +2,7 @@ import type { TaskFile } from '@ngomate/core'
 import { useId, useState } from 'react'
 import type { TaskDraft } from './drafts.js'
 import { usePrimitives } from './primitives.js'
+import { useUi } from './words/context.js'
 
 export type TaskForm = Required<Omit<TaskDraft, 'tools'>> & { tools: TaskFile['tools'] }
 
@@ -28,6 +29,7 @@ export function TaskDialog({
 	onClose: () => void
 }) {
 	const { Button, Input, TextArea, Select, Dialog } = usePrimitives()
+	const ui = useUi()
 	const [form, setForm] = useState<TaskForm>({
 		title: initial?.title ?? '',
 		description: initial?.description ?? '',
@@ -50,9 +52,9 @@ export function TaskDialog({
 			problem={problem}
 			actions={
 				<>
-					<Button onClick={onClose}>Cancel</Button>
+					<Button onClick={onClose}>{ui('Cancel')}</Button>
 					<Button type="submit" form={formId} variant="primary" disabled={saving}>
-						{fixedForTeam === undefined ? 'Make the task' : 'Save the changes'}
+						{fixedForTeam === undefined ? ui('Make the task') : ui('Save the changes')}
 					</Button>
 				</>
 			}
@@ -70,13 +72,13 @@ export function TaskDialog({
 						instructions: form.instructions.trim(),
 					}
 					const missing = !trimmed.title
-						? 'Give the task a name.'
+						? ui('Give the task a name.')
 						: !trimmed.description
-							? 'Say in a line what the task is for.'
+							? ui('Say in a line what the task is for.')
 							: !trimmed.ask
-								? 'Say what the task asks for before it starts.'
+								? ui('Say what the task asks for before it starts.')
 								: !trimmed.instructions
-									? 'Write what the assistant should do.'
+									? ui('Write what the assistant should do.')
 									: null
 					setProblem(missing)
 					if (missing) return
@@ -92,31 +94,31 @@ export function TaskDialog({
 				}}
 			>
 				<label>
-					Name
+					{ui('Name')}
 					<Input data-autofocus value={form.title} onChange={set('title')} />
 				</label>
 				<label>
-					What it is for
+					{ui('What it is for')}
 					<Input
-						placeholder="Checks funder pages for anything new"
+						placeholder={ui('Checks funder pages for anything new')}
 						value={form.description}
 						onChange={set('description')}
 					/>
 				</label>
 				<label>
-					What it asks you for before it starts
+					{ui('What it asks you for before it starts')}
 					<Input
-						placeholder="The funders and their web pages"
+						placeholder={ui('The funders and their web pages')}
 						value={form.ask}
 						onChange={set('ask')}
 					/>
 				</label>
 				<label>
-					What the assistant should do
+					{ui('What the assistant should do')}
 					<TextArea rows={8} value={form.instructions} onChange={set('instructions')} />
 				</label>
 				<label>
-					It may use
+					{ui('It may use')}
 					<Select
 						value={Array.isArray(form.tools) ? 'named' : form.tools}
 						onChange={(event) => {
@@ -127,28 +129,33 @@ export function TaskDialog({
 							}))
 						}}
 					>
-						<option value="none">Only what you give it</option>
-						<option value="all">Your connected tools too</option>
+						<option value="none">{ui('Only what you give it')}</option>
+						<option value="all">{ui('Your connected tools too')}</option>
 						{/* A task that names its tools keeps them unless the person picks otherwise. */}
-						{named && <option value="named">Only these tools: {named.join(', ')}</option>}
+						{named && (
+							<option value="named">
+								{ui('Only these tools: {tools}', { tools: named.join(', ') })}
+							</option>
+						)}
 					</Select>
 				</label>
 				{canSaveForTeam && fixedForTeam === undefined && (
 					<label>
-						Keep it for
+						{ui('Keep it for')}
 						<Select
 							value={forTeam ? 'team' : 'me'}
 							onChange={(event) => setForTeam(event.target.value === 'team')}
 						>
-							<option value="me">Just me</option>
-							<option value="team">The team</option>
+							<option value="me">{ui('Just me')}</option>
+							<option value="team">{ui('The team')}</option>
 						</Select>
 					</label>
 				)}
 				{forTeam && (
 					<p className="ngm-muted">
-						Everyone in the team sees it and can change it. After a change, each member reads it
-						before it runs.
+						{ui(
+							'Everyone in the team sees it and can change it. After a change, each member reads it before it runs.',
+						)}
 					</p>
 				)}
 			</form>

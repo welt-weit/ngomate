@@ -14,6 +14,7 @@ import {
 	useRef,
 	useState,
 } from 'react'
+import { useUi } from './words/context.js'
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 	/**
@@ -88,6 +89,7 @@ const VARIANT_CLASS = {
 const classes = (...names: (string | undefined | false)[]) => names.filter(Boolean).join(' ')
 
 function DefaultDialog({ title, onClose, children, actions, alternative, problem }: DialogProps) {
+	const ui = useUi()
 	const ref = useRef<HTMLDialogElement>(null)
 	// Layout effect, so its cleanup runs while the dialog is still on the page: closing it, not removing
 	// it, is what gives focus back to the button that opened it.
@@ -127,7 +129,12 @@ function DefaultDialog({ title, onClose, children, actions, alternative, problem
 		>
 			<div className="ngm-dialog-head">
 				<h3>{title}</h3>
-				<button type="button" className="ngm-button ngm-quiet" aria-label="Close" onClick={onClose}>
+				<button
+					type="button"
+					className="ngm-button ngm-quiet"
+					aria-label={ui('Close')}
+					onClick={onClose}
+				>
 					×
 				</button>
 			</div>

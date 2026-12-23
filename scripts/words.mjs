@@ -25,9 +25,16 @@ const PLURALS = {
 }
 
 const unescapeText = (text) =>
-	text.replace(/\\(["\\nt])/g, (_, c) => (c === 'n' ? '\n' : c === 't' ? '\t' : c))
+	text.replace(/\\(["\\nrt])/g, (_, c) =>
+		c === 'n' ? '\n' : c === 'r' ? '\r' : c === 't' ? '\t' : c,
+	)
 const escapeText = (text) =>
-	text.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\t/g, '\\t')
+	text
+		.replace(/\\/g, '\\\\')
+		.replace(/"/g, '\\"')
+		.replace(/\n/g, '\\n')
+		.replace(/\r/g, '\\r')
+		.replace(/\t/g, '\\t')
 /** Where a context and a sentence meet in the key: the same character gettext uses. */
 export const CONTEXT = '\u0004'
 export const keyOf = (entry) =>
@@ -93,7 +100,6 @@ export function parsePo(text) {
 		} else if (line.startsWith('msgid ')) {
 			if (current.msgid !== undefined) {
 				// A new entry that follows without a blank line.
-				const { msgid: _drop, ...rest } = current
 				push()
 				current = {
 					msgctxt: undefined,
@@ -102,11 +108,14 @@ export function parsePo(text) {
 					flags: [],
 					references: [],
 					notes: [],
-					...rest,
 				}
 			}
 			field = 'msgid'
 			current.msgid = unescapeText(line.slice(6).trim().replace(/^"|"$/g, ''))
+		} else if (line.startsWith('msgid_plural') || line.startsWith('msgstr[')) {
+			throw new Error(
+				'A plural form (msgid_plural, msgstr[n]) is not used here: write one sentence for one and another for many, such as "{count} tool" and "{count} tools".',
+			)
 		} else if (line.startsWith('msgstr ')) {
 			field = 'msgstr'
 			current.msgstr = unescapeText(line.slice(7).trim().replace(/^"|"$/g, ''))
@@ -188,13 +197,21 @@ export function sentencesInCode() {
 					files.add(relative(SOURCE, path))
 					found.set(key, files)
 				}
-				const plain = (text) => text.replace(/\\(['"])/g, '$1').replace(/\\n/g, '\n')
+				const plain = (text) => text.replace(/\\([\\'"n])/g, (_, c) => (c === 'n' ? '\n' : c))
 				for (const match of code.matchAll(calls)) note(plain(match[2] ?? match[3]), '')
 				for (const match of code.matchAll(withContext)) note(plain(match[2]), match[1])
 			}
 		}
 	}
 	walk(SOURCE)
+	// The words core writes into tables and schedules are listed once in TABLE_WORDS.
+	const listed = readFileSync(join(root, 'packages/core/src/tableWords.ts'), 'utf8')
+	const list = /export const TABLE_WORDS = \[([\s\S]*?)\n\]/.exec(listed)?.[1] ?? ''
+	for (const match of list.matchAll(/^\s*'((?:[^'\\\n]|\\.)*)'/gm)) {
+		const files = found.get(match[1]) ?? new Set()
+		files.add('../../core/src/tableWords.ts')
+		found.set(match[1], files)
+	}
 	return found
 }
 
@@ -327,23 +344,39 @@ export function check() {
 	const notes = []
 	const template = without(parsePo(readFileSync(TEMPLATE, 'utf8')))
 	const asked = new Set(template.map(keyOf))
-	for (const sentence of sentencesInCode().keys())
+	const inCode = sentencesInCode()
+	const unseen = [...asked].filter((key) => !inCode.has(key)).length
+	if (unseen)
+		notes.push(
+			`${unseen} of ${asked.size} sentences are not named in the code (they are read from tables or variables, or no longer used). Look through them when you rename an English sentence.`,
+		)
+	for (const sentence of inCode.keys())
 		if (!asked.has(sentence))
 			problems.push(
 				`In the code but not in the template (run yarn words:extract): ${shown(sentence)}`,
 			)
+	const twice = (keys) => keys.filter((key, at) => keys.indexOf(key) !== at)
+	for (const key of twice(template.map(keyOf)))
+		problems.push(`template: written twice: ${shown(key)}`)
 	for (const code of languageCodes()) {
 		const entries = without(readLanguage(code))
+		for (const key of twice(entries.map(keyOf)))
+			problems.push(`${code}: written twice, keep one: ${shown(key)}`)
+		const header = headerOf(readLanguage(code)) ?? ''
+		if (!/^X-Native-Name: .+$/m.test(header))
+			problems.push(
+				`${code}: the header has no X-Native-Name line, so the list would show "${code}".`,
+			)
 		const have = new Set(entries.map(keyOf))
-		let untranslated = 0
+		let translated = 0
 		let fuzzy = 0
 		for (const entry of entries) {
 			if (!asked.has(keyOf(entry)))
 				problems.push(
 					`${code}: not in the template (run yarn words:extract): ${shown(keyOf(entry))}`,
 				)
-			if (!entry.msgstr) untranslated++
-			else {
+			if (entry.msgstr) {
+				if (asked.has(keyOf(entry))) translated++
 				if (entry.flags.includes('fuzzy')) fuzzy++
 				if (holes(entry.msgid) !== holes(entry.msgstr))
 					problems.push(`${code}: placeholders differ.\n    ${entry.msgid}\n    ${entry.msgstr}`)
@@ -351,11 +384,10 @@ export function check() {
 		}
 		for (const sentence of asked)
 			if (!have.has(sentence)) {
-				untranslated++
 				problems.push(`${code}: missing, run yarn words:extract: ${shown(sentence)}`)
 			}
 		notes.push(
-			`${code}: ${entries.length - untranslated} of ${asked.size} translated, ${fuzzy} not yet read by a native speaker`,
+			`${code}: ${translated} of ${asked.size} translated, ${fuzzy} not yet read by a native speaker`,
 		)
 	}
 	if (!existsSync(GENERATED) || readFileSync(GENERATED, 'utf8') !== generatedText())

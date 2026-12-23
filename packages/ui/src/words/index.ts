@@ -32,7 +32,8 @@ export function inContext(context: string, english: string): string {
 
 function make(table: Record<string, string> | undefined): Translate {
 	return (english, values) => {
-		const text = table?.[english] ?? english.slice(english.indexOf(CONTEXT) + 1)
+		const own = table && Object.hasOwn(table, english) ? table[english] : undefined
+		const text = own ?? english.slice(english.indexOf(CONTEXT) + 1)
 		if (!values) return text
 		return text.replace(/\{(\w+)\}/g, (hole, name: string) => String(values[name] ?? hole))
 	}
@@ -65,11 +66,16 @@ export function wordsFor(code: string): Translate {
 	return translators.get(code) ?? english
 }
 
-/** What the person chose, or else what their computer is set to, where there are words for it. */
+/**
+ * What the person chose, or else what their computer is set to, where there are words for it. A regional
+ * tag such as pt-BR finds its own words first (pt-BR.po), then those of its language (pt).
+ */
 export function welcomeLanguage(chosen: string | undefined): string {
 	const set = chosen || (typeof navigator === 'undefined' ? '' : navigator.language)
+	const exact = Object.keys(TABLES).find((code) => code.toLowerCase() === set.toLowerCase())
+	if (exact) return exact
 	const code = set.split('-')[0]?.toLowerCase() ?? ''
-	return TABLES[code] ? code : 'en'
+	return Object.hasOwn(TABLES, code) ? code : 'en'
 }
 
 /** A sentence in every language it can have been written in, so a note is read back in any. */

@@ -1,3 +1,4 @@
+import { type Say, sayEnglish } from './tableWords.js'
 import {
 	READS_AT_ONCE,
 	TeamConflict,
@@ -244,20 +245,34 @@ export function formatSchedule(schedule: Schedule): string {
 	return `monthly ${schedule.day} ${schedule.time}`
 }
 
-const DAY_NAMES: Record<Weekday, string> = {
-	mon: 'Monday',
-	tue: 'Tuesday',
-	wed: 'Wednesday',
-	thu: 'Thursday',
-	fri: 'Friday',
-	sat: 'Saturday',
-	sun: 'Sunday',
+/** A day's name, said in the person's language. Each name is written out so a translator is asked for it. */
+function dayName(day: Weekday, say: Say): string {
+	switch (day) {
+		case 'mon':
+			return say('Monday')
+		case 'tue':
+			return say('Tuesday')
+		case 'wed':
+			return say('Wednesday')
+		case 'thu':
+			return say('Thursday')
+		case 'fri':
+			return say('Friday')
+		case 'sat':
+			return say('Saturday')
+		default:
+			return say('Sunday')
+	}
 }
 
-export function describeSchedule(schedule: Schedule): string {
-	if (schedule.every === 'day') return `Every day at ${schedule.time}`
-	if (schedule.every === 'week') return `Every ${DAY_NAMES[schedule.day]} at ${schedule.time}`
-	return `On day ${schedule.day} of every month at ${schedule.time}`
+export function describeSchedule(schedule: Schedule, say: Say = sayEnglish): string {
+	if (schedule.every === 'day') return say('Every day at {time}', { time: schedule.time })
+	if (schedule.every === 'week')
+		return say('Every {day} at {time}', { day: dayName(schedule.day, say), time: schedule.time })
+	return say('On day {day} of every month at {time}', {
+		day: schedule.day,
+		time: schedule.time,
+	})
 }
 
 const clocks = new Map<string, Intl.DateTimeFormat>()

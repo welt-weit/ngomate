@@ -31,7 +31,9 @@ yarn words:build
 yarn words:check
 ```
 
-`words:check` tells you about a missing placeholder or a sentence that no longer exists. If you cannot run
+`words:check` tells you about a missing or changed placeholder, a sentence written twice, and a sentence the
+app does not know (run `yarn words:extract` first if you added one). It does not notice a sentence the app no
+longer uses. If you cannot run
 these, attach just the `.po` file to an issue: someone else can build it.
 
 ## Good to know
