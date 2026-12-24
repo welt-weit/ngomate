@@ -17,6 +17,7 @@ import {
 	keptHereText,
 	looksPersonal,
 	onThisComputer,
+	personalKinds,
 	planLeaving,
 	policyNotice,
 	policyNoticeText,
@@ -887,5 +888,15 @@ describe('a policy that is kept to', () => {
 		)
 		expect(team.policy?.classes.confidential?.desktop_remote).toBe('local_only')
 		expect(team.policy?.rules?.mode).toBe('enforce')
+	})
+})
+
+describe('what looks like it says who someone is', () => {
+	it('is named by kind, for a screen to choose its words by', () => {
+		expect(personalKinds('Write to ada@example.org or call +254 712 345 678')).toEqual([
+			'email',
+			'phone',
+		])
+		expect(personalKinds('Nothing here, only 25,000 euros.')).toEqual([])
 	})
 })

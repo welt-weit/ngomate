@@ -30,7 +30,7 @@ function asked(): string[] {
 		const code = source(name)
 		// Each call, with any choice between two sentences inside it.
 		for (const call of code.matchAll(
-			/(?:\bt|\bwelcome)\(\s*((?:[\w.]+ \?[^'"]*)?(?:'[^']*'[\s:?]*(?:[\w.]+ === '[^']*'[\s?]*)?)+)/g,
+			/(?:\bt|\bui|\bwelcome)\(\s*((?:[\w.]+ \?[^'"]*)?(?:'[^']*'[\s:?]*(?:[\w.]+ === '[^']*'[\s?]*)?)+)/g,
 		)) {
 			for (const sentence of (call[1] ?? '').matchAll(/(?<!=== )'([^']*)'/g)) {
 				if (sentence[1]) found.add(sentence[1])
@@ -119,6 +119,7 @@ describe('the everyday screens in other languages', () => {
 			'WorkPanel.tsx',
 			'Settings.tsx',
 			'ToolsPanel.tsx',
+			'useAddLanguage.tsx',
 			'AddonsPanel.tsx',
 			'panels.tsx',
 			'TeamPanel.tsx',

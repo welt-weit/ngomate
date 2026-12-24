@@ -94,14 +94,13 @@ import {
 } from './standIns.js'
 import {
 	type Translate,
-	WELCOME_LANGUAGES,
+	allTranslators,
 	english,
 	welcomeLanguage,
 	wordsFor,
 } from './words/index.js'
 
 /** Every language a table may have been written in, to read one back after the language changed. */
-const ALL_LANGUAGES = WELCOME_LANGUAGES.map(({ code }) => wordsFor(code))
 
 /** Whether a line under a table says how many links the run never took. */
 const isSkippedNote = (line: string, say: Say) => {
@@ -1652,16 +1651,17 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 	const retryTableRows = useCallback(
 		async (index: number) => {
 			const found = tableAt(index)
-			const retry = found && retryableRows(found.table, found.asked, ALL_LANGUAGES)
+			const retry = found && retryableRows(found.table, found.asked, allTranslators())
 			if (!found || !retry) return
 			const done = await runOnRows(retry.question, found.table, (options) =>
 				retryRows(found.table, retry, options),
 			)
 			if (!done) return
 			// Links the run never took stay said, under the rows run again.
+			const every = allTranslators()
 			const left = found.content
 				.split('\n')
-				.filter((line) => ALL_LANGUAGES.some((say) => isSkippedNote(line, say)))
+				.filter((line) => every.some((say) => isSkippedNote(line, say)))
 			await rewrite(index, [tableToMarkdown(done.table), ...left, ...done.notes].join('\n\n'))
 		},
 		[tableAt, runOnRows, rewrite],

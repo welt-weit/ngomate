@@ -85,6 +85,8 @@ pub async fn prepare(voice: Arc<Voice>, id: String, path: std::path::PathBuf) ->
 /// The language to listen for: the one asked for when Whisper knows its code, else whichever it hears.
 /// A person's own choice matters most for languages Whisper guesses wrong from a few words.
 pub fn language_code(asked: Option<&str>) -> &str {
+    // A regional choice (pt-BR) is heard as its language: Whisper has no regions.
+    let asked = asked.map(|code| code.split(['-', '_']).next().unwrap_or(code));
     asked.filter(|code| whisper_rs::get_lang_id(code).is_some()).unwrap_or("auto")
 }
 
@@ -150,6 +152,10 @@ mod tests {
     fn listens_for_the_language_asked_for_when_it_knows_it() {
         assert_eq!(language_code(Some("sw")), "sw");
         assert_eq!(language_code(Some("am")), "am");
+        assert_eq!(language_code(Some("pt-BR")), "pt");
+        assert_eq!(language_code(Some("pt_BR")), "pt");
+        assert_eq!(language_code(Some("")), "auto");
+        assert_eq!(language_code(Some("-")), "auto");
         assert_eq!(language_code(Some("xx-not-a-language")), "auto");
         assert_eq!(language_code(None), "auto");
     }

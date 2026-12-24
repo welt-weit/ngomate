@@ -53,6 +53,7 @@ import {
 	modelApproved,
 	onThisComputer,
 	ownPolicy,
+	personalKinds,
 	reviewCovers,
 } from './policyCheck.js'
 import { usePrimitives } from './primitives.js'
@@ -69,6 +70,7 @@ import {
 import { WAVE_BARS, useVoice } from './useVoice.js'
 import { useUi } from './words/context.js'
 import { type Translate, english, welcomeLanguage, wordsFor } from './words/index.js'
+import type { LanguageFileResult } from './words/pack.js'
 
 /** The most words, in characters, that still read as a question about the links beside them. */
 const QUESTION_MAX = 300
@@ -696,6 +698,7 @@ export function Chat({
 	onDismissAbout,
 	onReadAloud,
 	onLanguage,
+	onAddLanguage,
 	onOpenTable,
 	tableRequest,
 	onTableTaken,
@@ -714,6 +717,8 @@ export function Chat({
 	onReadAloud?: (on: boolean) => void
 	/** The person pressed their language on the first screen. */
 	onLanguage?: (code: string) => void
+	/** Takes a .po file the person chose as a new language. Left out, there is no button for it. */
+	onAddLanguage?: (file: File) => Promise<LanguageFileResult>
 	/** Opens the table in an answer, by the answer's place in this conversation, in a tab of its own. */
 	onOpenTable?: (conversationId: string, index: number) => void
 	/** Asked for in this chat's table tab, and done here so it is saved with the chat. */
@@ -918,7 +923,7 @@ export function Chat({
 		!held.some((each) => DATA_CLASSES.indexOf(each) >= DATA_CLASSES.indexOf('personal')) &&
 		!keepHere &&
 		decide(policy, 'personal', 'desktop_remote') !== 'allow'
-			? looksPersonal(text)
+			? personalKinds(text)
 			: []
 
 	// Who reads what was shown: the chosen model, only where the AI-use policy lets that text go.
@@ -1222,6 +1227,7 @@ export function Chat({
 							onStart={(text) => void chat.send(text, {})}
 							language={language}
 							onLanguage={(code) => onLanguage?.(code)}
+							onAddLanguage={onAddLanguage}
 						/>
 					</div>
 				)}
@@ -1445,7 +1451,7 @@ export function Chat({
 								? ui(
 										'This message holds an email address and a phone number, which may say who someone is.',
 									)
-								: personalFound[0] === 'an email address'
+								: personalFound[0] === 'email'
 									? ui('This message holds an email address, which may say who someone is.')
 									: ui('This message holds a phone number, which may say who someone is.')}{' '}
 							{ui(

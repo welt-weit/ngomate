@@ -89,7 +89,13 @@ import { OWN_TASK_PREFIX, isOwnTask, useOwnTasks } from './useOwnTasks.js'
 import { type TeamTask, useTeam } from './useTeam.js'
 import { wakeList, wakeTimeOf } from './wakeTimes.js'
 import { UiWords, useUi } from './words/context.js'
-import { directionOf, welcomeLanguage, wordsFor } from './words/index.js'
+import { addLanguage, directionOf, welcomeLanguage, wordsFor } from './words/index.js'
+import {
+	LANGUAGE_FILE_MAX_BYTES,
+	type LanguageFileResult,
+	codeOfLanguageFile,
+	readLanguagePack,
+} from './words/pack.js'
 
 /** The conversations, the notes, or the settings. */
 /** A page of what is set up once, open in a tab like a conversation. */
@@ -313,7 +319,43 @@ function AppContent({
 		if (before !== null && before !== json) updateSettings({ ...current, layout: layoutNow })
 	}, [layout, restored, updateSettings])
 
-	const ui = useMemo(() => wordsFor(welcomeLanguage(settings?.language)), [settings?.language])
+	// Languages the person added as .po files: read once, then the screens are said again in them.
+	const [addedLanguages, setAddedLanguages] = useState(0)
+	const chosen = useRef(new Set<string>())
+	// What is saved is read before the first screen, so a saved language is not shown in English first.
+	const [languagesRead, setLanguagesRead] = useState(!host.languages)
+	useEffect(() => {
+		let current = true
+		host.languages
+			?.list()
+			.then((entries) => {
+				let added = 0
+				// Many files are no language list: the first few are read.
+				for (const entry of entries.slice(0, 40)) {
+					const code = codeOfLanguageFile(`${entry.id}.po`, entry.text)
+					// A file chosen while this was reading is the newer one.
+					if (!code || chosen.current.has(code)) continue
+					const pack = readLanguagePack(code, entry.text)
+					if (!pack) continue
+					addLanguage(pack.language, pack.words)
+					added++
+				}
+				if (current && added) setAddedLanguages((count) => count + 1)
+			})
+			.catch(() => {})
+			.finally(() => setLanguagesRead(true))
+		// A slow disk does not keep the app waiting for long.
+		const waited = setTimeout(() => setLanguagesRead(true), 1500)
+		return () => {
+			current = false
+			clearTimeout(waited)
+		}
+	}, [host])
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a language added while the app starts changes the words
+	const ui = useMemo(
+		() => wordsFor(welcomeLanguage(settings?.language)),
+		[settings?.language, addedLanguages],
+	)
 	const direction = directionOf(welcomeLanguage(settings?.language))
 	useEffect(() => {
 		// Only a right-to-left language sets it: otherwise the page or app around this one decides.
@@ -785,6 +827,32 @@ function AppContent({
 		},
 		[updateSettings],
 	)
+	/**
+	 * A .po file the person chose: kept in the languages folder so it is there next time, added now, and
+	 * chosen. Says what is wrong with a file that is not a language, and keeps nothing of it.
+	 */
+	const addLanguageFile = useCallback(
+		async (file: File): Promise<LanguageFileResult> => {
+			if (file.size > LANGUAGE_FILE_MAX_BYTES) return { ok: false, problem: 'big' }
+			const text = await file.text().catch(() => null)
+			if (text === null) return { ok: false, problem: 'read' }
+			const code = codeOfLanguageFile(file.name, text)
+			if (!code) return { ok: false, problem: 'code' }
+			const pack = readLanguagePack(code, text)
+			if (!pack) return { ok: false, problem: 'words' }
+			try {
+				await host.languages?.write(code, text)
+			} catch {
+				return { ok: false, problem: 'save' }
+			}
+			chosen.current.add(code)
+			addLanguage(pack.language, pack.words)
+			setAddedLanguages((count) => count + 1)
+			patchSettings(() => ({ language: code }))
+			return { ok: true, name: pack.language.label }
+		},
+		[host, patchSettings],
+	)
 	const toggleSidebar = useCallback(
 		() => patchSettings((current) => ({ sidebarCollapsed: !current.sidebarCollapsed })),
 		[patchSettings],
@@ -853,7 +921,7 @@ function AppContent({
 	]
 	const chatOrder = opened.current
 
-	if (!settings) return <div className="ngm-loading">Loading…</div>
+	if (!settings || !languagesRead) return <div className="ngm-loading">Loading…</div>
 
 	const mark = !embedded && host.logo && (
 		<picture>
@@ -1394,7 +1462,14 @@ function AppContent({
 				onCheckUpdates={() => ask('update')}
 				sections={{
 					model: <ModelPanel host={host} settings={settings} onChange={updateSettings} />,
-					tools: <ToolsPanel host={host} settings={settings} onChange={patchSettings} />,
+					tools: (
+						<ToolsPanel
+							host={host}
+							settings={settings}
+							onChange={patchSettings}
+							onAddLanguage={host.languages ? addLanguageFile : undefined}
+						/>
+					),
 					policy: (
 						<PolicyPanel
 							host={host}
@@ -1634,6 +1709,7 @@ function AppContent({
 										onDismissAbout={() => patchSettings(() => ({ aboutDismissed: true }))}
 										onReadAloud={(readAloud) => patchSettings(() => ({ readAloud }))}
 										onLanguage={(language) => patchSettings(() => ({ language }))}
+										onAddLanguage={host.languages ? addLanguageFile : undefined}
 										making={making}
 										onOpenTable={openTable}
 										tableRequest={tableRequest?.conversationId === id ? tableRequest : undefined}

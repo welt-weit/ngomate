@@ -109,6 +109,7 @@ msgid "Follow them and answer"
 msgstr "Abrir e responder"
 
 #: Chat.tsx
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Stop"
 msgstr "Parar"
@@ -267,6 +268,7 @@ msgid "No room for another pane"
 msgstr "Sem espaço para outro painel"
 
 #: AddonsPanel.tsx
+#: GetToKnow.tsx
 #: JobDialog.tsx
 #: NgomateApp.tsx
 #: TabBar.tsx
@@ -696,6 +698,7 @@ msgstr "Parar de usar {name}"
 
 #: AddonsPanel.tsx
 #: Chat.tsx
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Remove {name}"
 msgstr "Remover {name}"
@@ -706,6 +709,7 @@ msgid "Counts as"
 msgstr "Conta como"
 
 #: Chat.tsx
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Reading {name}…"
 msgstr "Lendo {name}…"
@@ -1499,6 +1503,7 @@ msgstr "Pausar"
 msgid "Use this"
 msgstr "Usar este"
 
+#: GetToKnow.tsx
 #: PolicyPanel.tsx
 #: TeamPanel.tsx
 #: ToolsPanel.tsx
@@ -1966,27 +1971,33 @@ msgstr "No que vamos trabalhar?"
 msgid "Everything stays on this computer unless you add a connector. Attach a document or pick a ready-made task to start."
 msgstr "Tudo fica neste computador enquanto você não adicionar uma conexão. Anexe um documento ou escolha uma tarefa pronta."
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Get to know us"
 msgstr "Conheça o nosso trabalho"
 
+#: GetToKnow.tsx
 #: ToolsPanel.tsx
 #, fuzzy
 msgid "Your language"
 msgstr "Seu idioma"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Tell me about your work"
 msgstr "Me fale do seu trabalho"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Your community, your projects, what you need and what is hard. Paste anything that helps me understand: notes, web links, files. Then I can help you get around."
 msgstr "Sua comunidade, seus projetos, o que você precisa e o que é difícil. Cole tudo o que me ajude a entender: anotações, links, arquivos. Assim poderei ajudar você."
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "A few minutes. Type or speak, in your own language, and skip anything. It stays on this computer."
 msgstr "Alguns minutos. Escreva ou fale no seu idioma e pule o que quiser. Fica neste computador."
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Talk with me"
 msgstr "Fale comigo"
@@ -1999,10 +2010,12 @@ msgstr "Prefiro escrever"
 msgid "Get started"
 msgstr "Começar"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Add files or links"
 msgstr "Adicionar arquivos ou links"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Not now"
 msgstr "Agora não"
@@ -2031,10 +2044,12 @@ msgstr ", ou "
 msgid "Change what I know about your work"
 msgstr "Mudar o que sei do seu trabalho"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Add notes, files or links"
 msgstr "Adicionar anotações, arquivos ou links"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Send my file"
 msgstr "Enviar meu arquivo"
@@ -2151,6 +2166,7 @@ msgstr "Para você não ter que pedir duas vezes às mesmas pessoas."
 msgid "Did they say yes, no, or not yet?"
 msgstr "Disseram sim, não ou ainda não?"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Question {n} of {total}"
 msgstr "Pergunta {n} de {total}"
@@ -2183,43 +2199,53 @@ msgstr "Anotando…"
 msgid "Getting the voice ready…"
 msgstr "Preparando a voz…"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "I heard:"
 msgstr "Eu ouvi:"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Is that right?"
 msgstr "Está certo?"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Yes"
 msgstr "Sim"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "No, again"
 msgstr "Não, de novo"
 
+#: GetToKnow.tsx
 #: TeamPanel.tsx
 #, fuzzy
 msgid "Back"
 msgstr "Voltar"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Skip"
 msgstr "Pular"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Show me what you already have"
 msgstr "Mostre o que você já tem"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Paste anything that helps me understand your work: notes, a web link, or a past proposal or report. Press Enter after each, or attach and drop files."
 msgstr "Cole tudo o que me ajude a entender o seu trabalho: anotações, um link, uma proposta ou um relatório antigo. Aperte Enter depois de cada um, ou anexe arquivos."
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "I keep it as notes and read it when it helps. A link is opened from this computer, so that site sees the visit."
 msgstr "Guardo como anotações e leio quando ajudar. Um link é aberto a partir deste computador, então o site vê a visita."
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "What you showed me"
 msgstr "O que você me mostrou"
@@ -2241,14 +2267,17 @@ msgstr "Pronto"
 msgid "Nothing to add"
 msgstr "Nada a adicionar"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Reading what you showed me"
 msgstr "Lendo o que você mostrou"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "{n} of {total}. This can take a few minutes on this computer."
 msgstr "{n} de {total}. Pode levar alguns minutos neste computador."
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "That is enough"
 msgstr "Já basta"
@@ -2266,6 +2295,7 @@ msgstr "Esta página não tinha texto. Cole o texto."
 msgid "This link is a PDF. Download it and attach it here."
 msgstr "Este link é um PDF. Baixe e anexe aqui."
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "{names}: your AI-use policy treats this as more sensitive than a note, so it is not kept. Attach it to a chat when you need it."
 msgstr "{names}: sua política de uso de IA trata isto como mais sensível que uma anotação, por isso não é guardado. Anexe a uma conversa quando precisar."
@@ -2285,42 +2315,52 @@ msgstr "Isto fica neste computador, por isso o servidor do modelo não foi consu
 msgid "Your AI-use policy does not let this go to the chosen model."
 msgstr "Sua política de uso de IA não permite enviar isto ao modelo escolhido."
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "I could not pick out facts. What you showed me is still kept as notes."
 msgstr "Não consegui tirar informações. O que você mostrou fica guardado como anotações."
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "I could not read it all: {why}"
 msgstr "Não consegui ler tudo: {why}"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "This is what I will remember"
 msgstr "É isto que vou lembrar"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Change anything that is wrong. Nothing is kept until you say so."
 msgstr "Mude o que estiver errado. Nada é guardado até você mandar."
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Also in your note"
 msgstr "Também na sua anotação"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "These sentences of yours say something about your work. Tick what to keep."
 msgstr "Estas frases suas dizem algo sobre o seu trabalho. Marque o que guardar."
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Facts I found"
 msgstr "Frases encontradas"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Keep this"
 msgstr "Guardar isto"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Throw it away"
 msgstr "Descartar"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "What do you understand about our work, and what is missing?"
 msgstr "O que você entende do nosso trabalho, e o que falta?"
@@ -2341,26 +2381,32 @@ msgstr "Escreva uma breve atualização sobre o que fizemos."
 msgid "Write a one-page description of our work."
 msgstr "Escreva uma descrição de uma página do nosso trabalho."
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Untick what should stay with you, then read the rest: names and private details in it go along. You save a copy and share it yourself."
 msgstr "Desmarque o que deve ficar com você e leia o resto: nomes e detalhes pessoais vão junto. Você salva uma cópia e compartilha."
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "What the file will say"
 msgstr "O que o arquivo vai dizer"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Saved. Attach or paste it wherever it should be used."
 msgstr "Salvo. Anexe ou cole onde for usado."
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Thank you. Here is your work on one page."
 msgstr "Obrigado. Aqui está o seu trabalho em uma página."
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "I kept it. You can read and change it under Notes."
 msgstr "Eu guardei. Você pode ler e mudar em Notas."
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Who we are and what we need"
 msgstr "Quem somos e do que precisamos"
@@ -2369,18 +2415,22 @@ msgstr "Quem somos e do que precisamos"
 msgid "Who we are"
 msgstr "Quem somos"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Save my page"
 msgstr "Salvar minha página"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "One thing to do next:"
 msgstr "Uma coisa para fazer agora:"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Save a copy"
 msgstr "Salvar uma cópia"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "About our work"
 msgstr "Sobre o nosso trabalho"
@@ -2417,14 +2467,17 @@ msgstr "Algumas partes podem ter ficado de fora de propósito."
 msgid "(from \"{name}\", {date})"
 msgstr "(de “{name}”, {date})"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "pasted"
 msgstr "colado"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "from {link}"
 msgstr "de {link}"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "from the file {name}"
 msgstr "do arquivo {name}"
@@ -2458,6 +2511,7 @@ msgid "Speak instead of typing"
 msgstr "Falar em vez de digitar"
 
 #: Chat.tsx
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Download {size}"
 msgstr "Baixar {size}"
@@ -2488,14 +2542,17 @@ msgid "Getting voice ready: {received} of {total}"
 msgstr "Preparando a voz: {received} de {total}"
 
 #: Chat.tsx
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Getting voice ready…"
 msgstr "Preparando a voz…"
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "Press the arrow to get what I need to hear you: {size}, once. Then it works without the internet."
 msgstr "Aperte a seta para baixar o que preciso para ouvir você: {size}, uma única vez. Depois funciona sem internet."
 
+#: GetToKnow.tsx
 #, fuzzy
 msgid "What you say stays on this computer."
 msgstr "O que você diz fica neste computador."
@@ -5369,14 +5426,6 @@ msgstr "escreveu {rate} tokens/s"
 msgid "Model call {n}: {parts}"
 msgstr "Chamada ao modelo {n}: {parts}"
 
-#, fuzzy
-msgid "Make a job from this conversation."
-msgstr "Crie um trabalho agendado a partir desta conversa."
-
-#, fuzzy
-msgid "Make a task from this conversation."
-msgstr "Crie uma tarefa a partir desta conversa."
-
 #: Chat.tsx
 #, fuzzy
 msgid "{name}: a folder cannot be attached, only files."
@@ -5421,10 +5470,6 @@ msgstr "Escolha primeiro um modelo, em Modelo."
 #, fuzzy
 msgid "This app cannot run a local model. Choose a model server under Model."
 msgstr "Este app não consegue executar um modelo local. Escolha um servidor do modelo em Modelo."
-
-#, fuzzy
-msgid "Someone"
-msgstr "Alguém"
 
 #: NgomateApp.tsx
 #, fuzzy
@@ -5955,3 +6000,38 @@ msgstr "ferramenta"
 #, fuzzy
 msgid "note"
 msgstr "nota"
+
+#: useAddLanguage.tsx
+#, fuzzy
+msgid "Add a language"
+msgstr "Adicionar um idioma"
+
+#: useAddLanguage.tsx
+#, fuzzy
+msgid "This file is too big to be a language."
+msgstr "Este arquivo é grande demais para ser um idioma."
+
+#: useAddLanguage.tsx
+#, fuzzy
+msgid "This file has no translations I can use."
+msgstr "Este arquivo não tem traduções que eu possa usar."
+
+#: useAddLanguage.tsx
+#, fuzzy
+msgid "This file could not be read."
+msgstr "Não foi possível ler este arquivo."
+
+#: useAddLanguage.tsx
+#, fuzzy
+msgid "This language could not be kept. Check that there is room on this computer."
+msgstr "Não foi possível guardar este idioma. Verifique se há espaço neste computador."
+
+#: useAddLanguage.tsx
+#, fuzzy
+msgid "I could not tell which language this is. Save the file under the short code of its language, for example sw.po for Swahili."
+msgstr "Não consegui saber de que idioma se trata. Salve o arquivo com o código curto do idioma, por exemplo sw.po para o suaíli."
+
+#: useAddLanguage.tsx
+#, fuzzy
+msgid "Added: {name}. Lines left empty show in English."
+msgstr "Adicionado: {name}. As linhas deixadas em branco aparecem em inglês."

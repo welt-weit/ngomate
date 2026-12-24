@@ -55,3 +55,19 @@ what is translated. Then `yarn words:build` makes the table the app reads. Both 
 
 Some lines show a **context** above the sentence in Poedit (for example `policy`). The same English word can need two
 translations: "Open" as the name of a policy is not "Open" on a button. Translate the line for the context it names.
+
+## Try a language without building the app
+
+You need no programming tools for this.
+
+1. Open `template.pot` in Poedit and choose **New translation**. Pick your language. (To improve a language that is already here, open its `.po` file instead.)
+2. Translate, and save the file as `<code>.po`, with the short code of the language: `sw.po` for Swahili, `pt-BR.po` for Brazilian Portuguese. Poedit also writes the code into the file, and the app reads it from there.
+3. In the app, on the first screen next to the language list, or under **Built-in tools** in the box *Your language*, choose **Add a language** and pick the file. The app keeps a copy in its `languages` folder, next to your notes, speaks the language at once and offers it again every time it starts. Putting a `.po` file into that folder by hand does the same on the next start.
+
+Three header lines help. In Poedit they are under *Catalog → Properties → Custom headers*:
+
+- `X-Native-Name:` the name of the language in its own words, such as `Kiswahili`. Without it the list shows only the code.
+- `X-Direction: rtl` for a language written from right to left, such as Arabic or Urdu. Without it the app is laid out left to right.
+- `Language:` the code, if the file name does not say it (`messages.po`).
+
+A file with the code of a built-in language (`de.po`) is laid over the built-in words, so you can mend a few lines and leave the rest. A regional file such as `pt-BR.po` only needs the lines that differ from `pt`. Lines left empty, and sentences whose `{placeholders}` differ from the English, show in English. A file may be up to 1 MB. This is for trying a translation. To share one, send the `.po` file so it can be built in.

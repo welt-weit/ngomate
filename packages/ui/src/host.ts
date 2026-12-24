@@ -201,8 +201,8 @@ export type Settings = {
 	/** The chat each task or job was made in, by its key, so it can be changed in words there again. */
 	madeIn?: Record<string, string>
 	/**
-	 * The person's language, as a code such as `sw`. Speech is heard as it and answers are written in
-	 * it. Without one, both follow what the person says or writes.
+	 * The person's language, as a code such as `sw` or a regional one such as `pt-BR`. Speech is heard as
+	 * its language and answers are written in it. Without one, both follow what the person says or writes.
 	 */
 	language?: string
 	/** The person said not now to telling about their work. */
@@ -566,6 +566,8 @@ export interface NgomateHost {
 	ownSkills?: TextFileStore
 	/** Skills started and not finished, so they can be picked up again. Left out, a closed skill is gone. */
 	skillRuns?: TextFileStore
+	/** Languages the person added: a gettext .po file each, named by its language code. Left out, only the built-in ones. */
+	languages?: TextFileStore
 	voice?: VoiceHost
 	/** Files a job writes its results to, in a folder the person chose. Left out, jobs write notes only. */
 	files?: FilesHost

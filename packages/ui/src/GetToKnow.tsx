@@ -21,8 +21,10 @@ import { ICONS, Icon } from './icons.js'
 import { type Material, linksIn, material, materialNote, pageText } from './material.js'
 import { usePrimitives } from './primitives.js'
 import { spokenCard, useReadAloud } from './readAloud.js'
+import { useAddLanguage } from './useAddLanguage.js'
 import type { useVoice } from './useVoice.js'
 import { type Translate, languagesToChoose, wordsFor } from './words/index.js'
+import type { LanguageFileResult } from './words/pack.js'
 
 type Step =
 	| { at: 'closed' }
@@ -44,7 +46,7 @@ export function useGetToKnow(
 	host: NgomateHost,
 	fill: (text: string) => void,
 	classes: { notes: DataClass; document: (file: PickedDocument) => DataClass },
-	t: Translate,
+	ui: Translate,
 ) {
 	const [step, setStep] = useState<Step>({ at: 'closed' })
 	// Null until looked, so the invitation never flashes before a note that is there.
@@ -128,7 +130,7 @@ export function useGetToKnow(
 		if (!links.length) {
 			const first = entry.trim().split('\n')[0] ?? ''
 			const name = first.length > 40 ? `${first.slice(0, 40).replace(/\s+\S*$/, '')}…` : first
-			setItems((known) => [...known, material(name, entry, t('pasted'))])
+			setItems((known) => [...known, material(name, entry, ui('pasted'))])
 			return
 		}
 		const mine = round.current
@@ -141,9 +143,9 @@ export function useGetToKnow(
 				if (!page.text) throw new Error('There was no text on this page. Paste it instead.')
 				if (mine !== round.current) return
 				const name = page.title || new URL(link).host
-				setItems((known) => [...known, material(name, page.text, t('from {link}', { link }))])
+				setItems((known) => [...known, material(name, page.text, ui('from {link}', { link }))])
 			} catch (err) {
-				failed.push(`${link}: ${t(err instanceof Error ? err.message : String(err))}`)
+				failed.push(`${link}: ${ui(err instanceof Error ? err.message : String(err))}`)
 			}
 		}
 		if (mine !== round.current) return
@@ -161,7 +163,7 @@ export function useGetToKnow(
 			const refused = files.filter((file) => !kept.includes(file))
 			setProblem(
 				refused.length
-					? t(
+					? ui(
 							'{names}: your AI-use policy treats this as more sensitive than a note, so it is not kept. Attach it to a chat when you need it.',
 							{ names: refused.map((file) => file.name).join(', ') },
 						)
@@ -173,13 +175,13 @@ export function useGetToKnow(
 					material(
 						file.name.replace(/\.\w+$/, ''),
 						file.text,
-						t('from the file {name}', { name: file.name }),
+						ui('from the file {name}', { name: file.name }),
 						file.truncated,
 					),
 				),
 			])
 		},
-		[classes.notes, classes.document, t],
+		[classes.notes, classes.document, ui],
 	)
 
 	/** Asks the model what the shown things say, one at a time, then shows it all for a yes or no. */
@@ -206,13 +208,13 @@ export function useGetToKnow(
 					found.push(...(await proposeFacts(model.client, item, abort.signal)))
 				}
 				if (!found.length && !abort.signal.aborted) {
-					setNote(t('I could not pick out facts. What you showed me is still kept as notes.'))
+					setNote(ui('I could not pick out facts. What you showed me is still kept as notes.'))
 				}
 			}
 		} catch (err) {
 			if (!abort.signal.aborted) {
 				setNote(
-					t('I could not read it all: {why}', {
+					ui('I could not read it all: {why}', {
 						why: err instanceof Error ? err.message : String(err),
 					}),
 				)
@@ -243,8 +245,8 @@ export function useGetToKnow(
 		if (step.at !== 'send') return
 		setProblem(null)
 		try {
-			const text = fileText(step.about, step.told, step.leftOut, t)
-			if (await host.saveDocument(`${t('About our work')}.md`, text))
+			const text = fileText(step.about, step.told, step.leftOut, ui)
+			if (await host.saveDocument(`${ui('About our work')}.md`, text))
 				setStep({ ...step, saved: true })
 		} catch (err) {
 			setProblem(err instanceof Error ? err.message : String(err))
@@ -258,8 +260,8 @@ export function useGetToKnow(
 		try {
 			if (
 				await host.saveDocument(
-					`${t('Who we are and what we need')}.md`,
-					onePageText(step.about, t),
+					`${ui('Who we are and what we need')}.md`,
+					onePageText(step.about, ui),
 				)
 			)
 				setStep({ ...step, saved: true })
@@ -296,13 +298,13 @@ export function useGetToKnow(
 				let name = base
 				for (let n = 2; taken.has(name); n++) name = `${base}-${n}`
 				taken.add(name)
-				await host.memory.write(name, materialNote(item, item.name, today, t))
+				await host.memory.write(name, materialNote(item, item.name, today, ui))
 				// Kept ones leave the list, so trying again after a failure saves none of them twice.
 				setItems((known) => known.filter((each) => each !== item))
 			}
 			const yes = ticked.filter((fact) => items.includes(fact.item))
-			const about = withFacts(step.about, yes, today, t)
-			await host.memory.write(PROFILE_NOTE, aboutText(about, today, t))
+			const about = withFacts(step.about, yes, today, ui)
+			await host.memory.write(PROFILE_NOTE, aboutText(about, today, ui))
 			setKnown(true)
 			setStep({ at: 'done', about, shown: items.length })
 		} catch (err) {
@@ -378,9 +380,11 @@ export function GetToKnow({
 	onStart,
 	language,
 	onLanguage,
+	onAddLanguage,
 }: {
 	language: string
 	onLanguage: (code: string) => void
+	onAddLanguage?: (file: File) => Promise<LanguageFileResult>
 	knowing: ReturnType<typeof useGetToKnow>
 	reader: FactReader
 	/** Read every new card out, for someone who does not read. */
@@ -401,8 +405,9 @@ export function GetToKnow({
 	useEffect(() => {
 		if (step.at === 'review' || step.at === 'send') column.current?.scrollIntoView?.()
 	}, [step.at])
-	const t = wordsFor(language)
-	const voice = useReadAloud(language, t)
+	const ui = wordsFor(language)
+	const addLanguage = useAddLanguage(ui, onAddLanguage)
+	const voice = useReadAloud(language, ui)
 	const { speak, stop } = voice
 	const card = step.at === 'closed' ? `closed ${known} ${dismissed}` : step.at
 	const question = step.at === 'asking' ? step.index : 0
@@ -411,7 +416,7 @@ export function GetToKnow({
 	const wanted = voiceInput.needsSetup
 	// biome-ignore lint/correctness/useExhaustiveDependencies: read again when another card is shown
 	useEffect(() => {
-		if (aloud && !listening && column.current) speak(spokenCard(column.current, t))
+		if (aloud && !listening && column.current) speak(spokenCard(column.current, ui))
 		else stop()
 	}, [
 		aloud,
@@ -424,7 +429,7 @@ export function GetToKnow({
 		wanted,
 		speak,
 		stop,
-		t,
+		ui,
 	])
 	const listen = voice.available && (
 		<>
@@ -433,8 +438,8 @@ export function GetToKnow({
 				className="ngm-about-listen"
 				data-listen
 				aria-pressed={aloud}
-				aria-label={t(aloud ? 'Stop reading aloud' : 'Read this aloud')}
-				title={t(aloud ? 'Stop reading aloud' : 'Read this aloud')}
+				aria-label={ui(aloud ? 'Stop reading aloud' : 'Read this aloud')}
+				title={ui(aloud ? 'Stop reading aloud' : 'Read this aloud')}
 				onClick={() => {
 					if (aloud) stop()
 					onAloud(!aloud)
@@ -454,12 +459,12 @@ export function GetToKnow({
 	)
 	const alert = problem && (
 		<p className="ngm-error" role="alert">
-			{t(problem)}
+			{ui(problem)}
 		</p>
 	)
 
 	const shown = knowing.items.length > 0 && (
-		<ul className="ngm-about-shown" aria-label={t('What you showed me')}>
+		<ul className="ngm-about-shown" aria-label={ui('What you showed me')}>
 			{knowing.items.map((item, index) => (
 				// biome-ignore lint/suspicious/noArrayIndexKey: two pasted pieces can be alike
 				<li key={index}>
@@ -467,17 +472,17 @@ export function GetToKnow({
 						{item.name}
 						<span className="ngm-muted">
 							{' '}
-							{t(item.cut ? '{count} characters, the rest cut' : '{count} characters', {
+							{ui(item.cut ? '{count} characters, the rest cut' : '{count} characters', {
 								count: item.text.length.toLocaleString(language),
 							})}
 						</span>
 					</span>
 					<Button
 						variant="quiet"
-						aria-label={t('Remove {name}', { name: item.name })}
+						aria-label={ui('Remove {name}', { name: item.name })}
 						onClick={() => knowing.drop(item)}
 					>
-						{t('Remove')}
+						{ui('Remove')}
 					</Button>
 				</li>
 			))}
@@ -491,28 +496,28 @@ export function GetToKnow({
 				<div className="ngm-about-link">
 					{alert}
 					<Button variant="quiet" onClick={() => void knowing.start()}>
-						{t(known ? 'Change what I know about your work' : 'Tell me about your work')}
+						{ui(known ? 'Change what I know about your work' : 'Tell me about your work')}
 					</Button>
 					{known && (
 						<Button variant="quiet" onClick={() => void knowing.show()}>
-							{t('Add notes, files or links')}
+							{ui('Add notes, files or links')}
 						</Button>
 					)}
 					{known && (
 						<Button variant="quiet" onClick={() => void knowing.send()}>
-							{t('Send my file')}
+							{ui('Send my file')}
 						</Button>
 					)}
 				</div>
 			)
 		}
 		return (
-			<section ref={column} className="ngm-about" lang={language} aria-label={t('Get to know us')}>
+			<section ref={column} className="ngm-about" lang={language} aria-label={ui('Get to know us')}>
 				{listen}
 				<div className="ngm-about-language">
 					<Icon path={ICONS.globe} />
 					<Select
-						aria-label={t('Your language')}
+						aria-label={ui('Your language')}
 						value={language}
 						onChange={(event) => onLanguage(event.target.value)}
 					>
@@ -522,15 +527,17 @@ export function GetToKnow({
 							</option>
 						))}
 					</Select>
+					{addLanguage.button}
 				</div>
-				<h3>{t('Tell me about your work')}</h3>
+				{addLanguage.message}
+				<h3>{ui('Tell me about your work')}</h3>
 				<p>
-					{t(
+					{ui(
 						'Your community, your projects, what you need and what is hard. Paste anything that helps me understand: notes, web links, files. Then I can help you get around.',
 					)}
 				</p>
 				<p className="ngm-muted">
-					{t(
+					{ui(
 						'A few minutes. Type or speak, in your own language, and skip anything. It stays on this computer.',
 					)}
 				</p>
@@ -544,18 +551,18 @@ export function GetToKnow({
 								void knowing.start()
 							}}
 						>
-							<Icon path={ICONS.mic} /> {t('Talk with me')}
+							<Icon path={ICONS.mic} /> {ui('Talk with me')}
 						</Button>
 					)}
 					<Button
 						variant={voiceInput.available ? undefined : 'primary'}
 						onClick={() => void knowing.start()}
 					>
-						{t(voiceInput.available ? 'Type instead' : 'Get started')}
+						{ui(voiceInput.available ? 'Type instead' : 'Get started')}
 					</Button>
-					<Button onClick={() => void knowing.show()}>{t('Add files or links')}</Button>
+					<Button onClick={() => void knowing.show()}>{ui('Add files or links')}</Button>
 					<Button variant="quiet" onClick={onDismiss}>
-						{t('Not now')}
+						{ui('Not now')}
 					</Button>
 				</div>
 			</section>
@@ -570,20 +577,20 @@ export function GetToKnow({
 				<section
 					ref={column}
 					className="ngm-about"
-					aria-label={t('Get to know us')}
+					aria-label={ui('Get to know us')}
 					aria-live="polite"
 				>
 					{listen}
 					<p className="ngm-muted">
-						{t('Question {n} of {total}', { n: step.index + 1, total: QUESTIONS.length })}
+						{ui('Question {n} of {total}', { n: step.index + 1, total: QUESTIONS.length })}
 					</p>
-					<h3>{t((knowing.followUp ? question?.more : question?.ask) ?? '')}</h3>
+					<h3>{ui((knowing.followUp ? question?.more : question?.ask) ?? '')}</h3>
 					{knowing.heard === null ? (
 						<>
 							<p className="ngm-muted">
-								{knowing.followUp ? '' : `${t(question?.why ?? '')} `}
+								{knowing.followUp ? '' : `${ui(question?.why ?? '')} `}
 								{!wanted &&
-									t(
+									ui(
 										voiceInput.available
 											? 'Press the microphone and speak, or type below.'
 											: 'Answer in the box below.',
@@ -598,31 +605,31 @@ export function GetToKnow({
 												variant="primary"
 												className="ngm-about-mic"
 												data-listen
-												aria-label={t('Download {size}', { size: formatBytes(wanted.sizeBytes) })}
+												aria-label={ui('Download {size}', { size: formatBytes(wanted.sizeBytes) })}
 												onClick={() => void voiceInput.setUp(wanted)}
 											>
 												<Icon path={ICONS.down} size={40} />
 											</Button>
 											<p>
-												{t(
+												{ui(
 													'Press the arrow to get what I need to hear you: {size}, once. Then it works without the internet.',
 													{ size: formatBytes(wanted.sizeBytes) },
 												)}
 											</p>
-											<p className="ngm-muted">{t('What you say stays on this computer.')}</p>
+											<p className="ngm-muted">{ui('What you say stays on this computer.')}</p>
 											<Button variant="quiet" onClick={voiceInput.dismissSetup}>
-												{t('Not now')}
+												{ui('Not now')}
 											</Button>
 										</>
 									) : status.kind === 'getting-ready' ? (
 										<>
 											<Icon path={ICONS.down} size={40} />
 											<progress
-												aria-label={t('Getting voice ready…')}
+												aria-label={ui('Getting voice ready…')}
 												max={status.progress?.totalBytes}
 												value={status.progress?.receivedBytes}
 											/>
-											<output>{t('Getting voice ready…')}</output>
+											<output>{ui('Getting voice ready…')}</output>
 										</>
 									) : (
 										<>
@@ -630,14 +637,14 @@ export function GetToKnow({
 												variant={listening ? 'danger' : 'primary'}
 												className="ngm-about-mic"
 												data-listen
-												aria-label={t(listening ? 'I am done speaking' : 'Speak your answer')}
+												aria-label={ui(listening ? 'I am done speaking' : 'Speak your answer')}
 												disabled={status.kind === 'writing'}
 												onClick={() => void voiceInput.press()}
 											>
 												<Icon path={listening ? ICONS.stop : ICONS.mic} size={40} />
 											</Button>
 											<output>
-												{t(
+												{ui(
 													listening
 														? 'Listening. Press again when you are done.'
 														: status.kind === 'writing'
@@ -652,15 +659,15 @@ export function GetToKnow({
 						</>
 					) : (
 						<>
-							<p className="ngm-muted">{t('I heard:')}</p>
+							<p className="ngm-muted">{ui('I heard:')}</p>
 							<p className="ngm-about-heard">{knowing.heard}</p>
-							<p>{t('Is that right?')}</p>
+							<p>{ui('Is that right?')}</p>
 							<div className="ngm-about-actions">
 								<Button variant="primary" onClick={knowing.yes}>
-									<Icon path={ICONS.check} size={20} /> {t('Yes')}
+									<Icon path={ICONS.check} size={20} /> {ui('Yes')}
 								</Button>
 								<Button onClick={knowing.no}>
-									<Icon path={ICONS.close} size={20} /> {t('No, again')}
+									<Icon path={ICONS.close} size={20} /> {ui('No, again')}
 								</Button>
 							</div>
 						</>
@@ -668,10 +675,10 @@ export function GetToKnow({
 					{shown}
 					{alert}
 					<div className="ngm-about-actions">
-						{step.index > 0 && <Button onClick={knowing.back}>{t('Back')}</Button>}
-						<Button onClick={knowing.skip}>{t('Skip')}</Button>
+						{step.index > 0 && <Button onClick={knowing.back}>{ui('Back')}</Button>}
+						<Button onClick={knowing.skip}>{ui('Skip')}</Button>
 						<Button variant="quiet" onClick={knowing.close}>
-							{t('Stop')}
+							{ui('Stop')}
 						</Button>
 					</div>
 				</section>
@@ -686,23 +693,23 @@ export function GetToKnow({
 				<section
 					ref={column}
 					className="ngm-about"
-					aria-label={t('Get to know us')}
+					aria-label={ui('Get to know us')}
 					aria-live="polite"
 				>
 					{listen}
-					<h3>{t('Show me what you already have')}</h3>
+					<h3>{ui('Show me what you already have')}</h3>
 					<p>
-						{t(
+						{ui(
 							'Paste anything that helps me understand your work: notes, a web link, or a past proposal or report. Press Enter after each, or attach and drop files.',
 						)}
 					</p>
 					<p className="ngm-muted">
-						{t(
+						{ui(
 							'I keep it as notes and read it when it helps. A link is opened from this computer, so that site sees the visit.',
 						)}
 					</p>
 					{shown}
-					{knowing.reading && <output>{t('Reading {name}…', { name: knowing.reading })}</output>}
+					{knowing.reading && <output>{ui('Reading {name}…', { name: knowing.reading })}</output>}
 					{alert}
 					<div className="ngm-about-actions">
 						<Button
@@ -710,10 +717,10 @@ export function GetToKnow({
 							disabled={Boolean(knowing.reading)}
 							onClick={() => void knowing.finish(reader)}
 						>
-							{t(knowing.items.length ? 'Done' : 'Nothing to add')}
+							{ui(knowing.items.length ? 'Done' : 'Nothing to add')}
 						</Button>
 						<Button variant="quiet" onClick={knowing.close}>
-							{t('Stop')}
+							{ui('Stop')}
 						</Button>
 					</div>
 				</section>
@@ -727,21 +734,21 @@ export function GetToKnow({
 			<section
 				ref={column}
 				className="ngm-about"
-				aria-label={t('Get to know us')}
+				aria-label={ui('Get to know us')}
 				aria-live="polite"
 			>
 				{listen}
-				<h3>{t('Reading what you showed me')}</h3>
+				<h3>{ui('Reading what you showed me')}</h3>
 				<p className="ngm-muted">
-					{t('{n} of {total}. This can take a few minutes on this computer.', {
+					{ui('{n} of {total}. This can take a few minutes on this computer.', {
 						n: step.done + 1,
 						total: knowing.items.length,
 					})}
 				</p>
 				<div className="ngm-about-actions">
-					<Button onClick={knowing.enough}>{t('That is enough')}</Button>
+					<Button onClick={knowing.enough}>{ui('That is enough')}</Button>
 					<Button variant="quiet" onClick={knowing.close}>
-						{t('Stop')}
+						{ui('Stop')}
 					</Button>
 				</div>
 			</section>
@@ -757,16 +764,16 @@ export function GetToKnow({
 			!about.rest.trim() &&
 			!Object.values(about.answers).some((a) => a.trim())
 		return (
-			<section ref={column} className="ngm-about" lang={language} aria-label={t('Get to know us')}>
+			<section ref={column} className="ngm-about" lang={language} aria-label={ui('Get to know us')}>
 				{listen}
-				<h3>{t('This is what I will remember')}</h3>
+				<h3>{ui('This is what I will remember')}</h3>
 				<p className="ngm-muted">
-					{t('Change anything that is wrong. Nothing is kept until you say so.')}
+					{ui('Change anything that is wrong. Nothing is kept until you say so.')}
 				</p>
 				<div className="ngm-about-fields">
 					{told.map((question) => (
 						<label key={question.id}>
-							<span>{t(question.heading)}</span>
+							<span>{ui(question.heading)}</span>
 							<TextArea
 								rows={2}
 								value={about.answers[question.id]}
@@ -781,7 +788,7 @@ export function GetToKnow({
 					))}
 					{step.hadRest && (
 						<label>
-							<span>{t('Also in your note')}</span>
+							<span>{ui('Also in your note')}</span>
 							<TextArea
 								rows={4}
 								value={about.rest}
@@ -793,8 +800,10 @@ export function GetToKnow({
 				{shown}
 				{knowing.facts.length > 0 && (
 					<>
-						<p>{t('These sentences of yours say something about your work. Tick what to keep.')}</p>
-						<ul className="ngm-about-facts" aria-label={t('Facts I found')}>
+						<p>
+							{ui('These sentences of yours say something about your work. Tick what to keep.')}
+						</p>
+						<ul className="ngm-about-facts" aria-label={ui('Facts I found')}>
 							{knowing.facts.map((fact, index) => (
 								// biome-ignore lint/suspicious/noArrayIndexKey: the list only loses whole items
 								<li key={index}>
@@ -814,14 +823,14 @@ export function GetToKnow({
 						</ul>
 					</>
 				)}
-				{knowing.note && <p className="ngm-muted">{t(knowing.note)}</p>}
+				{knowing.note && <p className="ngm-muted">{ui(knowing.note)}</p>}
 				{alert}
 				<div className="ngm-about-actions">
 					<Button variant="primary" disabled={nothing} onClick={() => void knowing.keep()}>
-						{t('Keep this')}
+						{ui('Keep this')}
 					</Button>
 					<Button variant="quiet" onClick={knowing.close}>
-						{t('Throw it away')}
+						{ui('Throw it away')}
 					</Button>
 				</div>
 			</section>
@@ -831,15 +840,15 @@ export function GetToKnow({
 	if (step.at === 'send') {
 		const { about, leftOut } = step
 		const parts = QUESTIONS.filter((question) => about.answers[question.id]?.trim()).map(
-			(question) => ({ id: question.id, heading: t(question.heading) }),
+			(question) => ({ id: question.id, heading: ui(question.heading) }),
 		)
-		if (about.rest.trim()) parts.push({ id: REST, heading: t('Also in your note') })
+		if (about.rest.trim()) parts.push({ id: REST, heading: ui('Also in your note') })
 		return (
-			<section ref={column} className="ngm-about" aria-label={t('Send my file')}>
+			<section ref={column} className="ngm-about" aria-label={ui('Send my file')}>
 				{listen}
-				<h3>{t('Send my file')}</h3>
+				<h3>{ui('Send my file')}</h3>
 				<p className="ngm-muted">
-					{t(
+					{ui(
 						'Untick what should stay with you, then read the rest: names and private details in it go along. You save a copy and share it yourself.',
 					)}
 				</p>
@@ -856,15 +865,15 @@ export function GetToKnow({
 					))}
 				</div>
 				<TextArea
-					aria-label={t('What the file will say')}
+					aria-label={ui('What the file will say')}
 					className="ngm-about-file"
 					rows={10}
 					readOnly
-					value={fileText(about, step.told, leftOut, t)}
+					value={fileText(about, step.told, leftOut, ui)}
 				/>
 				{alert}
 				{step.saved && (
-					<output>{t('Saved. Attach or paste it wherever it should be used.')}</output>
+					<output>{ui('Saved. Attach or paste it wherever it should be used.')}</output>
 				)}
 				<div className="ngm-about-actions">
 					<Button
@@ -872,26 +881,26 @@ export function GetToKnow({
 						disabled={parts.every((part) => leftOut.includes(part.id))}
 						onClick={() => void knowing.save()}
 					>
-						{t('Save a copy')}
+						{ui('Save a copy')}
 					</Button>
 					<Button variant="quiet" onClick={knowing.close}>
-						{t('Close')}
+						{ui('Close')}
 					</Button>
 				</div>
 			</section>
 		)
 	}
 
-	const groups = pageParts(step.about, t)
+	const groups = pageParts(step.about, ui)
 	const next = [
-		...(step.shown ? [t('What do you understand about our work, and what is missing?')] : []),
-		...firstThings(step.about, t),
+		...(step.shown ? [ui('What do you understand about our work, and what is missing?')] : []),
+		...firstThings(step.about, ui),
 	][0]
 	return (
-		<section ref={column} className="ngm-about" lang={language} aria-label={t('Get to know us')}>
+		<section ref={column} className="ngm-about" lang={language} aria-label={ui('Get to know us')}>
 			{listen}
-			<h3>{t('Thank you. Here is your work on one page.')}</h3>
-			<p className="ngm-muted">{t('I kept it. You can read and change it under Notes.')}</p>
+			<h3>{ui('Thank you. Here is your work on one page.')}</h3>
+			<p className="ngm-muted">{ui('I kept it. You can read and change it under Notes.')}</p>
 			{groups.length > 0 && (
 				<div className="ngm-about-page">
 					{groups.map((group) => (
@@ -910,20 +919,20 @@ export function GetToKnow({
 				</div>
 			)}
 			{alert}
-			{step.saved && <output>{t('Saved. Attach or paste it wherever it should be used.')}</output>}
+			{step.saved && <output>{ui('Saved. Attach or paste it wherever it should be used.')}</output>}
 			{groups.length > 0 && (
 				<div className="ngm-about-actions">
 					<Button variant="primary" onClick={() => void knowing.savePage()}>
-						{t('Save my page')}
+						{ui('Save my page')}
 					</Button>
 					<Button variant="quiet" onClick={() => void knowing.send()}>
-						{t('Send my file')}
+						{ui('Send my file')}
 					</Button>
 				</div>
 			)}
 			{next && (
 				<div className="ngm-about-next">
-					<p className="ngm-muted">{t('One thing to do next:')}</p>
+					<p className="ngm-muted">{ui('One thing to do next:')}</p>
 					<div className="ngm-about-try">
 						<Button
 							onClick={() => {

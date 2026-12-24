@@ -1473,8 +1473,6 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'read {tokens} tokens in {time}': '{tokens} Tokens gelesen in {time}',
 		'wrote {rate} tokens/s': '{rate} Tokens/s geschrieben',
 		'Model call {n}: {parts}': 'Modellaufruf {n}: {parts}',
-		'Make a job from this conversation.': 'Erstelle aus diesem Gespräch einen Auftrag.',
-		'Make a task from this conversation.': 'Erstelle aus diesem Gespräch eine Aufgabe.',
 		'{name}: a folder cannot be attached, only files.':
 			'{name}: Ein Ordner kann nicht angehängt werden, nur Dateien.',
 		'This file is too large to read.': 'Diese Datei ist zu groß zum Lesen.',
@@ -1490,7 +1488,6 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Choose a model first, under Model.': 'Wähle zuerst unter Modell ein Modell aus.',
 		'This app cannot run a local model. Choose a model server under Model.':
 			'Diese App kann kein lokales Modell ausführen. Wähle unter Modell einen Modellserver aus.',
-		Someone: 'Jemand',
 		'This chat could not be read.': 'Dieser Chat konnte nicht gelesen werden.',
 		'No team is open now, so the task cannot be saved for it.':
 			'Gerade ist kein Team geöffnet, deshalb kann die Aufgabe nicht für das Team gespeichert werden.',
@@ -1654,6 +1651,17 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		file: 'Datei',
 		tool: 'Werkzeug',
 		note: 'Notiz',
+		'Add a language': 'Sprache hinzufügen',
+		'This file is too big to be a language.': 'Diese Datei ist zu groß für eine Sprache.',
+		'This file has no translations I can use.':
+			'Diese Datei enthält keine Übersetzungen, die ich verwenden kann.',
+		'This file could not be read.': 'Diese Datei konnte nicht gelesen werden.',
+		'This language could not be kept. Check that there is room on this computer.':
+			'Diese Sprache konnte nicht gespeichert werden. Prüfe, ob auf diesem Computer noch Platz ist.',
+		'I could not tell which language this is. Save the file under the short code of its language, for example sw.po for Swahili.':
+			'Ich konnte nicht erkennen, welche Sprache das ist. Speichere die Datei unter dem Kurzcode ihrer Sprache, zum Beispiel sw.po für Suaheli.',
+		'Added: {name}. Lines left empty show in English.':
+			'Hinzugefügt: {name}. Leere Zeilen erscheinen auf Englisch.',
 	},
 	es: {
 		Copy: 'Copiar',
@@ -3118,9 +3126,6 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'read {tokens} tokens in {time}': 'leyó {tokens} tokens en {time}',
 		'wrote {rate} tokens/s': 'escribió {rate} tokens/s',
 		'Model call {n}: {parts}': 'Llamada al modelo {n}: {parts}',
-		'Make a job from this conversation.':
-			'Crea un trabajo programado a partir de esta conversación.',
-		'Make a task from this conversation.': 'Crea una tarea a partir de esta conversación.',
 		'{name}: a folder cannot be attached, only files.':
 			'{name}: no se puede adjuntar una carpeta, solo archivos.',
 		'This file is too large to read.': 'Este archivo es demasiado grande para leerlo.',
@@ -3136,7 +3141,6 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Choose a model first, under Model.': 'Elige primero un modelo, en Modelo.',
 		'This app cannot run a local model. Choose a model server under Model.':
 			'Esta aplicación no puede ejecutar un modelo local. Elige un servidor del modelo en Modelo.',
-		Someone: 'Alguien',
 		'This chat could not be read.': 'No se pudo leer este chat.',
 		'No team is open now, so the task cannot be saved for it.':
 			'Ahora no hay ningún equipo abierto, así que la tarea no se puede guardar para él.',
@@ -3299,6 +3303,18 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		file: 'archivo',
 		tool: 'herramienta',
 		note: 'nota',
+		'Add a language': 'Añadir un idioma',
+		'This file is too big to be a language.':
+			'Este archivo es demasiado grande para ser un idioma.',
+		'This file has no translations I can use.':
+			'Este archivo no tiene traducciones que yo pueda usar.',
+		'This file could not be read.': 'No se pudo leer este archivo.',
+		'This language could not be kept. Check that there is room on this computer.':
+			'No se pudo guardar este idioma. Comprueba que haya espacio en esta computadora.',
+		'I could not tell which language this is. Save the file under the short code of its language, for example sw.po for Swahili.':
+			'No pude saber de qué idioma se trata. Guarda el archivo con el código corto de su idioma, por ejemplo sw.po para el suajili.',
+		'Added: {name}. Lines left empty show in English.':
+			'Añadido: {name}. Las líneas que queden vacías se muestran en inglés.',
 	},
 	fr: {
 		Copy: 'Copier',
@@ -4777,9 +4793,6 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'read {tokens} tokens in {time}': '{tokens} jetons lus en {time}',
 		'wrote {rate} tokens/s': '{rate} jetons/s écrits',
 		'Model call {n}: {parts}': 'Appel du modèle {n} : {parts}',
-		'Make a job from this conversation.':
-			'Crée une tâche planifiée à partir de cette conversation.',
-		'Make a task from this conversation.': 'Crée une tâche à partir de cette conversation.',
 		'{name}: a folder cannot be attached, only files.':
 			'{name} : un dossier ne peut pas être joint, seulement des fichiers.',
 		'This file is too large to read.': 'Ce fichier est trop volumineux pour être lu.',
@@ -4795,7 +4808,6 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Choose a model first, under Model.': 'Choisissez d’abord un modèle, sous Modèle.',
 		'This app cannot run a local model. Choose a model server under Model.':
 			'Cette application ne peut pas exécuter de modèle local. Choisissez un serveur du modèle, sous Modèle.',
-		Someone: 'Quelqu’un',
 		'This chat could not be read.': 'Cette conversation n’a pas pu être lue.',
 		'No team is open now, so the task cannot be saved for it.':
 			'Aucune équipe n’est ouverte pour le moment, la tâche ne peut donc pas être enregistrée pour elle.',
@@ -4959,6 +4971,18 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		file: 'fichier',
 		tool: 'outil',
 		note: 'note',
+		'Add a language': 'Ajouter une langue',
+		'This file is too big to be a language.':
+			'Ce fichier est trop volumineux pour être une langue.',
+		'This file has no translations I can use.':
+			'Ce fichier ne contient aucune traduction que je puisse utiliser.',
+		'This file could not be read.': 'Ce fichier n’a pas pu être lu.',
+		'This language could not be kept. Check that there is room on this computer.':
+			'Cette langue n’a pas pu être conservée. Vérifiez qu’il reste de la place sur cet ordinateur.',
+		'I could not tell which language this is. Save the file under the short code of its language, for example sw.po for Swahili.':
+			'Je n’ai pas pu savoir de quelle langue il s’agit. Enregistrez le fichier sous le code court de sa langue, par exemple sw.po pour le swahili.',
+		'Added: {name}. Lines left empty show in English.':
+			'Ajoutée : {name}. Les lignes laissées vides s’affichent en anglais.',
 	},
 	pt: {
 		Copy: 'Copiar',
@@ -6420,8 +6444,6 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'read {tokens} tokens in {time}': 'leu {tokens} tokens em {time}',
 		'wrote {rate} tokens/s': 'escreveu {rate} tokens/s',
 		'Model call {n}: {parts}': 'Chamada ao modelo {n}: {parts}',
-		'Make a job from this conversation.': 'Crie um trabalho agendado a partir desta conversa.',
-		'Make a task from this conversation.': 'Crie uma tarefa a partir desta conversa.',
 		'{name}: a folder cannot be attached, only files.':
 			'{name}: não é possível anexar uma pasta, apenas arquivos.',
 		'This file is too large to read.': 'Este arquivo é grande demais para ser lido.',
@@ -6437,7 +6459,6 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Choose a model first, under Model.': 'Escolha primeiro um modelo, em Modelo.',
 		'This app cannot run a local model. Choose a model server under Model.':
 			'Este app não consegue executar um modelo local. Escolha um servidor do modelo em Modelo.',
-		Someone: 'Alguém',
 		'This chat could not be read.': 'Não foi possível ler este chat.',
 		'No team is open now, so the task cannot be saved for it.':
 			'Nenhuma equipe está aberta agora, então a tarefa não pode ser salva para ela.',
@@ -6601,6 +6622,16 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		file: 'arquivo',
 		tool: 'ferramenta',
 		note: 'nota',
+		'Add a language': 'Adicionar um idioma',
+		'This file is too big to be a language.': 'Este arquivo é grande demais para ser um idioma.',
+		'This file has no translations I can use.': 'Este arquivo não tem traduções que eu possa usar.',
+		'This file could not be read.': 'Não foi possível ler este arquivo.',
+		'This language could not be kept. Check that there is room on this computer.':
+			'Não foi possível guardar este idioma. Verifique se há espaço neste computador.',
+		'I could not tell which language this is. Save the file under the short code of its language, for example sw.po for Swahili.':
+			'Não consegui saber de que idioma se trata. Salve o arquivo com o código curto do idioma, por exemplo sw.po para o suaíli.',
+		'Added: {name}. Lines left empty show in English.':
+			'Adicionado: {name}. As linhas deixadas em branco aparecem em inglês.',
 	},
 }
 

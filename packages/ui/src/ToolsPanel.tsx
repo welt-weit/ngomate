@@ -3,8 +3,11 @@ import { formatBytes } from './format.js'
 import type { DownloadProgress, NgomateHost, Settings, VoiceInfo } from './host.js'
 import { languages } from './languages.js'
 import { usePrimitives } from './primitives.js'
+import { useAddLanguage } from './useAddLanguage.js'
 import { voiceModel } from './useVoice.js'
 import { useUi } from './words/context.js'
+import { WELCOME_LANGUAGES } from './words/index.js'
+import type { LanguageFileResult } from './words/pack.js'
 
 /** Plain words for each voice model, smallest first in what it asks of the computer. */
 const ABOUT: Record<string, string> = {
@@ -25,8 +28,11 @@ export function ToolsPanel({
 	host,
 	settings,
 	onChange,
+	onAddLanguage,
 }: {
 	host: NgomateHost
+	/** Takes a .po file the person chose as a language. Left out, there is no button for it. */
+	onAddLanguage?: (file: File) => Promise<LanguageFileResult>
 	settings: Settings
 	/**
 	 * Applied to the settings as they are when it runs: a download or a copy takes minutes, and the
@@ -37,7 +43,16 @@ export function ToolsPanel({
 	const { Button, Chip, Select } = usePrimitives()
 	const ui = useUi()
 	const voice = host.voice
-	const all = useMemo(languages, [])
+	const addLanguage = useAddLanguage(ui, onAddLanguage)
+	const known = useMemo(languages, [])
+	// The ones added in the app, and the one chosen, are in the list too: a select with no matching option lies.
+	const all = [...known]
+	for (const added of [
+		...WELCOME_LANGUAGES,
+		...(settings.language ? [{ code: settings.language, label: settings.language }] : []),
+	])
+		if (!all.some((each) => each.code === added.code))
+			all.push({ code: added.code, label: added.label })
 	const [info, setInfo] = useState<VoiceInfo | null>(null)
 	const [progress, setProgress] = useState<Record<string, DownloadProgress>>({})
 	const [problem, setProblem] = useState<string | null>(null)
@@ -100,6 +115,8 @@ export function ToolsPanel({
 						))}
 					</Select>
 				</label>
+				{addLanguage.button}
+				{addLanguage.message}
 				<p className="ngm-muted">
 					{ui(
 						'How well it works depends on the models. Try it, and pick a speech model below or add one made for your language.',

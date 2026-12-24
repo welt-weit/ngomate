@@ -861,6 +861,7 @@ select.ngm-input {
 /* The first thing on the first screen: the person's language, each named in its own words. */
 .ngm-about-language {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--ngm-space-2);
 	margin: 0 0 var(--ngm-space-4);
@@ -2219,4 +2220,8 @@ form.ngm-table-bar {
 		border: 0;
 		padding: 0;
 	}
+}
+
+output.ngm-muted {
+	display: block;
 }

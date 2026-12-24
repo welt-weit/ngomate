@@ -1,0 +1,70 @@
+import { useRef, useState } from 'react'
+import { usePrimitives } from './primitives.js'
+import type { Translate } from './words/index.js'
+import type { LanguageFileResult } from './words/pack.js'
+
+/**
+ * The "Add a language" button, and the message for a file that did not work. The two come apart because
+ * the message sits below the row the button is in. Nothing is offered when the host cannot keep languages.
+ */
+export function useAddLanguage(
+	ui: Translate,
+	onAddLanguage: ((file: File) => Promise<LanguageFileResult>) | undefined,
+) {
+	const { Button } = usePrimitives()
+	const [problem, setProblem] = useState<
+		Extract<LanguageFileResult, { ok: false }>['problem'] | null
+	>(null)
+	const [added, setAdded] = useState<string | null>(null)
+	const input = useRef<HTMLInputElement>(null)
+	const button = onAddLanguage && (
+		<>
+			<Button variant="quiet" onClick={() => input.current?.click()}>
+				{ui('Add a language')}
+			</Button>
+			<input
+				ref={input}
+				type="file"
+				// .pot too: the template a translator starts from, which a dialog would otherwise grey out.
+				accept=".po,.pot"
+				hidden
+				data-add-language
+				onChange={(event) => {
+					const file = event.target.files?.[0]
+					event.target.value = ''
+					if (!file) return
+					setProblem(null)
+					setAdded(null)
+					void onAddLanguage(file).then(
+						(result) => {
+							setProblem(result.ok ? null : result.problem)
+							setAdded(result.ok ? result.name : null)
+						},
+						() => setProblem('read'),
+					)
+				}}
+			/>
+		</>
+	)
+	const message = problem && (
+		<p className="ngm-error" role="alert">
+			{problem === 'big'
+				? ui('This file is too big to be a language.')
+				: problem === 'code'
+					? ui(
+							'I could not tell which language this is. Save the file under the short code of its language, for example sw.po for Swahili.',
+						)
+					: problem === 'words'
+						? ui('This file has no translations I can use.')
+						: problem === 'save'
+							? ui('This language could not be kept. Check that there is room on this computer.')
+							: ui('This file could not be read.')}
+		</p>
+	)
+	const notice = added && (
+		<output className="ngm-muted">
+			{ui('Added: {name}. Lines left empty show in English.', { name: added })}
+		</output>
+	)
+	return { button, message: message || notice }
+}

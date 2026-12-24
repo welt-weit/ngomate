@@ -20,7 +20,7 @@ export const WELCOME_LANGUAGES: WelcomeLanguage[] = [
 export type Translate = (english: string, values?: Record<string, string | number>) => string
 
 /** Where a context and a sentence meet in a key. The same character gettext uses. */
-const CONTEXT = '\u0004'
+export const CONTEXT = '\u0004'
 
 /**
  * The same English word in two places can need two translations: "Open" as a policy and "Open" as a
@@ -30,26 +30,57 @@ export function inContext(context: string, english: string): string {
 	return `${context}${CONTEXT}${english}`
 }
 
-function make(table: Record<string, string> | undefined): Translate {
+/**
+ * Says a sentence in a language, from its words as they are when it is said. A regional language
+ * (pt-BR) reads its own words first and then those of the language it belongs to (pt), whichever of
+ * the two was added first.
+ */
+function make(code?: string): Translate {
+	const base = code?.split('-')[0]
+	const codes = code ? (base && base !== code ? [code, base] : [code]) : []
 	return (english, values) => {
-		const own = table && Object.hasOwn(table, english) ? table[english] : undefined
+		let own: string | undefined
+		for (const each of codes) {
+			const table = Object.hasOwn(TABLES, each) ? TABLES[each] : undefined
+			if (table && Object.hasOwn(table, english)) {
+				own = table[english]
+				break
+			}
+		}
 		const text = own ?? english.slice(english.indexOf(CONTEXT) + 1)
 		if (!values) return text
-		return text.replace(/\{(\w+)\}/g, (hole, name: string) => String(values[name] ?? hole))
+		return text.replace(/\{(\w+)\}/g, (hole, name: string) =>
+			String(Object.hasOwn(values, name) ? (values[name] ?? hole) : hole),
+		)
 	}
 }
 
-export const english = make(undefined)
+export const english = make()
 
-const translators = new Map(
-	Object.entries(TABLES).map(([code, table]) => [code, make(table)] as const),
-)
+const translators = new Map(Object.keys(TABLES).map((code) => [code, make(code)] as const))
 
-/** One more language beside the built-in ones. */
+/**
+ * One more language beside the built-in ones. Words for a language that is there already are added over
+ * its own, so a person can mend a line without making the rest again.
+ */
 export function addLanguage(language: WelcomeLanguage, words: Record<string, string>): void {
-	if (!TABLES[language.code]) WELCOME_LANGUAGES.push(language)
-	TABLES[language.code] = words
-	translators.set(language.code, make(words))
+	const known = WELCOME_LANGUAGES.findIndex((each) => each.code === language.code)
+	if (known < 0) WELCOME_LANGUAGES.push(language)
+	else {
+		// A file with no name of its own leaves the name the language had.
+		const own = WELCOME_LANGUAGES[known] as WelcomeLanguage
+		WELCOME_LANGUAGES[known] = {
+			...own,
+			...language,
+			label: language.label === language.code ? own.label : language.label,
+		}
+	}
+	const merged = {
+		...(Object.hasOwn(TABLES, language.code) ? TABLES[language.code] : {}),
+		...words,
+	}
+	TABLES[language.code] = merged
+	translators.set(language.code, make(language.code))
 }
 
 export function directionOf(code: string): 'ltr' | 'rtl' {
@@ -60,6 +91,11 @@ export function directionOf(code: string): 'ltr' | 'rtl' {
 export function languagesToChoose(): WelcomeLanguage[] {
 	const own = welcomeLanguage(undefined)
 	return [...WELCOME_LANGUAGES].sort((a, b) => Number(b.code === own) - Number(a.code === own))
+}
+
+/** Every language's words as they are now, for reading text that may be in any of them. */
+export function allTranslators(): Translate[] {
+	return WELCOME_LANGUAGES.map(({ code }) => wordsFor(code))
 }
 
 export function wordsFor(code: string): Translate {

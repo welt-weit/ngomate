@@ -4,9 +4,7 @@ import type { NgomateHost } from './host.js'
 import { usePrimitives } from './primitives.js'
 import { printPart } from './print.js'
 import { useUi } from './words/context.js'
-import { WELCOME_LANGUAGES, wordsFor } from './words/index.js'
-
-const ALL_LANGUAGES = WELCOME_LANGUAGES.map(({ code }) => wordsFor(code))
+import { allTranslators } from './words/index.js'
 
 const LINK = /^https?:\/\/\S+$/i
 
@@ -284,7 +282,7 @@ export function TableTab({
 					failed:
 						(table &&
 							typeof asked === 'string' &&
-							retryableRows(table, asked, ALL_LANGUAGES)?.rows.length) ||
+							retryableRows(table, asked, allTranslators())?.rows.length) ||
 						0,
 				})
 			})

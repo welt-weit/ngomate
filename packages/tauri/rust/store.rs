@@ -18,6 +18,8 @@ pub enum Area {
     Skills,
     /// Skills started and not finished, as JSON, so they can be picked up again.
     SkillRuns,
+    /// Words in another language, as the .po files translators work in: the app reads them as they are.
+    Languages,
 }
 
 impl Area {
@@ -31,6 +33,7 @@ impl Area {
             "tasks" => Ok(Area::Tasks),
             "skills" => Ok(Area::Skills),
             "skill-runs" => Ok(Area::SkillRuns),
+            "languages" => Ok(Area::Languages),
             _ => Err(Error::msg(format!("Unknown storage area {name}"))),
         }
     }
@@ -44,12 +47,14 @@ impl Area {
             Area::Tasks => "tasks",
             Area::Skills => "skills",
             Area::SkillRuns => "skill-runs",
+            Area::Languages => "languages",
         }
     }
 
     fn extension(self) -> &'static str {
         match self {
             Area::Memory | Area::Jobs | Area::Tasks | Area::Skills => "md",
+            Area::Languages => "po",
             _ => "json",
         }
     }
@@ -143,8 +148,14 @@ pub fn read(root: &Path, area: Area, name: &str) -> Result<Option<String>> {
     }
 }
 
+/// A whole language is some 170 KB; far more is not one.
+const LANGUAGE_MAX_BYTES: usize = 1_000_000;
+
 /// Written to a side file and renamed, so a crash mid-save cannot leave half a note.
 pub fn write(root: &Path, area: Area, name: &str, text: &str) -> Result<()> {
+    if matches!(area, Area::Languages) && text.len() > LANGUAGE_MAX_BYTES {
+        return Err(Error::msg("That language file is too big."));
+    }
     let path = file_path(root, area, name)?;
     let folder = root.join(area.folder());
     std::fs::create_dir_all(&folder)?;
@@ -249,6 +260,16 @@ mod tests {
         assert_eq!(list(dir.path(), Area::SkillRuns).unwrap().len(), 1);
         assert_eq!(list(dir.path(), Area::Tasks).unwrap().len(), 0);
         assert!(write(dir.path(), Area::Skills, "../escape", "x").is_err());
+    }
+
+    #[test]
+    fn keeps_a_language_as_the_po_file_a_translator_works_in() {
+        let dir = tempfile::tempdir().unwrap();
+        write(dir.path(), Area::Languages, "pt-BR", "msgid \"\"\nmsgstr \"\"\n").unwrap();
+        assert!(dir.path().join("languages/pt-BR.po").exists());
+        assert_eq!(list(dir.path(), Area::Languages).unwrap().len(), 1);
+        assert!(write(dir.path(), Area::Languages, "../escape", "x").is_err());
+        assert!(write(dir.path(), Area::Languages, "sw", &"x".repeat(1_000_001)).is_err());
     }
 
     #[test]

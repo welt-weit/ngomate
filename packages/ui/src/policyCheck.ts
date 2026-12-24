@@ -491,10 +491,20 @@ export function composerStatus(
  * What in typed text looks like it identifies a person: an email address or a phone number. Only ever a
  * warning: it cannot see names, and what it finds may not be personal. Nothing is sent to find it.
  */
-export function looksPersonal(text: string): string[] {
+export type PersonalKind = 'email' | 'phone'
+
+/** What in a text looks like it says who someone is, as kinds a screen can choose its words by. */
+export function personalKinds(text: string): PersonalKind[] {
 	const kinds = new Set(findIdentifiers([text]).map((each) => each.kind))
 	return [
-		...(kinds.has('email') ? ['an email address'] : []),
-		...(kinds.has('phone') ? ['a phone number'] : []),
+		...(kinds.has('email') ? ['email' as const] : []),
+		...(kinds.has('phone') ? ['phone' as const] : []),
 	]
+}
+
+/** The same, said in English for a line of text. */
+export function looksPersonal(text: string): string[] {
+	return personalKinds(text).map((kind) =>
+		kind === 'email' ? 'an email address' : 'a phone number',
+	)
 }

@@ -261,7 +261,7 @@ export function programTransport(id: string, command: string, args: string[]): T
 const TASK_FILE_MAX_BYTES = 200_000
 
 /** Files of one kind in the app's own folder, as text, one per id. */
-function textFiles(area: string): TextFileStore {
+function textFiles(area: string, maxBytes = TASK_FILE_MAX_BYTES): TextFileStore {
 	return {
 		async list() {
 			const entries = await call<Entry[]>('store_list', { area })
@@ -270,7 +270,7 @@ function textFiles(area: string): TextFileStore {
 				entries.map(async (entry) => ({
 					id: entry.name,
 					text:
-						entry.bytes > TASK_FILE_MAX_BYTES
+						entry.bytes > maxBytes
 							? ''
 							: await call<string | null>('store_read', { area, name: entry.name }).catch(() => ''),
 				})),
@@ -289,6 +289,9 @@ const ownTasks: OwnTaskStore = textFiles('tasks')
 /** Skills the person made or took in, and runs not yet finished. */
 const ownSkills = textFiles('skills')
 const skillRuns = textFiles('skill-runs')
+/** Languages a person added: one .po file each, in the folder the app keeps for them. */
+// A whole language is some 170 KB of text, so these may be bigger than a task. Same limit as the ui's LANGUAGE_FILE_MAX_BYTES.
+const languages = textFiles('languages', 1_000_000)
 
 /** Everything the interface needs from a Tauri window with the plugin installed. */
 export function createTauriHost(options: {
@@ -303,6 +306,7 @@ export function createTauriHost(options: {
 		ownTasks,
 		ownSkills,
 		skillRuns,
+		languages,
 		voice,
 		files,
 		wake,
