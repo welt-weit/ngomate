@@ -120,5 +120,7 @@ describe('writing a pack', () => {
 		expect(() => packFiles({ ...pack.manifest, id: 'a\nlicense: X' }, pack.skills)).toThrow(
 			/needs a name/,
 		)
+		// A Windows computer cannot keep a folder called con.
+		expect(() => packFiles({ ...pack.manifest, id: 'con' }, pack.skills)).toThrow(/needs a name/)
 	})
 })

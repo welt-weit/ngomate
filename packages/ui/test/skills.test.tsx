@@ -533,6 +533,16 @@ instructions: Write a warm two-line thank-you.
 			)
 		})
 
+		it('says so when no folder is chosen to save the pack in', async () => {
+			const host = createFakeHost({ ownSkills: { 'thank-donors': FOREIGN } })
+			if (!host.files) throw new Error('no files')
+			host.files.chooseFolder = async () => null
+			render(<NgomateApp host={{ ...host, skills: [BUDGET] }} />)
+			await userEvent.click(await screen.findByRole('button', { name: 'Export a pack' }))
+			await userEvent.click(screen.getByRole('button', { name: 'Choose where to save it' }))
+			expect(await screen.findByText('No folder was chosen, so nothing was saved.')).toBeTruthy()
+		})
+
 		it('says how far it got when a skill in the pack cannot be saved', async () => {
 			const host = createFakeHost()
 			const write = host.ownSkills?.write

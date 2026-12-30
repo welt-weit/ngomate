@@ -1696,6 +1696,8 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Skills to put in the pack': 'Fähigkeiten für das Paket',
 		'Tick at least one skill to put in the pack.':
 			'Wähle mindestens eine Fähigkeit für das Paket aus.',
+		'No folder was chosen, so nothing was saved.':
+			'Es wurde kein Ordner gewählt, also wurde nichts gespeichert.',
 	},
 	es: {
 		Copy: 'Copiar',
@@ -3381,6 +3383,8 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Skills to put in the pack': 'Habilidades para poner en el paquete',
 		'Tick at least one skill to put in the pack.':
 			'Marca al menos una habilidad para poner en el paquete.',
+		'No folder was chosen, so nothing was saved.':
+			'No se eligió ninguna carpeta, así que no se guardó nada.',
 	},
 	fr: {
 		Copy: 'Copier',
@@ -5081,6 +5085,8 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Skills to put in the pack': 'Compétences à mettre dans le pack',
 		'Tick at least one skill to put in the pack.':
 			'Cochez au moins une compétence à mettre dans le pack.',
+		'No folder was chosen, so nothing was saved.':
+			'Aucun dossier n’a été choisi, rien n’a donc été enregistré.',
 	},
 	pt: {
 		Copy: 'Copiar',
@@ -6764,6 +6770,8 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Skills to put in the pack': 'Habilidades para pôr no pacote',
 		'Tick at least one skill to put in the pack.':
 			'Marque pelo menos uma habilidade para pôr no pacote.',
+		'No folder was chosen, so nothing was saved.':
+			'Nenhuma pasta foi escolhida, então nada foi salvo.',
 	},
 }
 

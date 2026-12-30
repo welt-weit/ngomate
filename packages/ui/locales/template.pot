@@ -4878,3 +4878,7 @@ msgstr ""
 #: SkillRun.tsx
 msgid "Tick at least one skill to put in the pack."
 msgstr ""
+
+#: SkillRun.tsx
+msgid "No folder was chosen, so nothing was saved."
+msgstr ""

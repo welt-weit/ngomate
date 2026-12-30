@@ -768,7 +768,10 @@ function ExportPack({
 			)
 			// The pack is checked before the person is asked where to put it.
 			const folder = await host.files?.chooseFolder()
-			if (!folder) return
+			if (!folder) {
+				setProblem(t('No folder was chosen, so nothing was saved.'))
+				return
+			}
 			const name = (await host.files?.writeFolder?.(folder, id.trim(), files)) ?? id.trim()
 			setDone(t('Saved the folder {name}. Give it to someone, or put it on a USB stick.', { name }))
 		} catch (error) {

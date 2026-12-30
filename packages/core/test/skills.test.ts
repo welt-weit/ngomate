@@ -495,3 +495,12 @@ describe('the write step', () => {
 		}
 	})
 })
+
+describe('a skill name is a folder name', () => {
+	it('is refused when a Windows computer keeps it for itself', () => {
+		for (const name of ['con', 'nul', 'com1', 'lpt9']) {
+			expect(() => parseSkillFile(`---\nname: ${name}\ndescription: "x"\n---\n`)).toThrow(/Windows/)
+		}
+		expect(parseSkillFile('---\nname: console\ndescription: "x"\n---\n').id).toBe('console')
+	})
+})

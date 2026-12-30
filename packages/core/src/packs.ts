@@ -1,4 +1,4 @@
-import { type SkillFile, parseSkillFile, readHeader } from './skills.js'
+import { type SkillFile, isFolderName, parseSkillFile, readHeader } from './skills.js'
 
 /**
  * A pack is a folder a person can read before they add it: `PACK.md` and the skills it brings, each in
@@ -30,8 +30,6 @@ export interface Pack {
 }
 
 export const PACK_LIMITS = { skills: 30, fileBytes: 100_000, totalBytes: 1_000_000, files: 500 }
-
-const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
 /** Folders a later version may give a meaning to. Until then a pack that has one is refused, not half read. */
 const LATER = ['sources', 'screens', 'connectors']
@@ -66,7 +64,7 @@ export function readPack(files: { path: string; text: string }[]): Pack {
 
 	const header = readHeader(inside.find((file) => file.rest === 'PACK.md')?.text ?? '', 'PACK.md')
 	const id = header.top.get('name')
-	if (!id || id.length > 64 || !NAME.test(id))
+	if (!id || !isFolderName(id))
 		throw new Error('PACK.md needs a name: lower case letters, digits and single hyphens.')
 	const description = header.top.get('description')
 	if (!description) throw new Error('PACK.md needs a description.')
@@ -117,7 +115,7 @@ export function packFiles(
 	manifest: Omit<PackManifest, 'notes'> & { notes?: string },
 	skills: PackSkill[],
 ): { path: string; text: string }[] {
-	if (!NAME.test(manifest.id) || manifest.id.length > 64)
+	if (!isFolderName(manifest.id))
 		throw new Error('PACK.md needs a name: lower case letters, digits and single hyphens.')
 	const meta = [
 		['title', manifest.title],

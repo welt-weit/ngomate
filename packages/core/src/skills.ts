@@ -161,6 +161,10 @@ function fieldsOf(block: string): Map<string, string> {
 
 /** The name an Agent Skills folder may have, which is also the skill's id. */
 const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/
+/** A name is a folder on someone's disk, and a Windows computer cannot keep a folder called con, nul or com1. */
+const DEVICE = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/
+export const isFolderName = (name: string) =>
+	name.length <= 64 && NAME.test(name) && !DEVICE.test(name)
 const humanize = (name: string) => {
 	const spaced = name.replace(/-/g, ' ')
 	return spaced.charAt(0).toUpperCase() + spaced.slice(1)
@@ -172,8 +176,10 @@ export function parseSkillFile(source: string): SkillFile {
 	const { top, metadata } = headerOf(match[1] as string)
 	const name = top.get('name')
 	if (!name) throw new Error('A skill file needs name')
-	if (name.length > 64 || !NAME.test(name)) {
-		throw new Error(`The name ${name} is lower case letters, digits and single hyphens, up to 64`)
+	if (!isFolderName(name)) {
+		throw new Error(
+			`The name ${name} is lower case letters, digits and single hyphens, up to 64, and not a name a Windows computer keeps for itself`,
+		)
 	}
 	const description = top.get('description')
 	if (!description) throw new Error('A skill file needs description')

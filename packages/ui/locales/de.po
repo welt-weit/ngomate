@@ -6150,3 +6150,8 @@ msgstr "Fähigkeiten für das Paket"
 #, fuzzy
 msgid "Tick at least one skill to put in the pack."
 msgstr "Wähle mindestens eine Fähigkeit für das Paket aus."
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "No folder was chosen, so nothing was saved."
+msgstr "Es wurde kein Ordner gewählt, also wurde nichts gespeichert."
