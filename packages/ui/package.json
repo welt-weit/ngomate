@@ -15,7 +15,10 @@
 		"./styles.css": "./src/styles.css",
 		"./default-theme.css": "./src/default-theme.css"
 	},
-	"files": ["dist", "src"],
+	"files": [
+		"dist",
+		"src"
+	],
 	"scripts": {
 		"build": "tsc -p tsconfig.build.json",
 		"typecheck": "tsc --noEmit",
@@ -50,6 +53,6 @@
 		"react-dom": "^18.3.1",
 		"storybook": "^10.6.5",
 		"typescript": "~5.7.0",
-		"vite": "^8.0.0"
+		"vite": "^8.4.6"
 	}
 }
