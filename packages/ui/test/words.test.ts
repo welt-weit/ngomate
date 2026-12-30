@@ -11,6 +11,7 @@ import {
 	welcomeLanguage,
 	wordsFor,
 } from '../src/words/index.js'
+import { SAFETY_SENTENCES } from '../src/words/protected.js'
 
 const source = (name: string) => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8')
 
@@ -76,6 +77,14 @@ function shippedSkills() {
 		.filter((entry) => entry.isDirectory())
 		.map((entry) => parseSkillFile(readFileSync(new URL(`${entry.name}/SKILL.md`, folder), 'utf8')))
 }
+
+describe('the safety sentences', () => {
+	it('keeps a list of safety sentences that all still exist as sentences of the app', () => {
+		const template = readFileSync(new URL('../locales/template.pot', import.meta.url), 'utf8')
+		for (const sentence of SAFETY_SENTENCES)
+			expect(template, sentence).toContain(`msgid "${sentence.replace(/"/g, '\\"')}"`)
+	})
+})
 
 describe('the welcome screens in other languages', () => {
 	it('have every sentence in every language offered', () => {

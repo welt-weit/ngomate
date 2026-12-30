@@ -4786,3 +4786,19 @@ msgstr ""
 #: useAddLanguage.tsx
 msgid "This file could not be read. Check that it is a .po file saved as UTF-8 text."
 msgstr ""
+
+#: useAddLanguage.tsx
+msgid "Made by {author}."
+msgstr ""
+
+#: useAddLanguage.tsx
+msgid "Licence: {license}."
+msgstr ""
+
+#: useAddLanguage.tsx
+msgid "Read by {reviewer}."
+msgstr ""
+
+#: useAddLanguage.tsx
+msgid "Not read by a native speaker yet."
+msgstr ""

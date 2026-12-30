@@ -1664,6 +1664,11 @@ export const GENERATED: Record<string, Record<string, string>> = {
 			'Diese Datei enthält keine Übersetzungen, die ich verwenden kann. Übersetze zuerst einige Zeilen: leere Zeilen werden übersprungen.',
 		'This file could not be read. Check that it is a .po file saved as UTF-8 text.':
 			'Diese Datei konnte nicht gelesen werden. Prüfe, ob es eine .po-Datei ist, die als UTF-8-Text gespeichert wurde.',
+		'Made by {author}.': 'Erstellt von {author}.',
+		'Licence: {license}.': 'Lizenz: {license}.',
+		'Read by {reviewer}.': 'Gelesen von {reviewer}.',
+		'Not read by a native speaker yet.':
+			'Noch nicht von einer Person mit dieser Muttersprache gelesen.',
 	},
 	es: {
 		Copy: 'Copiar',
@@ -3318,6 +3323,10 @@ export const GENERATED: Record<string, Record<string, string>> = {
 			'Este archivo no tiene traducciones que yo pueda usar. Traduce primero algunas líneas: las líneas que dejes vacías se omiten.',
 		'This file could not be read. Check that it is a .po file saved as UTF-8 text.':
 			'No se pudo leer este archivo. Comprueba que sea un archivo .po guardado como texto UTF-8.',
+		'Made by {author}.': 'Hecho por {author}.',
+		'Licence: {license}.': 'Licencia: {license}.',
+		'Read by {reviewer}.': 'Revisado por {reviewer}.',
+		'Not read by a native speaker yet.': 'Todavía no lo ha leído una persona nativa.',
 	},
 	fr: {
 		Copy: 'Copier',
@@ -4987,6 +4996,10 @@ export const GENERATED: Record<string, Record<string, string>> = {
 			'Ce fichier ne contient aucune traduction que je puisse utiliser. Traduisez d’abord quelques lignes : les lignes laissées vides sont ignorées.',
 		'This file could not be read. Check that it is a .po file saved as UTF-8 text.':
 			'Ce fichier n’a pas pu être lu. Vérifiez qu’il s’agit d’un fichier .po enregistré en texte UTF-8.',
+		'Made by {author}.': 'Réalisé par {author}.',
+		'Licence: {license}.': 'Licence : {license}.',
+		'Read by {reviewer}.': 'Relu par {reviewer}.',
+		'Not read by a native speaker yet.': 'Pas encore relu par un locuteur natif.',
 	},
 	pt: {
 		Copy: 'Copiar',
@@ -6639,6 +6652,10 @@ export const GENERATED: Record<string, Record<string, string>> = {
 			'Este arquivo não tem traduções que eu possa usar. Traduza primeiro algumas linhas: as linhas deixadas vazias são ignoradas.',
 		'This file could not be read. Check that it is a .po file saved as UTF-8 text.':
 			'Não foi possível ler este arquivo. Verifique se é um arquivo .po salvo como texto UTF-8.',
+		'Made by {author}.': 'Feito por {author}.',
+		'Licence: {license}.': 'Licença: {license}.',
+		'Read by {reviewer}.': 'Lido por {reviewer}.',
+		'Not read by a native speaker yet.': 'Ainda não foi lido por uma pessoa nativa.',
 	},
 }
 

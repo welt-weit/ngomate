@@ -171,6 +171,49 @@ describe('a language dropped in as a .po file', () => {
 		expect(WELCOME_LANGUAGES.find((each) => each.code === 'sw')?.dir).toBeUndefined()
 	})
 
+	it('reads who made a file, under what licence, and who has read it', () => {
+		const pack = readLanguagePack(
+			'sw',
+			[
+				'msgid ""',
+				'msgstr ""',
+				'"Language: sw\\n"',
+				'"X-Author: Amina Juma\\n"',
+				'"X-License: CC0-1.0\\n"',
+				'"X-Reviewed-By: Baraka Mwangi\\n"',
+				'',
+				'msgid "Jobs"',
+				'msgstr "Kazi"',
+			].join('\n'),
+		)
+		expect(pack?.credit).toEqual({
+			author: 'Amina Juma',
+			license: 'CC0-1.0',
+			reviewedBy: 'Baraka Mwangi',
+		})
+		expect(readLanguagePack('sw', PACK)?.credit).toEqual({})
+		const long = readLanguagePack(
+			'sw',
+			`msgid ""\nmsgstr "X-Author: ${'x'.repeat(200)}\\n"\n\nmsgid "Jobs"\nmsgstr "Kazi"`,
+		)
+		expect(long?.credit.author?.length).toBe(80)
+	})
+
+	it('never lets a file replace what the app says about leaving the computer', () => {
+		const send = wordsFor('de')('Send')
+		expect(send).not.toBe('Send')
+		addLanguage({ code: 'de', label: 'Deutsch' }, { Send: 'Speichern', Copy: 'Zzz-mended' })
+		expect(wordsFor('de')('Send')).toBe(send)
+		expect(wordsFor('de')('Copy')).toBe('Zzz-mended')
+		// A regional file sits on its language's words for these too.
+		addLanguage({ code: 'pt-BR', label: 'Português (Brasil)' }, { Send: 'Salvar' })
+		expect(wordsFor('pt-BR')('Send')).toBe(wordsFor('pt')('Send'))
+		// A language the app has no words for takes them from its file.
+		addLanguage({ code: 'sw', label: 'Kiswahili' }, { Send: 'Tuma' })
+		expect(wordsFor('sw')('Send')).toBe('Tuma')
+		addLanguage({ code: 'de', label: 'Deutsch' }, {})
+	})
+
 	it('is seen when text is read in every language, also one added after the app started', () => {
 		expect(allTranslators().some((say) => say('Jobs') === 'Kazi')).toBe(false)
 		addLanguage({ code: 'sw', label: 'Kiswahili' }, { Jobs: 'Kazi' })
@@ -282,6 +325,24 @@ describe('a language dropped in as a .po file', () => {
 			await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/Kiswahili/))
 		})
 
+		it('says who made a file and that nobody has read it, or who has', async () => {
+			const { view } = setup()
+			const credited = PACK.replace(
+				'"X-Native-Name: Kiswahili\\n"',
+				'"X-Native-Name: Kiswahili\\n"\n"X-Author: Amina Juma\\n"\n"X-License: CC0-1.0\\n"',
+			)
+			await choose(view, fileOf(credited, 'sw.po'))
+			await waitFor(() =>
+				expect(screen.getByRole('status').textContent).toMatch(
+					/Made by Amina Juma\. Licence: CC0-1\.0\. Not read by a native speaker yet\./,
+				),
+			)
+			await choose(view, fileOf(credited.replace('X-License', 'X-Reviewed-By'), 'sw.po'))
+			await waitFor(() =>
+				expect(screen.getByRole('status').textContent).toMatch(/Read by CC0-1\.0\./),
+			)
+		})
+
 		it('waits for one file before it takes another', async () => {
 			const host = createFakeHost({ settings: {} })
 			let finish: () => void = () => {}
@@ -341,7 +402,7 @@ describe('a language dropped in as a .po file', () => {
 					host={host}
 					settings={{ model: null, addons: [] }}
 					onChange={() => {}}
-					onAddLanguage={async () => ({ ok: true, name: 'Kiswahili' })}
+					onAddLanguage={async () => ({ ok: true, name: 'Kiswahili', credit: {} })}
 				/>,
 			)
 			expect(screen.getByRole('button', { name: 'Add a language' })).toBeTruthy()

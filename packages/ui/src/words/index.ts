@@ -1,4 +1,5 @@
 import { GENERATED, LANGUAGES } from './generated.js'
+import { SAFETY_SENTENCES } from './protected.js'
 
 /**
  * The interface in the person's language. The English sentence is the key, so a missing one shows in
@@ -81,10 +82,16 @@ export function addLanguage(language: WelcomeLanguage, words: Record<string, str
 			label: language.label === language.code ? own.label : language.label,
 		}
 	}
-	const merged = {
-		...(Object.hasOwn(BUILT_IN, language.code) ? BUILT_IN[language.code] : {}),
-		...words,
-	}
+	const own = Object.hasOwn(BUILT_IN, language.code) ? BUILT_IN[language.code] : undefined
+	const merged = { ...own, ...words }
+	// What the app already says in this language (or in the language a regional one sits on) about
+	// leaving the computer stays as it is: a file from outside is not read by anyone we know.
+	const theirs = own ?? BUILT_IN[language.code.split('-')[0] as string]
+	if (theirs)
+		for (const sentence of SAFETY_SENTENCES) {
+			const kept = theirs[sentence]
+			if (kept !== undefined) merged[sentence] = kept
+		}
 	TABLES[language.code] = merged
 	translators.set(language.code, make(language.code))
 }

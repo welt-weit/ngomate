@@ -30,7 +30,7 @@ A few words you will meet:
    account for that; if you cannot make one, ask the person who gave you the app to send it for you. The
    project does not take pull requests for now.
 
-Three header lines help. In Poedit they are under *Catalog → Properties → Custom headers*; in any text editor
+Header lines help. In Poedit they are under *Catalog → Properties → Custom headers*; in any text editor
 they are lines near the top of the file:
 
 - `X-Native-Name:` the name of the language in its own words, such as `Kiswahili`. Without it the list shows only
@@ -38,9 +38,10 @@ they are lines near the top of the file:
 - `X-Direction: rtl` for a language written from right to left, such as Arabic or Urdu. Without it the app is
   laid out left to right.
 - `Language:` the code, if the file name does not say it (`messages.po`).
+- `X-Author:` your name or your group's, `X-License:` the licence you give the file (we ask for `CC0-1.0` or `MIT`, so it can be built into the app), and `X-Reviewed-By:` the name of a native speaker who has read the whole file. After **Add a language** the app shows these, and says "Not read by a native speaker yet" when there is no reader.
 
 A file with the code of a built-in language (`de.po`) is laid over the built-in words, so you can mend a few
-lines and leave the rest. A regional file such as `pt-BR.po` only needs the lines that differ from `pt`. Lines
+lines and leave the rest. The exception is the wording of the cards that ask before something leaves the computer, the question before a tool changes something, and the names of the data classes: for a built-in language (and a regional file on top of it) those stay as the app has them, so a file from outside can never make "Send" say something else. If one of them is wrong, say so in an issue. A language the app has no words for yet takes these lines from your file. A regional file such as `pt-BR.po` only needs the lines that differ from `pt`. Lines
 left empty, and sentences whose placeholders differ from the English, show in English. A file may be up to
 1 MB.
 

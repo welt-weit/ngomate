@@ -859,7 +859,7 @@ function AppContent({
 			addLanguage(pack.language, pack.words)
 			setAddedLanguages((count) => count + 1)
 			patchSettings(() => ({ language: code }))
-			return { ok: true, name: pack.language.label }
+			return { ok: true, name: pack.language.label, credit: pack.credit }
 		},
 		[host, patchSettings],
 	)

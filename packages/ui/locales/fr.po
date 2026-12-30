@@ -6035,3 +6035,23 @@ msgstr "Ce fichier ne contient aucune traduction que je puisse utiliser. Traduis
 #, fuzzy
 msgid "This file could not be read. Check that it is a .po file saved as UTF-8 text."
 msgstr "Ce fichier n’a pas pu être lu. Vérifiez qu’il s’agit d’un fichier .po enregistré en texte UTF-8."
+
+#: useAddLanguage.tsx
+#, fuzzy
+msgid "Made by {author}."
+msgstr "Réalisé par {author}."
+
+#: useAddLanguage.tsx
+#, fuzzy
+msgid "Licence: {license}."
+msgstr "Licence : {license}."
+
+#: useAddLanguage.tsx
+#, fuzzy
+msgid "Read by {reviewer}."
+msgstr "Relu par {reviewer}."
+
+#: useAddLanguage.tsx
+#, fuzzy
+msgid "Not read by a native speaker yet."
+msgstr "Pas encore relu par un locuteur natif."

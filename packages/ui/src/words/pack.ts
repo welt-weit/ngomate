@@ -38,12 +38,12 @@ function parsePo(text: string): { header: string; words: Record<string, string> 
 }
 
 /** A name for the list: one line, no control or direction-changing characters, not longer than a name is. */
-const cleanName = (name: string) =>
+const cleanName = (name: string, longest = 40) =>
 	name
 		// Joiners (U+200C, U+200D) stay: Persian and Indic names are spelled with them.
 		.replace(/[\p{Cc}\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/gu, '')
 		.trim()
-		.slice(0, 40)
+		.slice(0, longest)
 
 /**
  * A language a person dropped in as a gettext file, read as it is: the words it has a translation for, and
@@ -53,13 +53,33 @@ const cleanName = (name: string) =>
 export function readLanguagePack(
 	code: string,
 	text: string,
-): { language: WelcomeLanguage; words: Record<string, string> } | null {
+): { language: WelcomeLanguage; words: Record<string, string>; credit: LanguageCredit } | null {
 	if (canonicalCode(code) !== code) return null
 	const { header, words } = parsePo(text)
 	if (!Object.keys(words).length) return null
 	const label = cleanName(/^X-Native-Name: (.+)$/m.exec(header)?.[1] ?? '') || code
 	const dir = /^X-Direction: rtl$/m.test(header) ? ('rtl' as const) : undefined
-	return { language: { code, label, ...(dir ? { dir } : {}) }, words }
+	return { language: { code, label, ...(dir ? { dir } : {}) }, words, credit: creditOf(header) }
+}
+
+/** Who made a language file, under what licence, and who has read it: what its header says, as lines. */
+export type LanguageCredit = { author?: string; license?: string; reviewedBy?: string }
+
+const CREDIT_MAX = 80
+
+const creditOf = (header: string): LanguageCredit => {
+	const line = (field: string) => {
+		const value = new RegExp(`^${field}: (.+)$`, 'm').exec(header)?.[1] ?? ''
+		return cleanName(value, CREDIT_MAX) || undefined
+	}
+	const author = line('X-Author')
+	const license = line('X-License')
+	const reviewedBy = line('X-Reviewed-By')
+	return {
+		...(author ? { author } : {}),
+		...(license ? { license } : {}),
+		...(reviewedBy ? { reviewedBy } : {}),
+	}
 }
 
 /**
@@ -91,5 +111,5 @@ export const LANGUAGE_FILE_MAX_BYTES = 1_000_000
 
 /** What came of a chosen file; the screen says it in the person's language. */
 export type LanguageFileResult =
-	| { ok: true; name: string }
+	| { ok: true; name: string; credit: LanguageCredit }
 	| { ok: false; problem: 'big' | 'code' | 'words' | 'read' | 'save' }
