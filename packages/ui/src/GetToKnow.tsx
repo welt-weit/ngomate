@@ -5,6 +5,7 @@ import {
 	PROFILE_NOTE,
 	QUESTIONS,
 	REST,
+	type Upkeep,
 	aboutText,
 	fileText,
 	firstThings,
@@ -13,6 +14,7 @@ import {
 	pageParts,
 	readAbout,
 	toldOn,
+	upkeepOf,
 } from './about.js'
 import { type Fact, proposeFacts, withFacts } from './facts.js'
 import { formatBytes } from './format.js'
@@ -51,6 +53,7 @@ export function useGetToKnow(
 	const [step, setStep] = useState<Step>({ at: 'closed' })
 	// Null until looked, so the invitation never flashes before a note that is there.
 	const [known, setKnown] = useState<boolean | null>(null)
+	const [upkeep, setUpkeep] = useState<Upkeep | null>(null)
 	const [problem, setProblem] = useState<string | null>(null)
 	const [items, setItems] = useState<Material[]>([])
 	const [reading, setReading] = useState<string | null>(null)
@@ -79,7 +82,11 @@ export function useGetToKnow(
 		let current = true
 		host.memory
 			.read(PROFILE_NOTE)
-			.then((text) => current && setKnown(text !== null))
+			.then((text) => {
+				if (!current) return
+				setKnown(text !== null)
+				setUpkeep(text === null ? null : upkeepOf(text, new Date().toISOString().slice(0, 10)))
+			})
 			.catch(() => current && setKnown(false))
 		return () => {
 			current = false
@@ -304,7 +311,9 @@ export function useGetToKnow(
 			}
 			const yes = ticked.filter((fact) => items.includes(fact.item))
 			const about = withFacts(step.about, yes, today, ui)
-			await host.memory.write(PROFILE_NOTE, aboutText(about, today, ui))
+			const written = aboutText(about, today, ui)
+			await host.memory.write(PROFILE_NOTE, written)
+			setUpkeep(upkeepOf(written, today))
 			setKnown(true)
 			setStep({ at: 'done', about, shown: items.length })
 		} catch (err) {
@@ -315,6 +324,7 @@ export function useGetToKnow(
 	return {
 		step,
 		known,
+		upkeep,
 		problem,
 		items,
 		reading,
@@ -399,7 +409,7 @@ export function GetToKnow({
 	onStart: (text: string) => void
 }) {
 	const { Button, Select, TextArea } = usePrimitives()
-	const { step, known, problem } = knowing
+	const { step, known, upkeep, problem } = knowing
 	const column = useRef<HTMLElement>(null)
 	// A card taller than the window must open at its title, not where the last one was scrolled to.
 	useEffect(() => {
@@ -495,6 +505,13 @@ export function GetToKnow({
 			return (
 				<div className="ngm-about-link">
 					{alert}
+					{known &&
+						upkeep &&
+						upkeepLines(upkeep, ui).map((line) => (
+							<p key={line} className="ngm-muted">
+								{line}
+							</p>
+						))}
 					<Button variant="quiet" onClick={() => void knowing.start()}>
 						{ui(known ? 'Change what I know about your work' : 'Tell me about your work')}
 					</Button>
@@ -947,4 +964,25 @@ export function GetToKnow({
 			)}
 		</section>
 	)
+}
+
+/** What needs a look in what the app knows, as short lines: what is missing, what is old, how long ago it was told. */
+function upkeepLines(upkeep: Upkeep, ui: Translate): string[] {
+	const names = (ids: string[]) =>
+		QUESTIONS.filter((each) => ids.includes(each.id))
+			.map((each) => ui(each.heading))
+			.join(', ')
+	return [
+		upkeep.missing.length ? ui('Not told yet: {parts}', { parts: names(upkeep.missing) }) : '',
+		upkeep.old.length
+			? ui('A fact from a document is over a year old, worth checking: {parts}', {
+					parts: names(upkeep.old),
+				})
+			: '',
+		upkeep.staleDays !== null
+			? ui('It is over {months} months since you last told me anything.', {
+					months: Math.floor(upkeep.staleDays / 30),
+				})
+			: '',
+	].filter(Boolean)
 }

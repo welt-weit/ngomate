@@ -208,3 +208,41 @@ export function firstThings({ answers }: About, t: Translate = english): string[
 	]
 	return things.flatMap(([id, thing]) => (answers[id]?.trim() ? [t(thing)] : [])).slice(0, 3)
 }
+
+const DAY = 86_400_000
+const FACT_DATE = /,\s*(\d{4}-\d{2}-\d{2})\)\s*$/
+/** A fact taken from a document is worth looking at again after a year, the whole note after half of one. */
+export const OLD_FACT_DAYS = 365
+export const OLD_NOTE_DAYS = 180
+
+export type Upkeep = {
+	/** Questions nothing was told for. */
+	missing: string[]
+	/** Questions holding a fact from a document that is over a year old. */
+	old: string[]
+	/** Days since the note was last told, when that is long ago. */
+	staleDays: number | null
+}
+
+const daysBetween = (from: string, to: string) => {
+	const span = (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY
+	return Number.isFinite(span) ? Math.floor(span) : 0
+}
+
+/**
+ * What needs a look in the note: what was never told, facts whose date is old, and a note nobody has told
+ * anything for a long time. Worked out by code from the note, never guessed by the model.
+ */
+export function upkeepOf(text: string, today: string): Upkeep {
+	const { answers } = readAbout(text)
+	const missing = QUESTIONS.filter((each) => !answers[each.id]?.trim()).map((each) => each.id)
+	const old = QUESTIONS.filter((each) =>
+		(answers[each.id] ?? '').split('\n').some((line) => {
+			const date = FACT_DATE.exec(line)?.[1]
+			return date ? daysBetween(date, today) > OLD_FACT_DAYS : false
+		}),
+	).map((each) => each.id)
+	const told = toldOn(text)
+	const days = told ? daysBetween(told, today) : 0
+	return { missing, old, staleDays: days > OLD_NOTE_DAYS ? days : null }
+}

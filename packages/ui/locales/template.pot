@@ -4803,82 +4803,74 @@ msgstr ""
 msgid "Not read by a native speaker yet."
 msgstr ""
 
-#: SkillRun.tsx
 msgid "Add a pack"
 msgstr ""
 
-#: SkillRun.tsx
 msgid "Choose the folder of a pack of skills"
 msgstr ""
 
-#: SkillRun.tsx
 msgid "That folder is not a pack I can read."
 msgstr ""
 
-#: SkillRun.tsx
 msgid "Skills in this pack: {count}"
 msgstr ""
 
-#: SkillRun.tsx
 msgid "These already come with the app and are left out: {ids}."
 msgstr ""
 
-#: SkillRun.tsx
 msgid "Add this pack"
 msgstr ""
 
-#: SkillRun.tsx
 msgid "Export a pack"
 msgstr ""
 
-#: SkillRun.tsx
 msgid "Write some of your skills as a folder to give to someone"
 msgstr ""
 
-#: SkillRun.tsx
 msgid "Saved the folder {name}. Give it to someone, or put it on a USB stick."
 msgstr ""
 
-#: SkillRun.tsx
 msgid "Choose the skills to put in it. They are saved exactly as they are, in a new folder inside the one you pick."
 msgstr ""
 
-#: SkillRun.tsx
 msgid "Name of the pack: lower case letters, digits and hyphens"
 msgstr ""
 
-#: SkillRun.tsx
 msgid "Your name or your group (optional)"
 msgstr ""
 
-#: SkillRun.tsx
 msgid "The licence you give it (optional), such as CC0-1.0"
 msgstr ""
 
-#: SkillRun.tsx
 msgid "Choose where to save it"
 msgstr ""
 
-#: SkillRun.tsx
 msgid "That folder holds too many files."
 msgstr ""
 
-#: SkillRun.tsx
 msgid "These replace your own copies: {ids}."
 msgstr ""
 
-#: SkillRun.tsx
 msgid "Added {done} of {total} skills, then stopped at {id}. Try again to add the rest."
 msgstr ""
 
-#: SkillRun.tsx
 msgid "Skills to put in the pack"
 msgstr ""
 
-#: SkillRun.tsx
 msgid "Tick at least one skill to put in the pack."
 msgstr ""
 
-#: SkillRun.tsx
 msgid "No folder was chosen, so nothing was saved."
+msgstr ""
+
+#: GetToKnow.tsx
+msgid "Not told yet: {parts}"
+msgstr ""
+
+#: GetToKnow.tsx
+msgid "A fact from a document is over a year old, worth checking: {parts}"
+msgstr ""
+
+#: GetToKnow.tsx
+msgid "It is over {months} months since you last told me anything."
 msgstr ""

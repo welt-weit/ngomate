@@ -1698,6 +1698,11 @@ export const GENERATED: Record<string, Record<string, string>> = {
 			'Wähle mindestens eine Fähigkeit für das Paket aus.',
 		'No folder was chosen, so nothing was saved.':
 			'Es wurde kein Ordner gewählt, also wurde nichts gespeichert.',
+		'Not told yet: {parts}': 'Noch nicht erzählt: {parts}',
+		'A fact from a document is over a year old, worth checking: {parts}':
+			'Eine Angabe aus einem Dokument ist über ein Jahr alt und sollte geprüft werden: {parts}',
+		'It is over {months} months since you last told me anything.':
+			'Du hast mir seit über {months} Monaten nichts mehr erzählt.',
 	},
 	es: {
 		Copy: 'Copiar',
@@ -3385,6 +3390,11 @@ export const GENERATED: Record<string, Record<string, string>> = {
 			'Marca al menos una habilidad para poner en el paquete.',
 		'No folder was chosen, so nothing was saved.':
 			'No se eligió ninguna carpeta, así que no se guardó nada.',
+		'Not told yet: {parts}': 'Aún no me lo has contado: {parts}',
+		'A fact from a document is over a year old, worth checking: {parts}':
+			'Un dato de un documento tiene más de un año y conviene revisarlo: {parts}',
+		'It is over {months} months since you last told me anything.':
+			'Hace más de {months} meses que no me cuentas nada.',
 	},
 	fr: {
 		Copy: 'Copier',
@@ -5087,6 +5097,11 @@ export const GENERATED: Record<string, Record<string, string>> = {
 			'Cochez au moins une compétence à mettre dans le pack.',
 		'No folder was chosen, so nothing was saved.':
 			'Aucun dossier n’a été choisi, rien n’a donc été enregistré.',
+		'Not told yet: {parts}': 'Pas encore dit : {parts}',
+		'A fact from a document is over a year old, worth checking: {parts}':
+			'Une information tirée d’un document date de plus d’un an, à vérifier : {parts}',
+		'It is over {months} months since you last told me anything.':
+			'Cela fait plus de {months} mois que vous ne m’avez rien dit.',
 	},
 	pt: {
 		Copy: 'Copiar',
@@ -6772,6 +6787,11 @@ export const GENERATED: Record<string, Record<string, string>> = {
 			'Marque pelo menos uma habilidade para pôr no pacote.',
 		'No folder was chosen, so nothing was saved.':
 			'Nenhuma pasta foi escolhida, então nada foi salvo.',
+		'Not told yet: {parts}': 'Ainda não me contou: {parts}',
+		'A fact from a document is over a year old, worth checking: {parts}':
+			'Um dado de um documento tem mais de um ano e vale a pena conferir: {parts}',
+		'It is over {months} months since you last told me anything.':
+			'Faz mais de {months} meses que você não me conta nada.',
 	},
 }
 

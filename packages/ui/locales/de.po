@@ -6056,102 +6056,97 @@ msgstr "Gelesen von {reviewer}."
 msgid "Not read by a native speaker yet."
 msgstr "Noch nicht von einer Person mit dieser Muttersprache gelesen."
 
-#: SkillRun.tsx
 #, fuzzy
 msgid "Add a pack"
 msgstr "Ein Paket hinzufügen"
 
-#: SkillRun.tsx
 #, fuzzy
 msgid "Choose the folder of a pack of skills"
 msgstr "Den Ordner eines Pakets mit Fähigkeiten wählen"
 
-#: SkillRun.tsx
 #, fuzzy
 msgid "That folder is not a pack I can read."
 msgstr "Dieser Ordner ist kein Paket, das ich lesen kann."
 
-#: SkillRun.tsx
 #, fuzzy
 msgid "Skills in this pack: {count}"
 msgstr "Fähigkeiten in diesem Paket: {count}"
 
-#: SkillRun.tsx
 #, fuzzy
 msgid "These already come with the app and are left out: {ids}."
 msgstr "Diese gehören schon zur App und bleiben weg: {ids}."
 
-#: SkillRun.tsx
 #, fuzzy
 msgid "Add this pack"
 msgstr "Dieses Paket hinzufügen"
 
-#: SkillRun.tsx
 #, fuzzy
 msgid "Export a pack"
 msgstr "Ein Paket exportieren"
 
-#: SkillRun.tsx
 #, fuzzy
 msgid "Write some of your skills as a folder to give to someone"
 msgstr "Einige deiner Fähigkeiten als Ordner schreiben, um ihn weiterzugeben"
 
-#: SkillRun.tsx
 #, fuzzy
 msgid "Saved the folder {name}. Give it to someone, or put it on a USB stick."
 msgstr "Der Ordner {name} ist gespeichert. Gib ihn weiter oder leg ihn auf einen USB-Stick."
 
-#: SkillRun.tsx
 #, fuzzy
 msgid "Choose the skills to put in it. They are saved exactly as they are, in a new folder inside the one you pick."
 msgstr "Wähle die Fähigkeiten, die hinein sollen. Sie werden genau so gespeichert, wie sie sind, in einem neuen Ordner innerhalb des gewählten."
 
-#: SkillRun.tsx
 #, fuzzy
 msgid "Name of the pack: lower case letters, digits and hyphens"
 msgstr "Name des Pakets: Kleinbuchstaben, Ziffern und Bindestriche"
 
-#: SkillRun.tsx
 #, fuzzy
 msgid "Your name or your group (optional)"
 msgstr "Dein Name oder der deiner Gruppe (freiwillig)"
 
-#: SkillRun.tsx
 #, fuzzy
 msgid "The licence you give it (optional), such as CC0-1.0"
 msgstr "Die Lizenz, unter der du es weitergibst (freiwillig), zum Beispiel CC0-1.0"
 
-#: SkillRun.tsx
 #, fuzzy
 msgid "Choose where to save it"
 msgstr "Speicherort wählen"
 
-#: SkillRun.tsx
 #, fuzzy
 msgid "That folder holds too many files."
 msgstr "Dieser Ordner enthält zu viele Dateien."
 
-#: SkillRun.tsx
 #, fuzzy
 msgid "These replace your own copies: {ids}."
 msgstr "Diese ersetzen deine eigenen Kopien: {ids}."
 
-#: SkillRun.tsx
 #, fuzzy
 msgid "Added {done} of {total} skills, then stopped at {id}. Try again to add the rest."
 msgstr "{done} von {total} Fähigkeiten hinzugefügt, bei {id} habe ich aufgehört. Versuche es noch einmal, um den Rest hinzuzufügen."
 
-#: SkillRun.tsx
 #, fuzzy
 msgid "Skills to put in the pack"
 msgstr "Fähigkeiten für das Paket"
 
-#: SkillRun.tsx
 #, fuzzy
 msgid "Tick at least one skill to put in the pack."
 msgstr "Wähle mindestens eine Fähigkeit für das Paket aus."
 
-#: SkillRun.tsx
 #, fuzzy
 msgid "No folder was chosen, so nothing was saved."
 msgstr "Es wurde kein Ordner gewählt, also wurde nichts gespeichert."
+
+#: GetToKnow.tsx
+#, fuzzy
+msgid "Not told yet: {parts}"
+msgstr "Noch nicht erzählt: {parts}"
+
+#: GetToKnow.tsx
+#, fuzzy
+msgid "A fact from a document is over a year old, worth checking: {parts}"
+msgstr "Eine Angabe aus einem Dokument ist über ein Jahr alt und sollte geprüft werden: {parts}"
+
+#: GetToKnow.tsx
+#, fuzzy
+msgid "It is over {months} months since you last told me anything."
+msgstr "Du hast mir seit über {months} Monaten nichts mehr erzählt."

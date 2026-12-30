@@ -4,7 +4,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
 import { NgomateApp } from '../src/NgomateApp.js'
-import { aboutText, onePageText, readAbout } from '../src/about.js'
+import { aboutText, onePageText, readAbout, upkeepOf } from '../src/about.js'
 import { proposeFacts, readFacts, withFacts } from '../src/facts.js'
 import { material } from '../src/material.js'
 import { createFakeHost } from '../src/preview-host.js'
@@ -71,6 +71,37 @@ describe('getting to know the work', () => {
 		await userEvent.click(await screen.findByRole('button', { name: 'Not now' }))
 		await waitFor(async () => expect((await fresh.loadSettings()).aboutDismissed).toBe(true))
 		expect(screen.getByRole('button', { name: 'Tell me about your work' })).toBeTruthy()
+	})
+
+	it('works out from the note what is missing, what is old and how long ago it was told', () => {
+		const note = [
+			'# About our work',
+			'_Told by us, last on 2026-01-10_',
+			'## Our work',
+			'We run a water project.',
+			'## Our community',
+			'About 400 families. (from "Report", 2025-06-01)',
+			'## What we need',
+			'A second pump. (from "Plan", 2026-11-20)',
+		].join('\n')
+		const upkeep = upkeepOf(note, '2026-12-30')
+		expect(upkeep.old).toEqual(['community'])
+		expect(upkeep.missing).toEqual(['projects', 'challenges', 'people', 'partners'])
+		expect(upkeep.staleDays).toBe(354)
+		// Told recently and complete: nothing to look at.
+		const fresh = upkeepOf(
+			'# About our work\n_Told by us, last on 2026-12-20_\n## Our work\nSeeds.',
+			'2026-12-30',
+		)
+		expect(fresh.staleDays).toBeNull()
+		expect(fresh.old).toEqual([])
+	})
+
+	it('says what needs a look next to the way back to what is known', async () => {
+		const host = createFakeHost()
+		await host.memory.write(PROFILE_NOTE, '## Our work\nSeeds for farmers.')
+		render(<NgomateApp host={host} />)
+		expect(await screen.findByText(/Not told yet: .*What we need/)).toBeTruthy()
 	})
 
 	it('sends a file that says what it is, without the parts left out', async () => {
