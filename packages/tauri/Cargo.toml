@@ -27,7 +27,7 @@ hex = "0.4"
 hmac = "0.12"
 sysinfo = "0.37"
 keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
-pdf-extract = "0.9"
+pdf-extract = "0.12"
 percent-encoding = "2"
 zip = { version = "9", default-features = false, features = ["deflate"] }
 quick-xml = "0.38"
