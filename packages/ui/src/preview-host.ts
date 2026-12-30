@@ -249,6 +249,17 @@ export function memoryFiles(written: Map<string, string>): FilesHost {
 			written.set(`${folder}/${candidate}`, text)
 			return candidate
 		},
+		async writeFolder(folder, name, files) {
+			let candidate = name
+			for (
+				let n = 2;
+				[...written.keys()].some((key) => key.startsWith(`${folder}/${candidate}/`));
+				n++
+			)
+				candidate = `${name} (${n})`
+			for (const file of files) written.set(`${folder}/${candidate}/${file.path}`, file.text)
+			return candidate
+		},
 	}
 }
 

@@ -507,6 +507,32 @@ instructions: Write a warm two-line thank-you.
 			expect(await host.ownSkills?.list()).toEqual([{ id: 'thank-donors', text: FOREIGN }])
 		})
 
+		it("says which of the person's own skills it would replace", async () => {
+			const host = createFakeHost({ ownSkills: { 'thank-donors': FOREIGN } })
+			render(<NgomateApp host={{ ...host, skills: [BUDGET] }} />)
+			await choose([
+				file('field-basics/PACK.md', PACK('field-basics')),
+				file('field-basics/skills/thank-donors/SKILL.md', FOREIGN),
+			])
+			expect(await screen.findByText(/These replace your own copies: thank-donors/)).toBeTruthy()
+		})
+
+		it('is written as a folder of the skills that were chosen, exactly as they are', async () => {
+			const written = new Map<string, string>()
+			const host = createFakeHost({ ownSkills: { 'thank-donors': FOREIGN }, files: written })
+			render(<NgomateApp host={{ ...host, skills: [BUDGET] }} />)
+			await userEvent.click(await screen.findByRole('button', { name: 'Export a pack' }))
+			await userEvent.clear(screen.getByLabelText(/Name of the pack/))
+			await userEvent.type(screen.getByLabelText(/Name of the pack/), 'thanks')
+			await userEvent.type(screen.getByLabelText(/Your name or your group/), 'A friend')
+			await userEvent.click(screen.getByRole('button', { name: 'Choose where to save it' }))
+			expect(await screen.findByText(/Saved the folder thanks/)).toBeTruthy()
+			expect(written.get('/Made-up folder/thanks/skills/thank-donors/SKILL.md')).toBe(FOREIGN)
+			expect(written.get('/Made-up folder/thanks/PACK.md')).toMatch(
+				/name: thanks[\s\S]*author: "A friend"/,
+			)
+		})
+
 		it('leaves out a skill the app ships, says so, and refuses a folder that is not a pack', async () => {
 			const host = createFakeHost()
 			render(<NgomateApp host={{ ...host, skills: [BUDGET] }} />)

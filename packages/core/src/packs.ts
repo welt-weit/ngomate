@@ -29,7 +29,7 @@ export interface Pack {
 	skills: PackSkill[]
 }
 
-export const PACK_LIMITS = { skills: 30, fileBytes: 100_000, totalBytes: 1_000_000 }
+export const PACK_LIMITS = { skills: 30, fileBytes: 100_000, totalBytes: 1_000_000, files: 500 }
 
 const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
@@ -42,7 +42,10 @@ const LATER = ['sources', 'screens', 'connectors']
  */
 export function readPack(files: { path: string; text: string }[]): Pack {
 	const paths = files.map((file) => file.path.replace(/\\/g, '/'))
-	const root = paths.find((path) => /(^|\/)PACK\.md$/.test(path))
+	// The manifest nearest the top: a folder of examples inside a pack may carry a PACK.md of its own.
+	const root = paths
+		.filter((path) => /(^|\/)PACK\.md$/.test(path))
+		.sort((a, b) => a.split('/').length - b.split('/').length)[0]
 	if (root === undefined) throw new Error('There is no PACK.md in this folder.')
 	const prefix = root.slice(0, root.length - 'PACK.md'.length)
 	if (prefix.split('/').length > 2) throw new Error('PACK.md is nested too deep.')
@@ -101,4 +104,40 @@ export function readPack(files: { path: string; text: string }[]): Pack {
 	}
 	// Any other file is not read and not added: a pack is its manifest and its skills.
 	return { manifest, skills }
+}
+
+const quoted = (text: string) =>
+	`"${text.replace(/\s+/g, ' ').trim().replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
+
+/**
+ * The folder a pack is written as: `PACK.md` and each skill at `skills/<id>/SKILL.md`, as they were. Reads
+ * back with `readPack`; throws rather than write a pack that would not.
+ */
+export function packFiles(
+	manifest: Omit<PackManifest, 'notes'> & { notes?: string },
+	skills: PackSkill[],
+): { path: string; text: string }[] {
+	if (!NAME.test(manifest.id) || manifest.id.length > 64)
+		throw new Error('PACK.md needs a name: lower case letters, digits and single hyphens.')
+	const meta = [
+		['title', manifest.title],
+		['author', manifest.author],
+		['version', manifest.version],
+		['lang', manifest.lang],
+	].flatMap(([key, value]) => (value ? [`  ${key}: ${quoted(value)}`] : []))
+	const head = [
+		'---',
+		`name: ${manifest.id}`,
+		`description: ${quoted(manifest.description)}`,
+		...(manifest.license ? [`license: ${quoted(manifest.license)}`] : []),
+		'metadata:',
+		...meta,
+		'---',
+	]
+	const files = [
+		{ path: 'PACK.md', text: `${head.join('\n')}\n${manifest.notes ? `${manifest.notes}\n` : ''}` },
+		...skills.map(({ skill, text }) => ({ path: `skills/${skill.id}/SKILL.md`, text })),
+	]
+	readPack(files)
+	return files
 }

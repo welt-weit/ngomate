@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readPack } from '../src/packs.js'
+import { packFiles, readPack } from '../src/packs.js'
 
 const SKILL = (name: string) =>
 	`---\nname: ${name}\ndescription: "Say it simply."\nmetadata:\n  title: "Say it simply"\n---\nWrite it in everyday words.\n`
@@ -42,6 +42,14 @@ describe('a pack of skills', () => {
 		expect(bare.skills).toHaveLength(1)
 	})
 
+	it('takes the manifest nearest the top when a folder inside carries one too', () => {
+		const pack = readPack([
+			{ path: 'field-basics/examples/PACK.md', text: PACK.replace('field-basics', 'example') },
+			...folder(),
+		])
+		expect(pack.manifest.id).toBe('field-basics')
+	})
+
 	it('leaves other files out: a pack is its manifest and its skills', () => {
 		const pack = readPack(folder([{ path: 'field-basics/notes.txt', text: 'hello' }]))
 		expect(pack.skills).toHaveLength(1)
@@ -82,6 +90,35 @@ describe('a pack of skills', () => {
 		}))
 		expect(() => readPack([{ path: 'field-basics/PACK.md', text: PACK }, ...many])).toThrow(
 			/too many/,
+		)
+	})
+})
+
+describe('writing a pack', () => {
+	it('gives files that read back as the same pack', () => {
+		const pack = readPack(folder())
+		const files = packFiles({ ...pack.manifest, notes: 'A "quoted" note.' }, pack.skills)
+		expect(files.map((file) => file.path)).toEqual(['PACK.md', 'skills/say-it/SKILL.md'])
+		const back = readPack(files)
+		expect(back.manifest).toMatchObject({
+			id: 'field-basics',
+			title: 'Field basics',
+			author: 'Amina Juma',
+			license: 'CC0-1.0',
+			lang: 'sw',
+			notes: 'A "quoted" note.',
+		})
+		expect(back.skills[0]?.text).toBe(pack.skills[0]?.text)
+	})
+
+	it('refuses to write a pack that would not read back', () => {
+		const pack = readPack(folder())
+		expect(() => packFiles({ ...pack.manifest, id: 'Bad Name' }, pack.skills)).toThrow(
+			/needs a name/,
+		)
+		expect(() => packFiles(pack.manifest, [])).toThrow(/no skills/)
+		expect(() => packFiles({ ...pack.manifest, id: 'a\nlicense: X' }, pack.skills)).toThrow(
+			/needs a name/,
 		)
 	})
 })

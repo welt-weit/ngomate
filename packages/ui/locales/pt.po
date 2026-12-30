@@ -6085,3 +6085,53 @@ msgstr "Estas já vêm com o aplicativo e ficam de fora: {ids}."
 #, fuzzy
 msgid "Add this pack"
 msgstr "Adicionar este pacote"
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "Export a pack"
+msgstr "Exportar um pacote"
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "Write some of your skills as a folder to give to someone"
+msgstr "Gravar algumas das suas habilidades em uma pasta para dar a alguém"
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "Saved the folder {name}. Give it to someone, or put it on a USB stick."
+msgstr "A pasta {name} foi salva. Entregue a alguém ou coloque em um pen drive."
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "Choose the skills to put in it. They are saved exactly as they are, in a new folder inside the one you pick."
+msgstr "Escolha as habilidades que vão nele. Elas são salvas exatamente como estão, em uma pasta nova dentro da que você escolher."
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "Name of the pack: lower case letters, digits and hyphens"
+msgstr "Nome do pacote: letras minúsculas, dígitos e hifens"
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "Your name or your group (optional)"
+msgstr "Seu nome ou o do seu grupo (opcional)"
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "The licence you give it (optional), such as CC0-1.0"
+msgstr "A licença que você dá a ele (opcional), por exemplo CC0-1.0"
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "Choose where to save it"
+msgstr "Escolher onde salvar"
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "That folder holds too many files."
+msgstr "Essa pasta tem arquivos demais."
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "These replace your own copies: {ids}."
+msgstr "Estas substituem as suas próprias cópias: {ids}."

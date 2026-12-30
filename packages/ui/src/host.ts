@@ -77,6 +77,12 @@ export interface FilesHost {
 	chooseFolder(): Promise<string | null>
 	/** Writes a new file, never over one there: a taken name gets a number. Resolves to the name it got. */
 	writeNew(folder: string, name: string, text: string): Promise<string>
+	/** Writes a new folder of text files at their relative paths, never into one that is there. Resolves to its name. */
+	writeFolder?(
+		folder: string,
+		name: string,
+		files: { path: string; text: string }[],
+	): Promise<string>
 }
 
 export type VoiceInfo = {

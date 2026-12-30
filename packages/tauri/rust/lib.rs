@@ -257,6 +257,14 @@ async fn file_write_new(folder: String, name: String, text: String) -> Result<St
         .map_err(|err| Error::msg(err.to_string()))?
 }
 
+/// Writes a folder of files, such as a pack, as a new folder in one the person chose. Returns its name.
+#[tauri::command]
+async fn file_write_tree(folder: String, name: String, files: Vec<(String, String)>) -> Result<String> {
+    tokio::task::spawn_blocking(move || files::write_tree(Path::new(&folder), &name, &files))
+        .await
+        .map_err(|err| Error::msg(err.to_string()))?
+}
+
 /// Adds a team reached over the network or through a connector, and makes it the active one. With a
 /// secret it is checked first: the notes are listed, so a wrong address or key is found here, and a
 /// small test file tells whether the storage refuses to overwrite a change.
@@ -875,6 +883,7 @@ pub fn init<R: TauriRuntime>() -> TauriPlugin<R> {
         .invoke_handler(tauri::generate_handler![
             folder_choose,
             file_write_new,
+            file_write_tree,
             wake_set,
             wake_started_for_jobs,
             wake_done_with_jobs,

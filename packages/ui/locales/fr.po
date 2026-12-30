@@ -6085,3 +6085,53 @@ msgstr "Celles-ci sont déjà dans l’application et sont laissées de côté :
 #, fuzzy
 msgid "Add this pack"
 msgstr "Ajouter ce pack"
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "Export a pack"
+msgstr "Exporter un pack"
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "Write some of your skills as a folder to give to someone"
+msgstr "Écrire quelques-unes de vos compétences dans un dossier à donner à quelqu’un"
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "Saved the folder {name}. Give it to someone, or put it on a USB stick."
+msgstr "Le dossier {name} est enregistré. Donnez-le à quelqu’un ou mettez-le sur une clé USB."
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "Choose the skills to put in it. They are saved exactly as they are, in a new folder inside the one you pick."
+msgstr "Choisissez les compétences à y mettre. Elles sont enregistrées telles quelles, dans un nouveau dossier à l’intérieur de celui que vous choisissez."
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "Name of the pack: lower case letters, digits and hyphens"
+msgstr "Nom du pack : lettres minuscules, chiffres et traits d’union"
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "Your name or your group (optional)"
+msgstr "Votre nom ou celui de votre groupe (facultatif)"
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "The licence you give it (optional), such as CC0-1.0"
+msgstr "La licence que vous lui donnez (facultatif), par exemple CC0-1.0"
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "Choose where to save it"
+msgstr "Choisir où l’enregistrer"
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "That folder holds too many files."
+msgstr "Ce dossier contient trop de fichiers."
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "These replace your own copies: {ids}."
+msgstr "Celles-ci remplacent vos propres copies : {ids}."

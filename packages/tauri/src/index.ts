@@ -203,6 +203,8 @@ const models: ModelHost = {
 const files: FilesHost = {
 	chooseFolder: () => call('folder_choose'),
 	writeNew: (folder, name, text) => call('file_write_new', { folder, name, text }),
+	writeFolder: (folder, name, files) =>
+		call('file_write_tree', { folder, name, files: files.map((file) => [file.path, file.text]) }),
 }
 
 /** Starting NGOmate for jobs at their times while it is closed, through the system's own scheduler. */

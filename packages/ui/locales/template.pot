@@ -4826,3 +4826,43 @@ msgstr ""
 #: SkillRun.tsx
 msgid "Add this pack"
 msgstr ""
+
+#: SkillRun.tsx
+msgid "Export a pack"
+msgstr ""
+
+#: SkillRun.tsx
+msgid "Write some of your skills as a folder to give to someone"
+msgstr ""
+
+#: SkillRun.tsx
+msgid "Saved the folder {name}. Give it to someone, or put it on a USB stick."
+msgstr ""
+
+#: SkillRun.tsx
+msgid "Choose the skills to put in it. They are saved exactly as they are, in a new folder inside the one you pick."
+msgstr ""
+
+#: SkillRun.tsx
+msgid "Name of the pack: lower case letters, digits and hyphens"
+msgstr ""
+
+#: SkillRun.tsx
+msgid "Your name or your group (optional)"
+msgstr ""
+
+#: SkillRun.tsx
+msgid "The licence you give it (optional), such as CC0-1.0"
+msgstr ""
+
+#: SkillRun.tsx
+msgid "Choose where to save it"
+msgstr ""
+
+#: SkillRun.tsx
+msgid "That folder holds too many files."
+msgstr ""
+
+#: SkillRun.tsx
+msgid "These replace your own copies: {ids}."
+msgstr ""

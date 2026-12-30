@@ -21,6 +21,7 @@ permissions = [
   "allow-wake-started-for-jobs",
   "allow-wake-done-with-jobs",
   "allow-file-write-new",
+  "allow-file-write-tree",
   "allow-voice-info",
   "allow-voice-prepare",
   "allow-voice-transcribe",

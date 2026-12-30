@@ -1676,6 +1676,21 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'These already come with the app and are left out: {ids}.':
 			'Diese gehören schon zur App und bleiben weg: {ids}.',
 		'Add this pack': 'Dieses Paket hinzufügen',
+		'Export a pack': 'Ein Paket exportieren',
+		'Write some of your skills as a folder to give to someone':
+			'Einige deiner Fähigkeiten als Ordner schreiben, um ihn weiterzugeben',
+		'Saved the folder {name}. Give it to someone, or put it on a USB stick.':
+			'Der Ordner {name} ist gespeichert. Gib ihn weiter oder leg ihn auf einen USB-Stick.',
+		'Choose the skills to put in it. They are saved exactly as they are, in a new folder inside the one you pick.':
+			'Wähle die Fähigkeiten, die hinein sollen. Sie werden genau so gespeichert, wie sie sind, in einem neuen Ordner innerhalb des gewählten.',
+		'Name of the pack: lower case letters, digits and hyphens':
+			'Name des Pakets: Kleinbuchstaben, Ziffern und Bindestriche',
+		'Your name or your group (optional)': 'Dein Name oder der deiner Gruppe (freiwillig)',
+		'The licence you give it (optional), such as CC0-1.0':
+			'Die Lizenz, unter der du es weitergibst (freiwillig), zum Beispiel CC0-1.0',
+		'Choose where to save it': 'Speicherort wählen',
+		'That folder holds too many files.': 'Dieser Ordner enthält zu viele Dateien.',
+		'These replace your own copies: {ids}.': 'Diese ersetzen deine eigenen Kopien: {ids}.',
 	},
 	es: {
 		Copy: 'Copiar',
@@ -3341,6 +3356,21 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'These already come with the app and are left out: {ids}.':
 			'Estas ya vienen con la aplicación y se dejan fuera: {ids}.',
 		'Add this pack': 'Añadir este paquete',
+		'Export a pack': 'Exportar un paquete',
+		'Write some of your skills as a folder to give to someone':
+			'Escribir algunas de tus habilidades en una carpeta para dársela a alguien',
+		'Saved the folder {name}. Give it to someone, or put it on a USB stick.':
+			'Se guardó la carpeta {name}. Dásela a alguien o ponla en una memoria USB.',
+		'Choose the skills to put in it. They are saved exactly as they are, in a new folder inside the one you pick.':
+			'Elige las habilidades que quieres incluir. Se guardan tal como están, en una carpeta nueva dentro de la que elijas.',
+		'Name of the pack: lower case letters, digits and hyphens':
+			'Nombre del paquete: letras minúsculas, dígitos y guiones',
+		'Your name or your group (optional)': 'Tu nombre o el de tu grupo (opcional)',
+		'The licence you give it (optional), such as CC0-1.0':
+			'La licencia que le das (opcional), por ejemplo CC0-1.0',
+		'Choose where to save it': 'Elegir dónde guardarlo',
+		'That folder holds too many files.': 'Esa carpeta tiene demasiados archivos.',
+		'These replace your own copies: {ids}.': 'Estas sustituyen tus propias copias: {ids}.',
 	},
 	fr: {
 		Copy: 'Copier',
@@ -5021,6 +5051,21 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'These already come with the app and are left out: {ids}.':
 			'Celles-ci sont déjà dans l’application et sont laissées de côté : {ids}.',
 		'Add this pack': 'Ajouter ce pack',
+		'Export a pack': 'Exporter un pack',
+		'Write some of your skills as a folder to give to someone':
+			'Écrire quelques-unes de vos compétences dans un dossier à donner à quelqu’un',
+		'Saved the folder {name}. Give it to someone, or put it on a USB stick.':
+			'Le dossier {name} est enregistré. Donnez-le à quelqu’un ou mettez-le sur une clé USB.',
+		'Choose the skills to put in it. They are saved exactly as they are, in a new folder inside the one you pick.':
+			'Choisissez les compétences à y mettre. Elles sont enregistrées telles quelles, dans un nouveau dossier à l’intérieur de celui que vous choisissez.',
+		'Name of the pack: lower case letters, digits and hyphens':
+			'Nom du pack : lettres minuscules, chiffres et traits d’union',
+		'Your name or your group (optional)': 'Votre nom ou celui de votre groupe (facultatif)',
+		'The licence you give it (optional), such as CC0-1.0':
+			'La licence que vous lui donnez (facultatif), par exemple CC0-1.0',
+		'Choose where to save it': 'Choisir où l’enregistrer',
+		'That folder holds too many files.': 'Ce dossier contient trop de fichiers.',
+		'These replace your own copies: {ids}.': 'Celles-ci remplacent vos propres copies : {ids}.',
 	},
 	pt: {
 		Copy: 'Copiar',
@@ -6684,6 +6729,21 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'These already come with the app and are left out: {ids}.':
 			'Estas já vêm com o aplicativo e ficam de fora: {ids}.',
 		'Add this pack': 'Adicionar este pacote',
+		'Export a pack': 'Exportar um pacote',
+		'Write some of your skills as a folder to give to someone':
+			'Gravar algumas das suas habilidades em uma pasta para dar a alguém',
+		'Saved the folder {name}. Give it to someone, or put it on a USB stick.':
+			'A pasta {name} foi salva. Entregue a alguém ou coloque em um pen drive.',
+		'Choose the skills to put in it. They are saved exactly as they are, in a new folder inside the one you pick.':
+			'Escolha as habilidades que vão nele. Elas são salvas exatamente como estão, em uma pasta nova dentro da que você escolher.',
+		'Name of the pack: lower case letters, digits and hyphens':
+			'Nome do pacote: letras minúsculas, dígitos e hifens',
+		'Your name or your group (optional)': 'Seu nome ou o do seu grupo (opcional)',
+		'The licence you give it (optional), such as CC0-1.0':
+			'A licença que você dá a ele (opcional), por exemplo CC0-1.0',
+		'Choose where to save it': 'Escolher onde salvar',
+		'That folder holds too many files.': 'Essa pasta tem arquivos demais.',
+		'These replace your own copies: {ids}.': 'Estas substituem as suas próprias cópias: {ids}.',
 	},
 }
 

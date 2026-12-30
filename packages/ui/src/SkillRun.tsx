@@ -20,6 +20,7 @@ import {
 	keepSkillNote,
 	limitOf,
 	optionsOf,
+	packFiles,
 	parseSavedRun,
 	parseSkillFile,
 	readPack,
@@ -477,6 +478,7 @@ export function SkillHome({
 	// A pack taken in from a folder: read in full, shown, and added only on the person's click.
 	const [pack, setPack] = useState<Pack | null>(null)
 	const folder = useRef<HTMLInputElement | null>(null)
+	const [exporting, setExporting] = useState(false)
 	// The person's own words for a skill they want made, and whether it is being made.
 	const [wish, setWish] = useState<string | null>(null)
 	const [making, setMaking] = useState(false)
@@ -514,20 +516,20 @@ export function SkillHome({
 		try {
 			const files = [...(chosen ?? [])]
 			if (!files.length) return
-			setPack(
-				readPack(
-					await Promise.all(
-						files.map(async (file) => ({
-							path: file.webkitRelativePath || file.name,
-							// A big file that is not a skill or the manifest is left unread.
-							text:
-								/\.md$/i.test(file.name) && file.size <= PACK_LIMITS.fileBytes
-									? await file.text()
-									: '',
-						})),
-					),
-				),
+			if (files.length > PACK_LIMITS.files) throw new Error(t('That folder holds too many files.'))
+			// Only the manifest and the skills are read; anything else in the folder is left alone.
+			const read = await Promise.all(
+				files.map(async (file) => {
+					const wanted = file.name === 'PACK.md' || file.name === 'SKILL.md'
+					if (wanted && file.size > PACK_LIMITS.fileBytes)
+						throw new Error(`${file.name} is too long.`)
+					return {
+						path: file.webkitRelativePath || file.name,
+						text: wanted ? await file.text() : '',
+					}
+				}),
 			)
+			setPack(readPack(read))
 		} catch (error) {
 			setProblem(
 				`${t('That folder is not a pack I can read.')} ${error instanceof Error ? error.message : ''}`.trim(),
@@ -564,6 +566,10 @@ export function SkillHome({
 				onClose={runner.letGo}
 			/>
 		)
+	}
+
+	if (exporting) {
+		return <ExportPack runner={runner} host={host} onClose={() => setExporting(false)} />
 	}
 
 	if (pack) {
@@ -689,6 +695,15 @@ export function SkillHome({
 						>
 							{t('Add a pack')}
 						</Button>
+						{host.files?.writeFolder && runner.skills.some((each) => runner.isOwn(each.id)) && (
+							<Button
+								variant="quiet"
+								title={t('Write some of your skills as a folder to give to someone')}
+								onClick={() => setExporting(true)}
+							>
+								{t('Export a pack')}
+							</Button>
+						)}
 						<input
 							ref={(element) => {
 								folder.current = element
@@ -708,6 +723,132 @@ export function SkillHome({
 					</>
 				)}
 			</div>
+			{problem && <p role="alert">{problem}</p>}
+		</section>
+	)
+}
+
+/** Some of the person's own skills, written as a pack folder to give away: by mail, on a USB stick, in a team folder. */
+function ExportPack({
+	runner,
+	host,
+	onClose,
+}: {
+	runner: SkillRunner
+	host: NgomateHost
+	onClose: () => void
+}) {
+	const { Button } = usePrimitives()
+	const { t } = runner
+	const own = runner.skills.filter((each) => runner.isOwn(each.id))
+	const [chosen, setChosen] = useState(() => new Set(own.map((each) => each.id)))
+	const [id, setId] = useState('my-pack')
+	const [description, setDescription] = useState('')
+	const [author, setAuthor] = useState('')
+	const [license, setLicense] = useState('')
+	const [problem, setProblem] = useState<string | null>(null)
+	const [done, setDone] = useState<string | null>(null)
+	const [saving, setSaving] = useState(false)
+	const save = async () => {
+		setProblem(null)
+		setDone(null)
+		setSaving(true)
+		try {
+			const files = packFiles(
+				{
+					id: id.trim(),
+					title: id.trim(),
+					description: description.trim() || id.trim(),
+					...(author.trim() ? { author: author.trim() } : {}),
+					...(license.trim() ? { license: license.trim() } : {}),
+				},
+				own
+					.filter((each) => chosen.has(each.id))
+					.map((skill) => ({ skill, text: runner.sourceOf(skill) })),
+			)
+			// The pack is checked before the person is asked where to put it.
+			const folder = await host.files?.chooseFolder()
+			if (!folder) return
+			const name = (await host.files?.writeFolder?.(folder, id.trim(), files)) ?? id.trim()
+			setDone(t('Saved the folder {name}. Give it to someone, or put it on a USB stick.', { name }))
+		} catch (error) {
+			setProblem(
+				`${t('That did not work. Try again.')} ${error instanceof Error ? error.message : ''}`.trim(),
+			)
+		} finally {
+			setSaving(false)
+		}
+	}
+	return (
+		<section className="ngm-about" aria-label={t('Export a pack')}>
+			<h3>{t('Export a pack')}</h3>
+			<p className="ngm-muted">
+				{t(
+					'Choose the skills to put in it. They are saved exactly as they are, in a new folder inside the one you pick.',
+				)}
+			</p>
+			<ul className="ngm-about-shown">
+				{own.map((skill) => (
+					<li key={skill.id}>
+						<label>
+							<input
+								type="checkbox"
+								checked={chosen.has(skill.id)}
+								onChange={(event) =>
+									setChosen((before) => {
+										const next = new Set(before)
+										if (event.target.checked) next.add(skill.id)
+										else next.delete(skill.id)
+										return next
+									})
+								}
+							/>{' '}
+							{skill.title}
+						</label>
+					</li>
+				))}
+			</ul>
+			<label>
+				{t('Name of the pack: lower case letters, digits and hyphens')}
+				<input className="ngm-input" value={id} onChange={(event) => setId(event.target.value)} />
+			</label>
+			<label>
+				{t('What it is for')}
+				<input
+					className="ngm-input"
+					value={description}
+					onChange={(event) => setDescription(event.target.value)}
+				/>
+			</label>
+			<label>
+				{t('Your name or your group (optional)')}
+				<input
+					className="ngm-input"
+					value={author}
+					onChange={(event) => setAuthor(event.target.value)}
+				/>
+			</label>
+			<label>
+				{t('The licence you give it (optional), such as CC0-1.0')}
+				<input
+					className="ngm-input"
+					value={license}
+					onChange={(event) => setLicense(event.target.value)}
+				/>
+			</label>
+			<div className="ngm-about-actions">
+				<Button
+					variant="primary"
+					disabled={chosen.size === 0 || saving}
+					onClick={() => void save()}
+				>
+					{t('Choose where to save it')}
+				</Button>
+				<Button variant="quiet" onClick={onClose}>
+					{t('Close')}
+				</Button>
+			</div>
+			{done && <output>{done}</output>}
 			{problem && <p role="alert">{problem}</p>}
 		</section>
 	)
@@ -742,6 +883,7 @@ function PackDetails({
 	const shipped = new Set((host.skills ?? []).map((each) => each.id))
 	const adding = pack.skills.filter((each) => !shipped.has(each.skill.id))
 	const left = pack.skills.filter((each) => shipped.has(each.skill.id))
+	const replaces = adding.filter((each) => runner.isOwn(each.skill.id))
 	return (
 		<section className="ngm-about" aria-label={manifest.title}>
 			<h3>{manifest.title}</h3>
@@ -772,6 +914,13 @@ function PackDetails({
 				<p role="alert">
 					{t('These already come with the app and are left out: {ids}.', {
 						ids: left.map((each) => each.skill.id).join(', '),
+					})}
+				</p>
+			)}
+			{replaces.length > 0 && (
+				<p role="alert">
+					{t('These replace your own copies: {ids}.', {
+						ids: replaces.map((each) => each.skill.id).join(', '),
 					})}
 				</p>
 			)}

@@ -17,6 +17,7 @@ const COMMANDS: &[&str] = &[
     "wake_started_for_jobs",
     "wake_done_with_jobs",
     "file_write_new",
+    "file_write_tree",
     "voice_info",
     "voice_prepare",
     "voice_transcribe",
