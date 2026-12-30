@@ -4866,3 +4866,15 @@ msgstr ""
 #: SkillRun.tsx
 msgid "These replace your own copies: {ids}."
 msgstr ""
+
+#: SkillRun.tsx
+msgid "Added {done} of {total} skills, then stopped at {id}. Try again to add the rest."
+msgstr ""
+
+#: SkillRun.tsx
+msgid "Skills to put in the pack"
+msgstr ""
+
+#: SkillRun.tsx
+msgid "Tick at least one skill to put in the pack."
+msgstr ""

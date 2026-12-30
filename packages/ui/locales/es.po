@@ -6135,3 +6135,18 @@ msgstr "Esa carpeta tiene demasiados archivos."
 #, fuzzy
 msgid "These replace your own copies: {ids}."
 msgstr "Estas sustituyen tus propias copias: {ids}."
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "Added {done} of {total} skills, then stopped at {id}. Try again to add the rest."
+msgstr "Se añadieron {done} de {total} habilidades y me detuve en {id}. Inténtalo de nuevo para añadir el resto."
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "Skills to put in the pack"
+msgstr "Habilidades para poner en el paquete"
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "Tick at least one skill to put in the pack."
+msgstr "Marca al menos una habilidad para poner en el paquete."

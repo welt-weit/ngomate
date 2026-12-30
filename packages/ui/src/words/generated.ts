@@ -1691,6 +1691,11 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Choose where to save it': 'Speicherort wählen',
 		'That folder holds too many files.': 'Dieser Ordner enthält zu viele Dateien.',
 		'These replace your own copies: {ids}.': 'Diese ersetzen deine eigenen Kopien: {ids}.',
+		'Added {done} of {total} skills, then stopped at {id}. Try again to add the rest.':
+			'{done} von {total} Fähigkeiten hinzugefügt, bei {id} habe ich aufgehört. Versuche es noch einmal, um den Rest hinzuzufügen.',
+		'Skills to put in the pack': 'Fähigkeiten für das Paket',
+		'Tick at least one skill to put in the pack.':
+			'Wähle mindestens eine Fähigkeit für das Paket aus.',
 	},
 	es: {
 		Copy: 'Copiar',
@@ -3371,6 +3376,11 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Choose where to save it': 'Elegir dónde guardarlo',
 		'That folder holds too many files.': 'Esa carpeta tiene demasiados archivos.',
 		'These replace your own copies: {ids}.': 'Estas sustituyen tus propias copias: {ids}.',
+		'Added {done} of {total} skills, then stopped at {id}. Try again to add the rest.':
+			'Se añadieron {done} de {total} habilidades y me detuve en {id}. Inténtalo de nuevo para añadir el resto.',
+		'Skills to put in the pack': 'Habilidades para poner en el paquete',
+		'Tick at least one skill to put in the pack.':
+			'Marca al menos una habilidad para poner en el paquete.',
 	},
 	fr: {
 		Copy: 'Copier',
@@ -5066,6 +5076,11 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Choose where to save it': 'Choisir où l’enregistrer',
 		'That folder holds too many files.': 'Ce dossier contient trop de fichiers.',
 		'These replace your own copies: {ids}.': 'Celles-ci remplacent vos propres copies : {ids}.',
+		'Added {done} of {total} skills, then stopped at {id}. Try again to add the rest.':
+			'{done} compétences sur {total} ajoutées, arrêt à {id}. Réessayez pour ajouter le reste.',
+		'Skills to put in the pack': 'Compétences à mettre dans le pack',
+		'Tick at least one skill to put in the pack.':
+			'Cochez au moins une compétence à mettre dans le pack.',
 	},
 	pt: {
 		Copy: 'Copiar',
@@ -6744,6 +6759,11 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Choose where to save it': 'Escolher onde salvar',
 		'That folder holds too many files.': 'Essa pasta tem arquivos demais.',
 		'These replace your own copies: {ids}.': 'Estas substituem as suas próprias cópias: {ids}.',
+		'Added {done} of {total} skills, then stopped at {id}. Try again to add the rest.':
+			'{done} de {total} habilidades adicionadas, parei em {id}. Tente de novo para adicionar o resto.',
+		'Skills to put in the pack': 'Habilidades para pôr no pacote',
+		'Tick at least one skill to put in the pack.':
+			'Marque pelo menos uma habilidade para pôr no pacote.',
 	},
 }
 

@@ -787,27 +787,30 @@ function ExportPack({
 					'Choose the skills to put in it. They are saved exactly as they are, in a new folder inside the one you pick.',
 				)}
 			</p>
-			<ul className="ngm-about-shown">
-				{own.map((skill) => (
-					<li key={skill.id}>
-						<label>
-							<input
-								type="checkbox"
-								checked={chosen.has(skill.id)}
-								onChange={(event) =>
-									setChosen((before) => {
-										const next = new Set(before)
-										if (event.target.checked) next.add(skill.id)
-										else next.delete(skill.id)
-										return next
-									})
-								}
-							/>{' '}
-							{skill.title}
-						</label>
-					</li>
-				))}
-			</ul>
+			<fieldset>
+				<legend>{t('Skills to put in the pack')}</legend>
+				<ul className="ngm-about-shown">
+					{own.map((skill) => (
+						<li key={skill.id}>
+							<label>
+								<input
+									type="checkbox"
+									checked={chosen.has(skill.id)}
+									onChange={(event) =>
+										setChosen((before) => {
+											const next = new Set(before)
+											if (event.target.checked) next.add(skill.id)
+											else next.delete(skill.id)
+											return next
+										})
+									}
+								/>{' '}
+								{skill.title}
+							</label>
+						</li>
+					))}
+				</ul>
+			</fieldset>
 			<label>
 				{t('Name of the pack: lower case letters, digits and hyphens')}
 				<input className="ngm-input" value={id} onChange={(event) => setId(event.target.value)} />
@@ -848,6 +851,9 @@ function ExportPack({
 					{t('Close')}
 				</Button>
 			</div>
+			{chosen.size === 0 && (
+				<p className="ngm-muted">{t('Tick at least one skill to put in the pack.')}</p>
+			)}
 			{done && <output>{done}</output>}
 			{problem && <p role="alert">{problem}</p>}
 		</section>
@@ -930,11 +936,26 @@ function PackDetails({
 					disabled={adding.length === 0}
 					onClick={async () => {
 						setProblem(null)
+						let done = 0
 						try {
-							for (const { skill, text } of adding) await runner.addOwn(skill, text)
+							for (const { skill, text } of adding) {
+								await runner.addOwn(skill, text)
+								done += 1
+							}
 							onClose()
 						} catch {
-							setProblem(t('That did not work. Try again.'))
+							setProblem(
+								done === 0
+									? t('That did not work. Try again.')
+									: t(
+											'Added {done} of {total} skills, then stopped at {id}. Try again to add the rest.',
+											{
+												done,
+												total: adding.length,
+												id: adding[done]?.skill.id ?? '',
+											},
+										),
+							)
 						}
 					}}
 				>

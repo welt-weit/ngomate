@@ -70,12 +70,24 @@ pub struct Entry {
 
 /// A name is one path segment. Beyond that it stays permissive, because people can drop their own
 /// Markdown files into the memory folder and those have to stay readable.
+/// `CON`, `NUL`, `COM1` and the like are not file names on Windows, with or without an extension.
+fn is_windows_device(name: &str) -> bool {
+    let stem = name.split('.').next().unwrap_or(name).trim_end().to_ascii_uppercase();
+    matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
+        || ((stem.starts_with("COM") || stem.starts_with("LPT"))
+            && stem.len() == 4
+            && stem.as_bytes()[3].is_ascii_digit()
+            && stem.as_bytes()[3] != b'0')
+}
+
 pub(crate) fn check_name(name: &str) -> Result<()> {
     let valid = !name.is_empty()
         && name.len() <= 200
         && !name.starts_with('.')
+        && !name.ends_with(['.', ' '])
         && !name.contains("..")
-        && !name.chars().any(|c| c.is_control() || "/\\<>:\"|?*".contains(c));
+        && !name.chars().any(|c| c.is_control() || "/\\<>:\"|?*".contains(c))
+        && !is_windows_device(name);
     if valid {
         Ok(())
     } else {
@@ -239,6 +251,16 @@ mod tests {
         remove(dir.path(), Area::Memory, "funders").unwrap();
         assert!(read(dir.path(), Area::Memory, "funders").unwrap().is_none());
         remove(dir.path(), Area::Memory, "funders").unwrap();
+    }
+
+    #[test]
+    fn refuses_names_a_windows_computer_cannot_keep() {
+        for name in ["con", "NUL", "aux.md", "Com1", "lpt9", "notes.", "notes ", "CON .x"] {
+            assert!(check_name(name).is_err(), "{name}");
+        }
+        for name in ["console", "com0", "com10", "my-notes", "a.b", "funders"] {
+            assert!(check_name(name).is_ok(), "{name}");
+        }
     }
 
     #[test]

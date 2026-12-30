@@ -533,6 +533,39 @@ instructions: Write a warm two-line thank-you.
 			)
 		})
 
+		it('says how far it got when a skill in the pack cannot be saved', async () => {
+			const host = createFakeHost()
+			const write = host.ownSkills?.write
+			if (!host.ownSkills || !write) throw new Error('no store')
+			host.ownSkills.write = async (id, text) => {
+				if (id === 'second-one') throw new Error('disk full')
+				return write(id, text)
+			}
+			render(<NgomateApp host={{ ...host, skills: [BUDGET] }} />)
+			await choose([
+				file('p/PACK.md', PACK('p')),
+				file('p/skills/thank-donors/SKILL.md', FOREIGN),
+				file('p/skills/second-one/SKILL.md', FOREIGN.replace('thank-donors', 'second-one')),
+			])
+			await userEvent.click(await screen.findByRole('button', { name: 'Add this pack' }))
+			expect(
+				await screen.findByText(/Added 1 of 2 skills, then stopped at second-one/),
+			).toBeTruthy()
+		})
+
+		it('says why the export cannot be saved while no skill is ticked, and groups the skills', async () => {
+			const host = createFakeHost({ ownSkills: { 'thank-donors': FOREIGN } })
+			render(<NgomateApp host={{ ...host, skills: [BUDGET] }} />)
+			await userEvent.click(await screen.findByRole('button', { name: 'Export a pack' }))
+			expect(screen.getByRole('group', { name: 'Skills to put in the pack' })).toBeTruthy()
+			await userEvent.click(screen.getByRole('checkbox', { name: /Thank our donors/ }))
+			expect(screen.getByText('Tick at least one skill to put in the pack.')).toBeTruthy()
+			expect(
+				(screen.getByRole('button', { name: 'Choose where to save it' }) as HTMLButtonElement)
+					.disabled,
+			).toBe(true)
+		})
+
 		it('leaves out a skill the app ships, says so, and refuses a folder that is not a pack', async () => {
 			const host = createFakeHost()
 			render(<NgomateApp host={{ ...host, skills: [BUDGET] }} />)
