@@ -4802,3 +4802,27 @@ msgstr ""
 #: useAddLanguage.tsx
 msgid "Not read by a native speaker yet."
 msgstr ""
+
+#: SkillRun.tsx
+msgid "Add a pack"
+msgstr ""
+
+#: SkillRun.tsx
+msgid "Choose the folder of a pack of skills"
+msgstr ""
+
+#: SkillRun.tsx
+msgid "That folder is not a pack I can read."
+msgstr ""
+
+#: SkillRun.tsx
+msgid "Skills in this pack: {count}"
+msgstr ""
+
+#: SkillRun.tsx
+msgid "These already come with the app and are left out: {ids}."
+msgstr ""
+
+#: SkillRun.tsx
+msgid "Add this pack"
+msgstr ""

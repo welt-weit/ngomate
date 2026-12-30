@@ -6055,3 +6055,33 @@ msgstr "Revisado por {reviewer}."
 #, fuzzy
 msgid "Not read by a native speaker yet."
 msgstr "Todavía no lo ha leído una persona nativa."
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "Add a pack"
+msgstr "Añadir un paquete"
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "Choose the folder of a pack of skills"
+msgstr "Elegir la carpeta de un paquete de habilidades"
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "That folder is not a pack I can read."
+msgstr "Esa carpeta no es un paquete que yo pueda leer."
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "Skills in this pack: {count}"
+msgstr "Habilidades en este paquete: {count}"
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "These already come with the app and are left out: {ids}."
+msgstr "Estas ya vienen con la aplicación y se dejan fuera: {ids}."
+
+#: SkillRun.tsx
+#, fuzzy
+msgid "Add this pack"
+msgstr "Añadir este paquete"

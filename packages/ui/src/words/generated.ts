@@ -1669,6 +1669,13 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Read by {reviewer}.': 'Gelesen von {reviewer}.',
 		'Not read by a native speaker yet.':
 			'Noch nicht von einer Person mit dieser Muttersprache gelesen.',
+		'Add a pack': 'Ein Paket hinzufügen',
+		'Choose the folder of a pack of skills': 'Den Ordner eines Pakets mit Fähigkeiten wählen',
+		'That folder is not a pack I can read.': 'Dieser Ordner ist kein Paket, das ich lesen kann.',
+		'Skills in this pack: {count}': 'Fähigkeiten in diesem Paket: {count}',
+		'These already come with the app and are left out: {ids}.':
+			'Diese gehören schon zur App und bleiben weg: {ids}.',
+		'Add this pack': 'Dieses Paket hinzufügen',
 	},
 	es: {
 		Copy: 'Copiar',
@@ -3327,6 +3334,13 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Licence: {license}.': 'Licencia: {license}.',
 		'Read by {reviewer}.': 'Revisado por {reviewer}.',
 		'Not read by a native speaker yet.': 'Todavía no lo ha leído una persona nativa.',
+		'Add a pack': 'Añadir un paquete',
+		'Choose the folder of a pack of skills': 'Elegir la carpeta de un paquete de habilidades',
+		'That folder is not a pack I can read.': 'Esa carpeta no es un paquete que yo pueda leer.',
+		'Skills in this pack: {count}': 'Habilidades en este paquete: {count}',
+		'These already come with the app and are left out: {ids}.':
+			'Estas ya vienen con la aplicación y se dejan fuera: {ids}.',
+		'Add this pack': 'Añadir este paquete',
 	},
 	fr: {
 		Copy: 'Copier',
@@ -5000,6 +5014,13 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Licence: {license}.': 'Licence : {license}.',
 		'Read by {reviewer}.': 'Relu par {reviewer}.',
 		'Not read by a native speaker yet.': 'Pas encore relu par un locuteur natif.',
+		'Add a pack': 'Ajouter un pack',
+		'Choose the folder of a pack of skills': 'Choisir le dossier d’un pack de compétences',
+		'That folder is not a pack I can read.': 'Ce dossier n’est pas un pack que je sais lire.',
+		'Skills in this pack: {count}': 'Compétences dans ce pack : {count}',
+		'These already come with the app and are left out: {ids}.':
+			'Celles-ci sont déjà dans l’application et sont laissées de côté : {ids}.',
+		'Add this pack': 'Ajouter ce pack',
 	},
 	pt: {
 		Copy: 'Copiar',
@@ -6656,6 +6677,13 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		'Licence: {license}.': 'Licença: {license}.',
 		'Read by {reviewer}.': 'Lido por {reviewer}.',
 		'Not read by a native speaker yet.': 'Ainda não foi lido por uma pessoa nativa.',
+		'Add a pack': 'Adicionar um pacote',
+		'Choose the folder of a pack of skills': 'Escolher a pasta de um pacote de habilidades',
+		'That folder is not a pack I can read.': 'Essa pasta não é um pacote que eu consiga ler.',
+		'Skills in this pack: {count}': 'Habilidades neste pacote: {count}',
+		'These already come with the app and are left out: {ids}.':
+			'Estas já vêm com o aplicativo e ficam de fora: {ids}.',
+		'Add this pack': 'Adicionar este pacote',
 	},
 }
 

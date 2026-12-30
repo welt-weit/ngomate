@@ -9,7 +9,7 @@ import {
 	parseSkillFile,
 	serializeSavedRun,
 } from '@ngomate/core'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { StrictMode } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -473,6 +473,61 @@ instructions: Write a warm two-line thank-you.
 			(screen.getByRole('button', { name: 'Add this skill' }) as HTMLButtonElement).disabled,
 		).toBe(true)
 		expect(await host.ownSkills?.list()).toEqual([])
+	})
+
+	describe('a pack of skills', () => {
+		const PACK = (name: string) =>
+			`---\nname: ${name}\ndescription: "Three small helpers."\nlicense: "CC0-1.0"\nmetadata:\n  title: "Field basics"\n  author: "A friend"\n---\nFor people who write in the field.\n`
+		const file = (path: string, text: string) =>
+			Object.assign(new File([text], path.split('/').pop() as string), {
+				webkitRelativePath: path,
+				text: async () => text,
+			})
+		const choose = async (files: File[]) => {
+			await screen.findByRole('button', { name: 'Add a pack' })
+			const input = document.querySelector('input[data-add-pack]') as HTMLInputElement
+			fireEvent.change(input, { target: { files } })
+		}
+
+		it('is shown in full before any skill is added, and adds them all on the button', async () => {
+			const host = createFakeHost()
+			render(<NgomateApp host={{ ...host, skills: [BUDGET] }} />)
+			await choose([
+				file('field-basics/PACK.md', PACK('field-basics')),
+				file('field-basics/skills/thank-donors/SKILL.md', FOREIGN),
+			])
+			expect(await screen.findByText('Field basics')).toBeTruthy()
+			expect(screen.getByText(/by A friend · licence CC0-1.0/)).toBeTruthy()
+			expect(screen.getByText('For people who write in the field.')).toBeTruthy()
+			expect(screen.getByText(/Skills in this pack: 1/)).toBeTruthy()
+			expect(screen.getByText(/kind: write/)).toBeTruthy()
+			expect(await host.ownSkills?.list()).toEqual([])
+			await userEvent.click(screen.getByRole('button', { name: 'Add this pack' }))
+			expect(await screen.findByRole('button', { name: /^Thank our donors/ })).toBeTruthy()
+			expect(await host.ownSkills?.list()).toEqual([{ id: 'thank-donors', text: FOREIGN }])
+		})
+
+		it('leaves out a skill the app ships, says so, and refuses a folder that is not a pack', async () => {
+			const host = createFakeHost()
+			render(<NgomateApp host={{ ...host, skills: [BUDGET] }} />)
+			await choose([file('x/notes.md', 'hello')])
+			expect(await screen.findByText(/not a pack I can read/)).toBeTruthy()
+			await choose([
+				file('field-basics/PACK.md', PACK('field-basics')),
+				file('field-basics/skills/thank-donors/SKILL.md', FOREIGN),
+				file(
+					'field-basics/skills/small-budget/SKILL.md',
+					FOREIGN.replace('thank-donors', 'small-budget'),
+				),
+			])
+			expect(
+				await screen.findByText(/already come with the app and are left out: small-budget/),
+			).toBeTruthy()
+			await userEvent.click(screen.getByRole('button', { name: 'Add this pack' }))
+			await waitFor(async () =>
+				expect((await host.ownSkills?.list())?.map((each) => each.id)).toEqual(['thank-donors']),
+			)
+		})
 	})
 
 	it('gives a skill out as the file that is shown, and lets a skill that was added go', async () => {

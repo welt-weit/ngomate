@@ -1,6 +1,8 @@
 import {
 	type Budget,
 	type ModelClient,
+	PACK_LIMITS,
+	type Pack,
 	type Run,
 	type SavedRun,
 	type SkillFile,
@@ -20,6 +22,7 @@ import {
 	optionsOf,
 	parseSavedRun,
 	parseSkillFile,
+	readPack,
 	readSkillNotes,
 	rowLines,
 	runIdOf,
@@ -471,6 +474,9 @@ export function SkillHome({
 		isNew: boolean
 	} | null>(null)
 	const [problem, setProblem] = useState<string | null>(null)
+	// A pack taken in from a folder: read in full, shown, and added only on the person's click.
+	const [pack, setPack] = useState<Pack | null>(null)
+	const folder = useRef<HTMLInputElement | null>(null)
 	// The person's own words for a skill they want made, and whether it is being made.
 	const [wish, setWish] = useState<string | null>(null)
 	const [making, setMaking] = useState(false)
@@ -498,6 +504,33 @@ export function SkillHome({
 		} catch (error) {
 			setProblem(
 				`${t('That file is not a skill I can read.')} ${error instanceof Error ? error.message : ''}`.trim(),
+			)
+		}
+	}
+
+	/** A pack someone gave them: a folder, read as text, and shown in full before any of it is theirs. */
+	const takeInPack = async (chosen: FileList | null) => {
+		setProblem(null)
+		try {
+			const files = [...(chosen ?? [])]
+			if (!files.length) return
+			setPack(
+				readPack(
+					await Promise.all(
+						files.map(async (file) => ({
+							path: file.webkitRelativePath || file.name,
+							// A big file that is not a skill or the manifest is left unread.
+							text:
+								/\.md$/i.test(file.name) && file.size <= PACK_LIMITS.fileBytes
+									? await file.text()
+									: '',
+						})),
+					),
+				),
+			)
+		} catch (error) {
+			setProblem(
+				`${t('That folder is not a pack I can read.')} ${error instanceof Error ? error.message : ''}`.trim(),
 			)
 		}
 	}
@@ -531,6 +564,10 @@ export function SkillHome({
 				onClose={runner.letGo}
 			/>
 		)
+	}
+
+	if (pack) {
+		return <PackDetails pack={pack} runner={runner} host={host} onClose={() => setPack(null)} />
 	}
 
 	if (viewing) {
@@ -643,6 +680,120 @@ export function SkillHome({
 						{t('Add a skill from a file')}
 					</Button>
 				)}
+				{runner.canTakeIn && (
+					<>
+						<Button
+							variant="quiet"
+							title={t('Choose the folder of a pack of skills')}
+							onClick={() => folder.current?.click()}
+						>
+							{t('Add a pack')}
+						</Button>
+						<input
+							ref={(element) => {
+								folder.current = element
+								element?.setAttribute('webkitdirectory', '')
+							}}
+							type="file"
+							multiple
+							hidden
+							data-add-pack
+							onChange={(event) => {
+								const chosen = event.target.files
+								void takeInPack(chosen).finally(() => {
+									event.target.value = ''
+								})
+							}}
+						/>
+					</>
+				)}
+			</div>
+			{problem && <p role="alert">{problem}</p>}
+		</section>
+	)
+}
+
+/**
+ * A pack in the open before any of it is added: who made it, what it says about itself, each skill with what
+ * it does and its file word for word. Adding is one click, and adds only what is shown.
+ */
+function PackDetails({
+	pack,
+	runner,
+	host,
+	onClose,
+}: {
+	pack: Pack
+	runner: SkillRunner
+	host: NgomateHost
+	onClose: () => void
+}) {
+	const { Button } = usePrimitives()
+	const { t } = runner
+	const [problem, setProblem] = useState<string | null>(null)
+	const { manifest } = pack
+	const meta = [
+		manifest.author && t('by {name}', { name: manifest.author }),
+		manifest.version && t('version {version}', { version: manifest.version }),
+		manifest.license && t('licence {licence}', { licence: manifest.license }),
+		manifest.lang && t('written in {lang}', { lang: manifest.lang }),
+	].filter(Boolean)
+	// A skill the app ships cannot be replaced by a pack: it is left out, and the person is told which.
+	const shipped = new Set((host.skills ?? []).map((each) => each.id))
+	const adding = pack.skills.filter((each) => !shipped.has(each.skill.id))
+	const left = pack.skills.filter((each) => shipped.has(each.skill.id))
+	return (
+		<section className="ngm-about" aria-label={manifest.title}>
+			<h3>{manifest.title}</h3>
+			<p>{manifest.description}</p>
+			{meta.length > 0 && <p className="ngm-muted">{meta.join(' · ')}</p>}
+			{manifest.notes && <p className="ngm-about-file">{manifest.notes}</p>}
+			<p className="ngm-about-group">
+				{t('Skills in this pack: {count}', { count: pack.skills.length })}
+			</p>
+			<ul className="ngm-about-shown">
+				{pack.skills.map(({ skill, text }) => (
+					<li key={skill.id}>
+						<details>
+							<summary>
+								{skill.title} <span className="ngm-muted">· {skill.description}</span>
+							</summary>
+							<ol className="ngm-about-steps">
+								{summarizeSkill(skill).steps.map((line) => (
+									<li key={line}>{line}</li>
+								))}
+							</ol>
+							<pre className="ngm-about-file">{text}</pre>
+						</details>
+					</li>
+				))}
+			</ul>
+			{left.length > 0 && (
+				<p role="alert">
+					{t('These already come with the app and are left out: {ids}.', {
+						ids: left.map((each) => each.skill.id).join(', '),
+					})}
+				</p>
+			)}
+			<div className="ngm-about-actions">
+				<Button
+					variant="primary"
+					disabled={adding.length === 0}
+					onClick={async () => {
+						setProblem(null)
+						try {
+							for (const { skill, text } of adding) await runner.addOwn(skill, text)
+							onClose()
+						} catch {
+							setProblem(t('That did not work. Try again.'))
+						}
+					}}
+				>
+					{t('Add this pack')}
+				</Button>
+				<Button variant="quiet" onClick={onClose}>
+					{t('Cancel')}
+				</Button>
 			</div>
 			{problem && <p role="alert">{problem}</p>}
 		</section>

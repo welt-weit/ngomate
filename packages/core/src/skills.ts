@@ -134,6 +134,13 @@ function headerOf(block: string) {
 	return { top, metadata }
 }
 
+/** A file with a header between two --- lines: the header's own keys, its `metadata` map and the text under it. */
+export function readHeader(source: string, what: string) {
+	const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/)
+	if (!match) throw new Error(`${what} starts with a block between two --- lines`)
+	return { ...headerOf(match[1] as string), body: match[2] as string }
+}
+
 /** The key and value lines of a step. A line that begins with a space goes on from the one before. */
 function fieldsOf(block: string): Map<string, string> {
 	const fields = new Map<string, string>()
