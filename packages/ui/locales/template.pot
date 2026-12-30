@@ -4764,18 +4764,6 @@ msgid "Add a language"
 msgstr ""
 
 #: useAddLanguage.tsx
-msgid "This file is too big to be a language."
-msgstr ""
-
-#: useAddLanguage.tsx
-msgid "This file has no translations I can use."
-msgstr ""
-
-#: useAddLanguage.tsx
-msgid "This file could not be read."
-msgstr ""
-
-#: useAddLanguage.tsx
 msgid "This language could not be kept. Check that there is room on this computer."
 msgstr ""
 
@@ -4785,4 +4773,16 @@ msgstr ""
 
 #: useAddLanguage.tsx
 msgid "Added: {name}. Lines left empty show in English."
+msgstr ""
+
+#: useAddLanguage.tsx
+msgid "This file is too big to be a language. A language file can be 1 MB at most."
+msgstr ""
+
+#: useAddLanguage.tsx
+msgid "This file has no translations I can use. Translate some lines first: lines left empty are skipped."
+msgstr ""
+
+#: useAddLanguage.tsx
+msgid "This file could not be read. Check that it is a .po file saved as UTF-8 text."
 msgstr ""

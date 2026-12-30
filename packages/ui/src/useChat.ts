@@ -45,7 +45,7 @@ import {
 	tableToMarkdown,
 	taskFileToProfile,
 } from '@ngomate/core'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { connectAddonSource } from './builtinConnectors.js'
 import {
 	type Draft,
@@ -1118,7 +1118,8 @@ export function useChat(deps: ChatDeps, conversationId: string) {
 	const depsRef = useRef(deps)
 	depsRef.current = deps
 	const language = deps.settings.language
-	const ui = useMemo(() => wordsFor(welcomeLanguage(language)), [language])
+	// Read each render: a language file read late must reach the chat too.
+	const ui = wordsFor(welcomeLanguage(language))
 
 	const [conversation, setConversation] = useState<Conversation>(() =>
 		newConversation(conversationId),

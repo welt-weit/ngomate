@@ -331,8 +331,18 @@ function AppContent({
 			.then((entries) => {
 				let added = 0
 				// Many files are no language list: the first few are read.
-				for (const entry of entries.slice(0, 40)) {
-					const code = codeOfLanguageFile(`${entry.id}.po`, entry.text)
+				const found = entries.slice(0, 40).map((entry) => ({
+					entry,
+					code: codeOfLanguageFile(`${entry.id}.po`, entry.text),
+				}))
+				// The file the app wrote (sw.po) is read last, so it wins over a copy such as "sw (1).po"
+				// whatever order the disk lists them in.
+				found.sort(
+					(a, b) =>
+						Number(a.entry.id === a.code) - Number(b.entry.id === b.code) ||
+						a.entry.id.localeCompare(b.entry.id),
+				)
+				for (const { entry, code } of found) {
 					// A file chosen while this was reading is the newer one.
 					if (!code || chosen.current.has(code)) continue
 					const pack = readLanguagePack(code, entry.text)

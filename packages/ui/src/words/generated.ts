@@ -1652,16 +1652,18 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		tool: 'Werkzeug',
 		note: 'Notiz',
 		'Add a language': 'Sprache hinzufügen',
-		'This file is too big to be a language.': 'Diese Datei ist zu groß für eine Sprache.',
-		'This file has no translations I can use.':
-			'Diese Datei enthält keine Übersetzungen, die ich verwenden kann.',
-		'This file could not be read.': 'Diese Datei konnte nicht gelesen werden.',
 		'This language could not be kept. Check that there is room on this computer.':
 			'Diese Sprache konnte nicht gespeichert werden. Prüfe, ob auf diesem Computer noch Platz ist.',
 		'I could not tell which language this is. Save the file under the short code of its language, for example sw.po for Swahili.':
 			'Ich konnte nicht erkennen, welche Sprache das ist. Speichere die Datei unter dem Kurzcode ihrer Sprache, zum Beispiel sw.po für Suaheli.',
 		'Added: {name}. Lines left empty show in English.':
 			'Hinzugefügt: {name}. Leere Zeilen erscheinen auf Englisch.',
+		'This file is too big to be a language. A language file can be 1 MB at most.':
+			'Diese Datei ist zu groß für eine Sprache. Eine Sprachdatei darf höchstens 1 MB groß sein.',
+		'This file has no translations I can use. Translate some lines first: lines left empty are skipped.':
+			'Diese Datei enthält keine Übersetzungen, die ich verwenden kann. Übersetze zuerst einige Zeilen: leere Zeilen werden übersprungen.',
+		'This file could not be read. Check that it is a .po file saved as UTF-8 text.':
+			'Diese Datei konnte nicht gelesen werden. Prüfe, ob es eine .po-Datei ist, die als UTF-8-Text gespeichert wurde.',
 	},
 	es: {
 		Copy: 'Copiar',
@@ -3304,17 +3306,18 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		tool: 'herramienta',
 		note: 'nota',
 		'Add a language': 'Añadir un idioma',
-		'This file is too big to be a language.':
-			'Este archivo es demasiado grande para ser un idioma.',
-		'This file has no translations I can use.':
-			'Este archivo no tiene traducciones que yo pueda usar.',
-		'This file could not be read.': 'No se pudo leer este archivo.',
 		'This language could not be kept. Check that there is room on this computer.':
 			'No se pudo guardar este idioma. Comprueba que haya espacio en esta computadora.',
 		'I could not tell which language this is. Save the file under the short code of its language, for example sw.po for Swahili.':
 			'No pude saber de qué idioma se trata. Guarda el archivo con el código corto de su idioma, por ejemplo sw.po para el suajili.',
 		'Added: {name}. Lines left empty show in English.':
 			'Añadido: {name}. Las líneas que queden vacías se muestran en inglés.',
+		'This file is too big to be a language. A language file can be 1 MB at most.':
+			'Este archivo es demasiado grande para ser un idioma. Un archivo de idioma puede pesar 1 MB como máximo.',
+		'This file has no translations I can use. Translate some lines first: lines left empty are skipped.':
+			'Este archivo no tiene traducciones que yo pueda usar. Traduce primero algunas líneas: las líneas que dejes vacías se omiten.',
+		'This file could not be read. Check that it is a .po file saved as UTF-8 text.':
+			'No se pudo leer este archivo. Comprueba que sea un archivo .po guardado como texto UTF-8.',
 	},
 	fr: {
 		Copy: 'Copier',
@@ -4972,17 +4975,18 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		tool: 'outil',
 		note: 'note',
 		'Add a language': 'Ajouter une langue',
-		'This file is too big to be a language.':
-			'Ce fichier est trop volumineux pour être une langue.',
-		'This file has no translations I can use.':
-			'Ce fichier ne contient aucune traduction que je puisse utiliser.',
-		'This file could not be read.': 'Ce fichier n’a pas pu être lu.',
 		'This language could not be kept. Check that there is room on this computer.':
 			'Cette langue n’a pas pu être conservée. Vérifiez qu’il reste de la place sur cet ordinateur.',
 		'I could not tell which language this is. Save the file under the short code of its language, for example sw.po for Swahili.':
 			'Je n’ai pas pu savoir de quelle langue il s’agit. Enregistrez le fichier sous le code court de sa langue, par exemple sw.po pour le swahili.',
 		'Added: {name}. Lines left empty show in English.':
 			'Ajoutée : {name}. Les lignes laissées vides s’affichent en anglais.',
+		'This file is too big to be a language. A language file can be 1 MB at most.':
+			'Ce fichier est trop volumineux pour être une langue. Un fichier de langue peut faire 1 Mo au maximum.',
+		'This file has no translations I can use. Translate some lines first: lines left empty are skipped.':
+			'Ce fichier ne contient aucune traduction que je puisse utiliser. Traduisez d’abord quelques lignes : les lignes laissées vides sont ignorées.',
+		'This file could not be read. Check that it is a .po file saved as UTF-8 text.':
+			'Ce fichier n’a pas pu être lu. Vérifiez qu’il s’agit d’un fichier .po enregistré en texte UTF-8.',
 	},
 	pt: {
 		Copy: 'Copiar',
@@ -6623,15 +6627,18 @@ export const GENERATED: Record<string, Record<string, string>> = {
 		tool: 'ferramenta',
 		note: 'nota',
 		'Add a language': 'Adicionar um idioma',
-		'This file is too big to be a language.': 'Este arquivo é grande demais para ser um idioma.',
-		'This file has no translations I can use.': 'Este arquivo não tem traduções que eu possa usar.',
-		'This file could not be read.': 'Não foi possível ler este arquivo.',
 		'This language could not be kept. Check that there is room on this computer.':
 			'Não foi possível guardar este idioma. Verifique se há espaço neste computador.',
 		'I could not tell which language this is. Save the file under the short code of its language, for example sw.po for Swahili.':
 			'Não consegui saber de que idioma se trata. Salve o arquivo com o código curto do idioma, por exemplo sw.po para o suaíli.',
 		'Added: {name}. Lines left empty show in English.':
 			'Adicionado: {name}. As linhas deixadas em branco aparecem em inglês.',
+		'This file is too big to be a language. A language file can be 1 MB at most.':
+			'Este arquivo é grande demais para ser um idioma. Um arquivo de idioma pode ter 1 MB no máximo.',
+		'This file has no translations I can use. Translate some lines first: lines left empty are skipped.':
+			'Este arquivo não tem traduções que eu possa usar. Traduza primeiro algumas linhas: as linhas deixadas vazias são ignoradas.',
+		'This file could not be read. Check that it is a .po file saved as UTF-8 text.':
+			'Não foi possível ler este arquivo. Verifique se é um arquivo .po salvo como texto UTF-8.',
 	},
 }
 

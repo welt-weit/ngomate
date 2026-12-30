@@ -6008,21 +6008,6 @@ msgstr "Añadir un idioma"
 
 #: useAddLanguage.tsx
 #, fuzzy
-msgid "This file is too big to be a language."
-msgstr "Este archivo es demasiado grande para ser un idioma."
-
-#: useAddLanguage.tsx
-#, fuzzy
-msgid "This file has no translations I can use."
-msgstr "Este archivo no tiene traducciones que yo pueda usar."
-
-#: useAddLanguage.tsx
-#, fuzzy
-msgid "This file could not be read."
-msgstr "No se pudo leer este archivo."
-
-#: useAddLanguage.tsx
-#, fuzzy
 msgid "This language could not be kept. Check that there is room on this computer."
 msgstr "No se pudo guardar este idioma. Comprueba que haya espacio en esta computadora."
 
@@ -6035,3 +6020,18 @@ msgstr "No pude saber de qué idioma se trata. Guarda el archivo con el código 
 #, fuzzy
 msgid "Added: {name}. Lines left empty show in English."
 msgstr "Añadido: {name}. Las líneas que queden vacías se muestran en inglés."
+
+#: useAddLanguage.tsx
+#, fuzzy
+msgid "This file is too big to be a language. A language file can be 1 MB at most."
+msgstr "Este archivo es demasiado grande para ser un idioma. Un archivo de idioma puede pesar 1 MB como máximo."
+
+#: useAddLanguage.tsx
+#, fuzzy
+msgid "This file has no translations I can use. Translate some lines first: lines left empty are skipped."
+msgstr "Este archivo no tiene traducciones que yo pueda usar. Traduce primero algunas líneas: las líneas que dejes vacías se omiten."
+
+#: useAddLanguage.tsx
+#, fuzzy
+msgid "This file could not be read. Check that it is a .po file saved as UTF-8 text."
+msgstr "No se pudo leer este archivo. Comprueba que sea un archivo .po guardado como texto UTF-8."

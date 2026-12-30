@@ -85,7 +85,33 @@ pub(crate) fn check_name(name: &str) -> Result<()> {
 
 fn file_path(root: &Path, area: Area, name: &str) -> Result<PathBuf> {
     check_name(name)?;
-    Ok(root.join(area.folder()).join(format!("{name}.{}", area.extension())))
+    let folder = root.join(area.folder());
+    let own = folder.join(format!("{name}.{}", area.extension()));
+    if !matches!(area, Area::Languages) || own.exists() {
+        // A file that is there under its own spelling is the one meant, also on a system that tells
+        // pt-br from pt-BR.
+        return Ok(own);
+    }
+    Ok(folder.join(format!("{}.{}", canonical_language(name), area.extension())))
+}
+
+/// `pt-br` and `pt-BR` are one file on a Mac or a Windows computer, so a language is always kept under
+/// one spelling: the language in lower case, a two-letter region in upper case. Any other name stays.
+fn canonical_language(name: &str) -> String {
+    let (language, region) = match name.split_once('-') {
+        Some((language, region)) => (language, Some(region)),
+        None => (name, None),
+    };
+    if !(2..=3).contains(&language.len()) || !language.chars().all(|c| c.is_ascii_alphabetic()) {
+        return name.to_string();
+    }
+    match region {
+        None => language.to_ascii_lowercase(),
+        Some(region) if region.len() == 2 && region.chars().all(|c| c.is_ascii_alphabetic()) => {
+            format!("{}-{}", language.to_ascii_lowercase(), region.to_ascii_uppercase())
+        }
+        Some(_) => name.to_string(),
+    }
 }
 
 pub fn list(root: &Path, area: Area) -> Result<Vec<Entry>> {
@@ -105,7 +131,11 @@ pub fn list(root: &Path, area: Area) -> Result<Vec<Entry>> {
         if check_name(name).is_err() {
             continue;
         }
-        let meta = item.metadata()?;
+        // What a link points at, not the link: one to a huge file or a device is not a file to list.
+        let Ok(meta) = std::fs::metadata(&path) else { continue };
+        if !meta.is_file() {
+            continue;
+        }
         let updated_at = meta
             .modified()
             .ok()
@@ -141,6 +171,14 @@ pub fn conversation_summaries(root: &Path) -> Result<Vec<ConversationSummary>> {
 
 pub fn read(root: &Path, area: Area, name: &str) -> Result<Option<String>> {
     let path = file_path(root, area, name)?;
+    if matches!(area, Area::Languages) {
+        // The same limit as on writing, for a file put there by hand.
+        if let Ok(meta) = std::fs::metadata(&path) {
+            if !meta.is_file() || meta.len() > LANGUAGE_MAX_BYTES as u64 {
+                return Err(Error::msg("That language file is too big."));
+            }
+        }
+    }
     match std::fs::read_to_string(path) {
         Ok(text) => Ok(Some(text)),
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(None),
@@ -270,6 +308,36 @@ mod tests {
         assert_eq!(list(dir.path(), Area::Languages).unwrap().len(), 1);
         assert!(write(dir.path(), Area::Languages, "../escape", "x").is_err());
         assert!(write(dir.path(), Area::Languages, "sw", &"x".repeat(1_000_001)).is_err());
+    }
+
+    #[test]
+    fn keeps_one_spelling_of_a_language_code() {
+        let dir = tempfile::tempdir().unwrap();
+        write(dir.path(), Area::Languages, "pt-br", "a").unwrap();
+        write(dir.path(), Area::Languages, "PT-BR", "b").unwrap();
+        assert_eq!(list(dir.path(), Area::Languages).unwrap().len(), 1);
+        assert!(dir.path().join("languages/pt-BR.po").exists());
+        assert_eq!(read(dir.path(), Area::Languages, "pt-br").unwrap().as_deref(), Some("b"));
+        // A name that is no code stays as it is.
+        write(dir.path(), Area::Languages, "My Words", "c").unwrap();
+        assert!(dir.path().join("languages/My Words.po").exists());
+    }
+
+    #[test]
+    fn refuses_a_language_file_over_the_limit_that_was_put_there_by_hand() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(dir.path().join("languages")).unwrap();
+        std::fs::write(dir.path().join("languages/sw.po"), "x".repeat(1_000_001)).unwrap();
+        assert!(read(dir.path(), Area::Languages, "sw").is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn leaves_a_link_to_something_that_is_not_a_file_out_of_the_list() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(dir.path().join("languages")).unwrap();
+        std::os::unix::fs::symlink("/dev/null", dir.path().join("languages/sw.po")).unwrap();
+        assert_eq!(list(dir.path(), Area::Languages).unwrap().len(), 0);
     }
 
     #[test]

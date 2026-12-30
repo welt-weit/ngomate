@@ -49,16 +49,18 @@ export function useAddLanguage(
 	const message = problem && (
 		<p className="ngm-error" role="alert">
 			{problem === 'big'
-				? ui('This file is too big to be a language.')
+				? ui('This file is too big to be a language. A language file can be 1 MB at most.')
 				: problem === 'code'
 					? ui(
 							'I could not tell which language this is. Save the file under the short code of its language, for example sw.po for Swahili.',
 						)
 					: problem === 'words'
-						? ui('This file has no translations I can use.')
+						? ui(
+								'This file has no translations I can use. Translate some lines first: lines left empty are skipped.',
+							)
 						: problem === 'save'
 							? ui('This language could not be kept. Check that there is room on this computer.')
-							: ui('This file could not be read.')}
+							: ui('This file could not be read. Check that it is a .po file saved as UTF-8 text.')}
 		</p>
 	)
 	const notice = added && (

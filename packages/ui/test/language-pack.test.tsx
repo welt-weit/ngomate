@@ -44,7 +44,7 @@ const PACK = [
 
 afterEach(() => {
 	cleanup()
-	for (const code of ['sw', 'sw-KE']) {
+	for (const code of ['sw', 'sw-KE', 'pt-BR']) {
 		const at = WELCOME_LANGUAGES.findIndex((each) => each.code === code)
 		if (at >= 0) WELCOME_LANGUAGES.splice(at, 1)
 		Reflect.deleteProperty(TABLES, code)
@@ -110,6 +110,21 @@ describe('a language dropped in as a .po file', () => {
 		Reflect.deleteProperty(TABLES, 'pt-BR')
 	})
 
+	it('lets the file the app wrote win over a copy of it, in whatever order they are listed', async () => {
+		const host = createFakeHost({ settings: {} })
+		const copy = PACK.replace('Kazi', 'Copy')
+		host.languages = {
+			list: async () => [
+				{ id: 'sw', text: PACK },
+				{ id: 'sw (1)', text: copy },
+			],
+			write: async () => {},
+			remove: async () => {},
+		}
+		render(<NgomateApp host={host} />)
+		await waitFor(() => expect(wordsFor('sw')('Jobs')).toBe('Kazi'))
+	})
+
 	it('keeps a file chosen while the start-up read was still going', async () => {
 		let release: (entries: { id: string; text: string }[]) => void = () => {}
 		const late = new Promise<{ id: string; text: string }[]>((resolve) => {
@@ -133,10 +148,27 @@ describe('a language dropped in as a .po file', () => {
 	it('keeps the name a language had when a file brings none, and the name a file gives', () => {
 		expect(readLanguagePack('sw', 'msgid "Jobs"\nmsgstr "Kazi"')?.language.label).toBe('sw')
 		const before = WELCOME_LANGUAGES.find((each) => each.code === 'de')?.label
-		addLanguage({ code: 'de', label: 'de' }, { Jobs: 'Aufträge' })
+		addLanguage({ code: 'de', label: 'de' }, { Jobs: 'Zzz-mended' })
 		expect(WELCOME_LANGUAGES.find((each) => each.code === 'de')?.label).toBe(before)
-		expect(wordsFor('de')('Jobs')).toBe('Aufträge')
-		addLanguage({ code: 'de', label: before as string }, { Jobs: 'Aufträge' })
+		expect(wordsFor('de')('Jobs')).toBe('Zzz-mended')
+		// Back to the words the app came with, so no other test reads this one.
+		addLanguage({ code: 'de', label: before as string }, {})
+		expect(wordsFor('de')('Jobs')).not.toBe('Zzz-mended')
+	})
+
+	it('replaces an earlier file for the same language, so a line taken out stays out', () => {
+		addLanguage({ code: 'sw', label: 'Kiswahili' }, { Jobs: 'Kazi', Notes: 'Maelezo' })
+		expect(wordsFor('sw')('Notes')).toBe('Maelezo')
+		addLanguage({ code: 'sw', label: 'Kiswahili' }, { Jobs: 'Kazi' })
+		expect(wordsFor('sw')('Jobs')).toBe('Kazi')
+		expect(wordsFor('sw')('Notes')).toBe('Notes')
+	})
+
+	it('takes the direction from the file added last', () => {
+		addLanguage({ code: 'sw', label: 'Kiswahili', dir: 'rtl' }, { Jobs: 'Kazi' })
+		expect(WELCOME_LANGUAGES.find((each) => each.code === 'sw')?.dir).toBe('rtl')
+		addLanguage({ code: 'sw', label: 'Kiswahili' }, { Jobs: 'Kazi' })
+		expect(WELCOME_LANGUAGES.find((each) => each.code === 'sw')?.dir).toBeUndefined()
 	})
 
 	it('is seen when text is read in every language, also one added after the app started', () => {
@@ -254,7 +286,7 @@ describe('a language dropped in as a .po file', () => {
 			const { kept, view } = setup()
 			await choose(view, fileOf('just some text', 'sw.po'))
 			expect((await screen.findByRole('alert')).textContent).toBe(
-				'This file has no translations I can use.',
+				'This file has no translations I can use. Translate some lines first: lines left empty are skipped.',
 			)
 			await choose(view, fileOf('msgid "Jobs"\nmsgstr "Kazi"', 'notes.po'))
 			await waitFor(() =>

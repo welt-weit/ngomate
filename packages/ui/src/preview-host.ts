@@ -224,6 +224,8 @@ export type FakeHostOptions = {
 	jobs?: Record<string, { text: string; state?: JobState }>
 	/** Tasks the person made, by id, as their files' text. */
 	ownTasks?: Record<string, string>
+	/** Language files by code, as the .po text. */
+	languages?: Record<string, string>
 	ownSkills?: Record<string, string>
 	skillRuns?: Record<string, string>
 	/** Files jobs write, by folder and name: given, a test can read what was written. */
@@ -465,6 +467,7 @@ export function createFakeHost(options: FakeHostOptions = {}): NgomateHost {
 		ownTasks: memoryOwnTasks(options.ownTasks),
 		ownSkills: memoryOwnTasks(options.ownSkills),
 		skillRuns: memoryOwnTasks(options.skillRuns),
+		...(options.languages ? { languages: memoryOwnTasks(options.languages) } : {}),
 		...(options.voice ? { voice: fakeVoice(options.voice) } : {}),
 		files: memoryFiles(options.files ?? new Map()),
 		models: options.models,

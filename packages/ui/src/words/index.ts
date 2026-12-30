@@ -57,11 +57,15 @@ function make(code?: string): Translate {
 
 export const english = make()
 
+/** What the app shipped with, so a language added again starts from this and not from the last file. */
+const BUILT_IN: Record<string, Record<string, string>> = { ...TABLES }
+
 const translators = new Map(Object.keys(TABLES).map((code) => [code, make(code)] as const))
 
 /**
  * One more language beside the built-in ones. Words for a language that is there already are added over
- * its own, so a person can mend a line without making the rest again.
+ * the ones it came with, so a person can mend a line without making the rest again. Adding the same
+ * language again replaces the earlier file, so a line taken out stays out.
  */
 export function addLanguage(language: WelcomeLanguage, words: Record<string, string>): void {
 	const known = WELCOME_LANGUAGES.findIndex((each) => each.code === language.code)
@@ -69,14 +73,16 @@ export function addLanguage(language: WelcomeLanguage, words: Record<string, str
 	else {
 		// A file with no name of its own leaves the name the language had.
 		const own = WELCOME_LANGUAGES[known] as WelcomeLanguage
+		// The direction is the new file's own: a file without X-Direction is left to right.
+		const { dir: _earlier, ...rest } = own
 		WELCOME_LANGUAGES[known] = {
-			...own,
+			...rest,
 			...language,
 			label: language.label === language.code ? own.label : language.label,
 		}
 	}
 	const merged = {
-		...(Object.hasOwn(TABLES, language.code) ? TABLES[language.code] : {}),
+		...(Object.hasOwn(BUILT_IN, language.code) ? BUILT_IN[language.code] : {}),
 		...words,
 	}
 	TABLES[language.code] = merged

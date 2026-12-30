@@ -268,6 +268,9 @@ export function newLanguage(code, name, direction) {
 		writePo(
 			template.map((entry) => ({ ...entry, msgstr: '' })),
 			code,
+			undefined,
+			name,
+			direction,
 		),
 	)
 	return template.length
