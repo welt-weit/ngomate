@@ -23,6 +23,8 @@ jobs:
       - run: yarn lint
       - run: yarn typecheck
       - run: yarn test
+      # Every translated sentence keeps its placeholders, and the table the app reads is up to date.
+      - run: yarn words:check
 
   # The Rust side on each system it ships for, so a Windows or Linux difference shows before a release.
   # Started by hand for now; remove the condition to run it on every push.

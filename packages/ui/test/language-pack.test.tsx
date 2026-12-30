@@ -282,6 +282,25 @@ describe('a language dropped in as a .po file', () => {
 			await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/Kiswahili/))
 		})
 
+		it('waits for one file before it takes another', async () => {
+			const host = createFakeHost({ settings: {} })
+			let finish: () => void = () => {}
+			host.languages = {
+				list: async () => [],
+				write: () =>
+					new Promise<void>((done) => {
+						finish = done
+					}),
+				remove: async () => {},
+			}
+			const view = render(<NgomateApp host={host} />)
+			await choose(view, fileOf(PACK, 'sw.po'))
+			const button = screen.getByRole('button', { name: 'Add a language' }) as HTMLButtonElement
+			await waitFor(() => expect(button.disabled).toBe(true))
+			finish()
+			await waitFor(() => expect(button.disabled).toBe(false))
+		})
+
 		it('says what is wrong with a file that is not a language, and keeps nothing', async () => {
 			const { kept, view } = setup()
 			await choose(view, fileOf('just some text', 'sw.po'))

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { usePrimitives } from './primitives.js'
 import type { Translate } from './words/index.js'
 import type { LanguageFileResult } from './words/pack.js'
@@ -17,9 +17,18 @@ export function useAddLanguage(
 	>(null)
 	const [added, setAdded] = useState<string | null>(null)
 	const input = useRef<HTMLInputElement>(null)
+	// Only the file chosen last may say how it went, and nothing is said once the screen is gone.
+	const latest = useRef(0)
+	const [busy, setBusy] = useState(false)
+	useEffect(
+		() => () => {
+			latest.current = -1
+		},
+		[],
+	)
 	const button = onAddLanguage && (
 		<>
-			<Button variant="quiet" onClick={() => input.current?.click()}>
+			<Button variant="quiet" disabled={busy} onClick={() => input.current?.click()}>
 				{ui('Add a language')}
 			</Button>
 			<input
@@ -35,12 +44,20 @@ export function useAddLanguage(
 					if (!file) return
 					setProblem(null)
 					setAdded(null)
+					setBusy(true)
+					const mine = ++latest.current
+					const done = (say: () => void) => {
+						if (latest.current !== mine) return
+						setBusy(false)
+						say()
+					}
 					void onAddLanguage(file).then(
-						(result) => {
-							setProblem(result.ok ? null : result.problem)
-							setAdded(result.ok ? result.name : null)
-						},
-						() => setProblem('read'),
+						(result) =>
+							done(() => {
+								setProblem(result.ok ? null : result.problem)
+								setAdded(result.ok ? result.name : null)
+							}),
+						() => done(() => setProblem('read')),
 					)
 				}}
 			/>

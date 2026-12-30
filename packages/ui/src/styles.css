@@ -870,6 +870,8 @@ select.ngm-input {
 
 .ngm-about-language select.ngm-input {
 	width: auto;
+	max-width: 100%;
+	min-width: 0;
 	color: var(--ngm-text);
 }
 

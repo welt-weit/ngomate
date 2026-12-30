@@ -172,12 +172,23 @@ pub fn conversation_summaries(root: &Path) -> Result<Vec<ConversationSummary>> {
 pub fn read(root: &Path, area: Area, name: &str) -> Result<Option<String>> {
     let path = file_path(root, area, name)?;
     if matches!(area, Area::Languages) {
-        // The same limit as on writing, for a file put there by hand.
-        if let Ok(meta) = std::fs::metadata(&path) {
-            if !meta.is_file() || meta.len() > LANGUAGE_MAX_BYTES as u64 {
-                return Err(Error::msg("That language file is too big."));
-            }
+        // The same limit as on writing, for a file put there by hand. It is enforced while reading, so
+        // a file that grows after a look at its size is still stopped.
+        use std::io::Read;
+        let file = match std::fs::File::open(&path) {
+            Ok(file) => file,
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            Err(err) => return Err(err.into()),
+        };
+        if !file.metadata()?.is_file() {
+            return Err(Error::msg("That language file is not a file."));
         }
+        let mut text = String::new();
+        file.take(LANGUAGE_MAX_BYTES as u64 + 1).read_to_string(&mut text)?;
+        if text.len() > LANGUAGE_MAX_BYTES {
+            return Err(Error::msg("That language file is too big."));
+        }
+        return Ok(Some(text));
     }
     match std::fs::read_to_string(path) {
         Ok(text) => Ok(Some(text)),
