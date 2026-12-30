@@ -85,5 +85,7 @@ export function useAddLanguage(
 			{ui('Added: {name}. Lines left empty show in English.', { name: added })}
 		</output>
 	)
-	return { button, message: message || notice }
+	// One place that is always there, so a screen reader hears each message as it arrives.
+	const live = onAddLanguage && <div aria-live="polite">{message || notice}</div>
+	return { button, message: live }
 }

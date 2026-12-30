@@ -931,7 +931,8 @@ function AppContent({
 	]
 	const chatOrder = opened.current
 
-	if (!settings || !languagesRead) return <div className="ngm-loading">Loading…</div>
+	// Nothing is said while this lasts: the words are not known yet, and it is over in a moment.
+	if (!settings || !languagesRead) return <div className="ngm-loading" aria-busy="true" />
 
 	const mark = !embedded && host.logo && (
 		<picture>
